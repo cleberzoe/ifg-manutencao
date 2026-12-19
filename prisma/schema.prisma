@@ -140,6 +140,8 @@ model Local {
   responsavelId String?
   responsavel   Servidor? @relation(fields: [responsavelId], references: [id])
   ativo         Boolean   @default(true)
+  chamados      Chamado[]
+  qrCode        QrCode?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   createdById   String?
@@ -159,6 +161,7 @@ model Anexo {
   altura       Int?
   entidade     String? // ex.: "manutencao.chamado"
   entidadeId   String?
+  rotulo       String? // ex.: "antes", "depois"
   publico      Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -240,4 +243,210 @@ model ModuloConfig {
   createdById String?
 
   @@map("core_modulo_config")
+}
+
+/// Inscrição de Web Push de um usuário (um por navegador/dispositivo).
+model PushInscricao {
+  id          String   @id @default(cuid())
+  usuarioId   String
+  endpoint    String   @unique
+  p256dh      String
+  auth        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@index([usuarioId])
+  @@map("core_push_inscricao")
+}
+
+// ─────────────────────────── MANUTENÇÃO ───────────────────────────
+
+enum StatusChamado {
+  RECEBIDO
+  EM_TRIAGEM
+  AGENDADO
+  EM_EXECUCAO
+  AGUARDANDO
+  CONCLUIDO
+  RECUSADO
+  DUPLICADO
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum OrigemChamado {
+  QRCODE
+  LINK
+  EQUIPE
+  PREVENTIVA
+}
+
+model Categoria {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  nome        String
+  icone       String // nome do ícone (lucide)
+  ajuda       String? // exemplos mostrados no formulário público
+  ordem       Int                @default(0)
+  ativo       Boolean            @default(true)
+  chamados    Chamado[]
+  prazos      PrazoAtendimento[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  createdById String?
+
+  @@map("man_categoria")
+}
+
+/// Prazo de atendimento (em horas) por categoria e prioridade.
+/// categoriaId nulo = prazo padrão da prioridade.
+model PrazoAtendimento {
+  id          String     @id @default(cuid())
+  categoriaId String?
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  prioridade  Prioridade
+  horas       Int
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  createdById String?
+
+  @@unique([categoriaId, prioridade])
+  @@map("man_prazo_atendimento")
+}
+
+model Chamado {
+  id                  String          @id @default(cuid())
+  protocolo           String          @unique
+  localId             String?
+  local               Local?          @relation(fields: [localId], references: [id])
+  localTexto          String? // quando a pessoa não achou o local na lista
+  categoriaId         String
+  categoria           Categoria       @relation(fields: [categoriaId], references: [id])
+  descricao           String?
+  urgente             Boolean         @default(false)
+  status              StatusChamado   @default(RECEBIDO)
+  prioridade          Prioridade      @default(MEDIA)
+  prazoEm             DateTime?
+  origem              OrigemChamado   @default(LINK)
+  // Dados do solicitante: opcionais e nunca exibidos publicamente
+  solicitanteNome     String?
+  solicitanteContato  String?
+  solicitanteId       String? // usuário logado que avisou
+  chaveAcompanhamento String          @unique // segredo para avaliar/reabrir
+  ipHash              String?
+  idEnvio             String?         @unique // evita duplicar quando a fila offline reenvia
+  reforcos            Int             @default(0)
+  duplicadoDeId       String?
+  duplicadoDe         Chamado?        @relation("Duplicados", fields: [duplicadoDeId], references: [id])
+  duplicados          Chamado[]       @relation("Duplicados")
+  agendadoPara        DateTime?
+  concluidoEm         DateTime?
+  fornecedorId        String? // empresa terceirizada (futuro módulo de Contratos)
+  contratoRef         String?
+  version             Int             @default(1) // controle de concorrência otimista
+  eventos             ChamadoEvento[]
+  atribuicoes         Atribuicao[]
+  avaliacao           AvaliacaoAtendimento?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  createdById         String?
+
+  @@index([status])
+  @@index([localId, categoriaId, status])
+  @@index([createdAt])
+  @@map("man_chamado")
+}
+
+enum TipoEvento {
+  CRIADO
+  STATUS
+  COMENTARIO
+  ATRIBUICAO
+  PRIORIDADE
+  AGENDAMENTO
+  REFORCO
+  FOTO
+  MATERIAL
+  HORAS
+  AVALIACAO
+  REABERTO
+}
+
+/// Linha do tempo do chamado.
+model ChamadoEvento {
+  id          String         @id @default(cuid())
+  chamadoId   String
+  chamado     Chamado        @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  tipo        TipoEvento
+  publico     Boolean        @default(false)
+  texto       String?
+  statusDe    StatusChamado?
+  statusPara  StatusChamado?
+  horas       Decimal?       @db.Decimal(6, 2)
+  dados       Json?
+  usuarioId   String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  createdById String?
+
+  @@index([chamadoId, createdAt])
+  @@map("man_chamado_evento")
+}
+
+enum TipoResponsavel {
+  TECNICO
+  EQUIPE
+  TERCEIRIZADA
+}
+
+model Atribuicao {
+  id           String          @id @default(cuid())
+  chamadoId    String
+  chamado      Chamado         @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  tipo         TipoResponsavel
+  usuarioId    String? // técnico
+  equipe       String? // nome da equipe interna
+  fornecedorId String? // terceirizada
+  contratoRef  String? // nº do contrato (prepara o módulo de Contratos)
+  ativa        Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  createdById  String?
+
+  @@index([usuarioId, ativa])
+  @@map("man_atribuicao")
+}
+
+model AvaliacaoAtendimento {
+  id          String   @id @default(cuid())
+  chamadoId   String   @unique
+  chamado     Chamado  @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  nota        Int
+  comentario  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@map("man_avaliacao_atendimento")
+}
+
+/// QR code de um local (ou o genérico, sem local).
+model QrCode {
+  id                String    @id @default(cuid())
+  localId           String?   @unique
+  local             Local?    @relation(fields: [localId], references: [id], onDelete: Cascade)
+  leituras          Int       @default(0)
+  ultimaLeituraEm   DateTime?
+  ultimaImpressaoEm DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  createdById       String?
+
+  @@map("man_qrcode")
 }

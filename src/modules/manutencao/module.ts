@@ -1,19 +1,8 @@
 import { Wrench, Inbox, KanbanSquare, CalendarDays, Package, BarChart3, QrCode, Tags, Repeat } from "lucide-react";
 import { definirModulo } from "@/core/modules/types";
+import { P } from "./permissoes";
 
-export const P = {
-  chamadoVer: "manutencao.chamado.ver",
-  chamadoAtualizar: "manutencao.chamado.atualizar",
-  chamadoTriar: "manutencao.chamado.triar",
-  meusAvisos: "manutencao.aviso.meus",
-  agendaVer: "manutencao.agenda.ver",
-  agendaGerenciar: "manutencao.agenda.gerenciar",
-  osExecutar: "manutencao.os.executar",
-  materialSolicitar: "manutencao.material.solicitar",
-  materialAprovar: "manutencao.material.aprovar",
-  relatorioVer: "manutencao.relatorio.ver",
-  configurar: "manutencao.config.gerenciar",
-} as const;
+export { P };
 
 export default definirModulo({
   id: "manutencao",
