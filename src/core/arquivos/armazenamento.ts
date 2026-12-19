@@ -3,8 +3,11 @@ import { dirname, join, normalize } from "node:path";
 import { GetObjectCommand, PutObjectCommand, S3Client, CreateBucketCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 
 /**
- * Armazenamento de arquivos. Usa S3/MinIO quando S3_ENDPOINT está definido;
- * senão grava em disco (./armazenamento), útil em desenvolvimento.
+ * Armazenamento de arquivos:
+ *  - Vercel Blob (privado) quando BLOB_READ_WRITE_TOKEN existe (publicação na Vercel);
+ *  - S3/MinIO quando S3_ENDPOINT está definido (Docker Compose);
+ *  - disco (./armazenamento) nos demais casos, útil em desenvolvimento.
+ * Os arquivos nunca ficam públicos: são entregues por /api/arquivos/[id], que confere o acesso.
  */
 export interface Armazenamento {
   gravar(chave: string, dados: Buffer, mime: string): Promise<void>;
@@ -66,10 +69,29 @@ class S3 implements Armazenamento {
   }
 }
 
+class VercelBlob implements Armazenamento {
+  async gravar(chave: string, dados: Buffer, mime: string) {
+    const { put } = await import("@vercel/blob");
+    await put(chave, dados, { access: "private", contentType: mime, addRandomSuffix: false, allowOverwrite: true });
+  }
+  async ler(chave: string) {
+    try {
+      const { get } = await import("@vercel/blob");
+      const r = await get(chave, { access: "private" });
+      if (!r || r.statusCode !== 200) return null;
+      return Buffer.from(await new Response(r.stream).arrayBuffer());
+    } catch {
+      return null;
+    }
+  }
+}
+
 let instancia: Armazenamento | undefined;
 export function armazenamento(): Armazenamento {
-  instancia ??= process.env.S3_ENDPOINT
-    ? new S3(process.env.S3_BUCKET ?? "ifg-gead")
-    : new Disco(process.env.ARMAZENAMENTO_DIR ?? join(process.cwd(), "armazenamento"));
+  instancia ??= process.env.BLOB_READ_WRITE_TOKEN
+    ? new VercelBlob()
+    : process.env.S3_ENDPOINT
+      ? new S3(process.env.S3_BUCKET ?? "ifg-gead")
+      : new Disco(process.env.ARMAZENAMENTO_DIR ?? join(process.cwd(), "armazenamento"));
   return instancia;
 }

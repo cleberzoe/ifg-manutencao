@@ -147,3 +147,24 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   iniciais (papéis, setores, categorias e prazos) a cada subida; não cria pessoas nem chamados de
   exemplo. A imagem não pôde ser construída no ambiente de desenvolvimento (limite de downloads
   do Docker Hub); a saída `standalone` foi testada fora do Docker, incluindo os PDFs.
+
+## Publicação sem cartão de crédito (19/12/2026)
+
+- A GEAD não quer informar cartão, o que exclui a Oracle Cloud. Escolhida a **Vercel (plano
+  Hobby)** com **Neon** (PostgreSQL) e **Vercel Blob** (fotos), todos criados dentro da Vercel com
+  login do GitHub e sem cartão. A opção Oracle + Docker continua no README.
+- **Tempo real por consulta:** na Vercel uma conexão SSE aberta o dia todo gastaria a cota de
+  memória provisionada do plano grátis. Nesse modo o navegador pergunta a cada 10 s, só com a aba
+  visível, e os eventos ficam numa tabela (`core_evento_tempo_real`) apagada após 2 dias.
+  Estimativa: cerca de 350 mil requisições por mês para 5 pessoas da equipe, abaixo do limite de
+  1 milhão. `TEMPO_REAL=sse|consulta` força um dos modos.
+- **Tarefa diária** (`/api/cron/diario`, Vercel Cron às 6h de Brasília): gera as ordens
+  preventivas dos próximos 90 dias, sincroniza papéis e limpa eventos. O plano grátis só permite
+  cron diário, o que basta porque as ordens são geradas com 90 dias de antecedência.
+- **Fotos privadas** no Vercel Blob (`access: "private"`), entregues por `/api/arquivos/[id]` com
+  conferência de acesso, como no MinIO.
+- **Primeiro administrador sem terminal:** `/instalar` existe só enquanto não há nenhuma conta e
+  pede o valor de `CRON_SECRET` como código de instalação, para que um estranho não consiga criar
+  a conta antes da GEAD.
+- A Vercel limita o corpo da requisição a 4,5 MB. As fotos já são reduzidas no celular antes do
+  envio (até 3 fotos, cada uma com 1600 px e algumas centenas de KB), então o limite não é atingido.
