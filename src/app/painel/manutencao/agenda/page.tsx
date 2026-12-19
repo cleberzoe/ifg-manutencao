@@ -22,9 +22,9 @@ function IconeItem({ i }: { i: ItemAgenda }) {
   return <I aria-hidden className="size-4 shrink-0" />;
 }
 const COR: Record<ItemAgenda["tipo"], string> = {
-  chamado: "border-l-info-700 bg-info-50 text-info-700",
-  ordem: "border-l-verde-700 bg-verde-50 text-verde-900",
-  evento: "border-l-alerta-600 bg-alerta-50 text-alerta-600",
+  chamado: "border-l-info bg-info-sutil text-info",
+  ordem: "border-l-sucesso-borda bg-sucesso-sutil text-sucesso",
+  evento: "border-l-alerta bg-alerta-sutil text-alerta",
 };
 const ROTULO_TIPO = { chamado: "Chamado", ordem: "Preventiva", evento: "Evento" };
 
@@ -93,7 +93,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
         <Link href={link({ d: hoje })} className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold">Hoje</Link>
         <Link href={link({ d: chaveDia(proximo) })} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-bg-sutil"><ChevronRight aria-hidden /><span className="sr-only">Próximo</span></Link>
         <h2 className="text-lg font-bold first-letter:uppercase">{titulo}</h2>
-        <Link href={`?${new URLSearchParams({ v: visao, d: chaveDia(ref), ...(meus ? {} : { meus: "1" }) })}`} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-borda px-3 text-sm font-semibold no-underline text-texto" aria-pressed={meus}>
+        <Link href={`?${new URLSearchParams({ v: visao, d: chaveDia(ref), ...(meus ? {} : { meus: "1" }) })}`} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-borda px-3 text-sm font-semibold no-underline text-texto" role="switch" aria-checked={meus}>
           <span aria-hidden className={cn("size-4 rounded border-2", meus ? "border-primaria bg-primaria" : "border-borda")} /> Só o que é meu
         </Link>
       </div>

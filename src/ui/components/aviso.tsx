@@ -5,10 +5,10 @@ import { cn } from "@/core/util";
 type Tipo = "info" | "sucesso" | "alerta" | "erro";
 
 const estilo: Record<Tipo, { classe: string; Icone: typeof Info; rotulo: string }> = {
-  info: { classe: "border-info-700 bg-info-50 text-info-700", Icone: Info, rotulo: "Informação" },
-  sucesso: { classe: "border-verde-700 bg-verde-50 text-verde-900", Icone: CheckCircle2, rotulo: "Tudo certo" },
-  alerta: { classe: "border-alerta-600 bg-alerta-50 text-alerta-600", Icone: AlertTriangle, rotulo: "Atenção" },
-  erro: { classe: "border-vermelho-700 bg-vermelho-50 text-vermelho-900", Icone: XCircle, rotulo: "Erro" },
+  info: { classe: "border-info bg-info-sutil text-info", Icone: Info, rotulo: "Informação" },
+  sucesso: { classe: "border-sucesso-borda bg-sucesso-sutil text-sucesso", Icone: CheckCircle2, rotulo: "Tudo certo" },
+  alerta: { classe: "border-alerta bg-alerta-sutil text-alerta", Icone: AlertTriangle, rotulo: "Atenção" },
+  erro: { classe: "border-perigo bg-perigo-sutil text-perigo", Icone: XCircle, rotulo: "Erro" },
 };
 
 /** Mensagem em destaque. Sempre ícone + texto, nunca só cor. */

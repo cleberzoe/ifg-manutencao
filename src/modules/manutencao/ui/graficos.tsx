@@ -4,7 +4,7 @@ import { cn } from "@/core/util";
 /** Número em destaque com rótulo. */
 export function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode; destaque?: "perigo" }) {
   return (
-    <div className={cn("flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4", destaque === "perigo" && "border-l-4 border-l-vermelho-700")}>
+    <div className={cn("flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4", destaque === "perigo" && "border-l-4 border-l-perigo")}>
       <dt className="text-sm text-texto-suave">{rotulo}</dt>
       <dd className="text-[2rem] leading-tight font-bold tabular-nums">{valor}</dd>
       {detalhe && <dd className="text-sm text-texto-suave">{detalhe}</dd>}

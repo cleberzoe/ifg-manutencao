@@ -17,7 +17,7 @@ export function ChecklistOrdem({ itens, pode }: { itens: { id: string; texto: st
       <p className="mb-2 text-sm text-texto-suave" aria-live="polite">
         {feitos} de {lista.length} itens feitos
       </p>
-      <div className="mb-3 h-2 overflow-hidden rounded-full bg-cinza-100" aria-hidden>
+      <div className="mb-3 h-2 overflow-hidden rounded-full bg-neutro-sutil" aria-hidden>
         <div className="h-full bg-primaria transition-all" style={{ width: `${(feitos / lista.length) * 100}%` }} />
       </div>
       <ul className="flex flex-col">

@@ -25,13 +25,13 @@ services:
     volumes:
       - dados-arquivos:/data
 
-  # Aplica as migrations e sincroniza os papéis antes de subir o app
+  # Aplica as migrations e cria os dados iniciais (papéis, setores, categorias, prazos) antes de subir o app
   migrar:
     build: { context: ., target: ferramentas }
     env_file: .env
     environment:
       DATABASE_URL: postgresql://ifg:${POSTGRES_PASSWORD}@db:5432/ifg
-    command: ["sh", "-c", "npx prisma migrate deploy"]
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run db:dados-iniciais"]
     depends_on:
       db: { condition: service_healthy }
 

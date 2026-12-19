@@ -2,8 +2,11 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { CATEGORIAS_PADRAO } from "./categorias";
 import { PRAZO_PADRAO_HORAS } from "./regras";
 
-/** Dados de exemplo do módulo de Manutenções. Idempotente. */
-export async function seedManutencao(db: PrismaClient) {
+/**
+ * Dados do módulo de Manutenções. Idempotente.
+ * Sempre: categorias e prazos padrão. Com demo: chamados, serviços e agenda de exemplo.
+ */
+export async function seedManutencao(db: PrismaClient, { demo = true }: { demo?: boolean } = {}) {
   for (const [ordem, c] of CATEGORIAS_PADRAO.entries()) {
     await db.categoria.upsert({ where: { slug: c.slug }, create: { ...c, ordem }, update: { nome: c.nome, icone: c.icone, ajuda: c.ajuda, ordem } });
   }
@@ -21,6 +24,7 @@ export async function seedManutencao(db: PrismaClient) {
       update: {},
     });
   }
+  if (!demo) return;
   await (await import("./seed-chamados")).seedChamados(db);
   await (await import("./seed-agenda")).seedAgenda(db);
   await (await import("./servicos/agenda")).gerarOrdens();

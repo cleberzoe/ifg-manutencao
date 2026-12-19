@@ -378,7 +378,7 @@ export function FormularioAviso({
       </fieldset>
 
       {mostrarParecidos && (
-        <section aria-live="polite" className="rounded-lg border-2 border-info-700 bg-info-50 p-4 text-info-700">
+        <section aria-live="polite" className="rounded-lg border-2 border-info bg-info-sutil p-4 text-info">
           <h2 className="font-bold">Já recebemos um aviso parecido</h2>
           <p className="text-sm">Quer apenas confirmar que o problema continua? Isso ajuda a equipe a priorizar.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -472,7 +472,7 @@ export function FormularioAviso({
             <label
               className={cn(
                 "flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border-2 p-3",
-                urgente ? "border-vermelho-700 bg-vermelho-50 text-vermelho-900" : "border-borda",
+                urgente ? "border-perigo bg-perigo-sutil text-perigo" : "border-borda",
               )}
             >
               <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-[var(--color-vermelho-700)]" />
@@ -511,8 +511,8 @@ export function FormularioAviso({
           </div>
 
           {verificacao && (
-            <div className="flex flex-col gap-1 rounded-lg border-2 border-alerta-600 bg-alerta-50 p-4">
-              <label htmlFor="verificacao" className="font-semibold text-alerta-600">
+            <div className="flex flex-col gap-1 rounded-lg border-2 border-alerta bg-alerta-sutil p-4">
+              <label htmlFor="verificacao" className="font-semibold text-alerta">
                 Verificação: {verificacao.pergunta}
               </label>
               <input
@@ -548,7 +548,7 @@ function TelaResultado({ resultado, tituloRef }: { resultado: Resultado; tituloR
   if (resultado.tipo === "guardado") {
     return (
       <section className="flex flex-col gap-4">
-        <WifiOff aria-hidden className="size-12 text-alerta-600" />
+        <WifiOff aria-hidden className="size-12 text-alerta" />
         <h1 ref={tituloRef} tabIndex={-1} className="text-[1.75rem] font-bold">
           Sem internet agora. Seu aviso ficou guardado.
         </h1>

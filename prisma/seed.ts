@@ -1,7 +1,8 @@
 /**
  * Dados de exemplo do IFG Câmpus Senador Canedo para demonstração.
  * Idempotente: pode rodar mais de uma vez.
- *   npm run db:seed
+ *   npm run db:seed                 → demonstração completa (pessoas, locais, chamados)
+ *   npm run db:dados-iniciais       → produção: só papéis, setores, categorias e prazos
  */
 import "dotenv/config";
 import { db } from "../src/core/db";
@@ -93,6 +94,11 @@ async function pessoa(nome: string, email: string, siape: string, setor: string,
 async function main() {
   await sincronizarPapeis();
   for (const [sigla, nome] of SETORES) await db.setor.upsert({ where: { sigla }, create: { sigla, nome }, update: { nome } });
+  if (process.argv.includes("--producao")) {
+    await seedManutencao(db, { demo: false });
+    console.log("Dados iniciais prontos (papéis, setores, categorias e prazos).");
+    return;
+  }
   await criarLocais(LOCAIS, null);
 
   await pessoa("Administrador do Sistema", "admin@ifg.edu.br", "1000001", "GEAD", "Analista de Tecnologia da Informação", ["core:admin", "manutencao:gestor"]);

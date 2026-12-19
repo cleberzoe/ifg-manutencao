@@ -68,7 +68,7 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
           <SeloPrioridade prioridade={c.prioridade} />
           <SeloPrazo situacao={situacao} />
           {c.urgente && (
-            <span className="inline-flex items-center gap-1 text-sm font-bold text-vermelho-700">
+            <span className="inline-flex items-center gap-1 text-sm font-bold text-perigo">
               <TriangleAlert aria-hidden className="size-4" /> Marcado como risco por quem avisou
             </span>
           )}
@@ -163,7 +163,7 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
                     <span className="font-semibold text-texto">{ROTULO_EVENTO[e.tipo]}</span>
                     <span>{formatarDataHora(e.createdAt)}</span>
                     <span>· {e.usuarioId ? (autores.get(e.usuarioId) ?? "Equipe") : "Público"}</span>
-                    <span className={`rounded px-1.5 text-xs font-semibold ${e.publico ? "bg-info-50 text-info-700" : "bg-cinza-100 text-cinza-700"}`}>{e.publico ? "Público" : "Interno"}</span>
+                    <span className={`rounded px-1.5 text-xs font-semibold ${e.publico ? "bg-info-sutil text-info" : "bg-neutro-sutil text-neutro"}`}>{e.publico ? "Público" : "Interno"}</span>
                   </p>
                   {e.tipo === "STATUS" && e.statusPara && (
                     <p className="mt-1">

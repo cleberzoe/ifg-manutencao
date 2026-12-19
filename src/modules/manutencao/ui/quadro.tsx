@@ -77,7 +77,7 @@ export function Quadro({ cartoes }: { cartoes: CartaoQuadro[] }) {
                     onDragEnd={() => setArrastando(null)}
                     className={cn(
                       "cursor-grab rounded-md border bg-superficie p-3 shadow-sm",
-                      c.situacao === "vencido" ? "border-borda border-l-4 border-l-vermelho-700" : c.situacao === "vencendo" ? "border-borda border-l-4 border-l-alerta-600" : "border-borda",
+                      c.situacao === "vencido" ? "border-borda border-l-4 border-l-perigo" : c.situacao === "vencendo" ? "border-borda border-l-4 border-l-alerta" : "border-borda",
                       arrastando === c.id && "opacity-50",
                     )}
                   >

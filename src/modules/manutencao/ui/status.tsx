@@ -4,14 +4,14 @@ import { cn } from "@/core/util";
 import { ROTULO_PRIORIDADE, ROTULO_STATUS, ROTULO_STATUS_PUBLICO, type SituacaoPrazo } from "../regras";
 
 const VISUAL: Record<StatusChamado, { icone: LucideIcon; classe: string }> = {
-  RECEBIDO: { icone: CircleDot, classe: "bg-info-50 text-info-700 border-info-700" },
-  EM_TRIAGEM: { icone: Search, classe: "bg-info-50 text-info-700 border-info-700" },
-  AGENDADO: { icone: CalendarClock, classe: "bg-verde-50 text-verde-800 border-verde-700" },
-  EM_EXECUCAO: { icone: Hammer, classe: "bg-verde-50 text-verde-800 border-verde-700" },
-  AGUARDANDO: { icone: Hourglass, classe: "bg-alerta-50 text-alerta-600 border-alerta-600" },
-  CONCLUIDO: { icone: CheckCircle2, classe: "bg-verde-700 text-white border-verde-700" },
-  RECUSADO: { icone: XCircle, classe: "bg-cinza-100 text-cinza-700 border-cinza-500" },
-  DUPLICADO: { icone: Copy, classe: "bg-cinza-100 text-cinza-700 border-cinza-500" },
+  RECEBIDO: { icone: CircleDot, classe: "bg-info-sutil text-info border-info" },
+  EM_TRIAGEM: { icone: Search, classe: "bg-info-sutil text-info border-info" },
+  AGENDADO: { icone: CalendarClock, classe: "bg-sucesso-sutil text-sucesso border-sucesso-borda" },
+  EM_EXECUCAO: { icone: Hammer, classe: "bg-sucesso-sutil text-sucesso border-sucesso-borda" },
+  AGUARDANDO: { icone: Hourglass, classe: "bg-alerta-sutil text-alerta border-alerta" },
+  CONCLUIDO: { icone: CheckCircle2, classe: "bg-verde-700 text-white border-sucesso-borda" },
+  RECUSADO: { icone: XCircle, classe: "bg-neutro-sutil text-neutro border-neutro-borda" },
+  DUPLICADO: { icone: Copy, classe: "bg-neutro-sutil text-neutro border-neutro-borda" },
 };
 
 /** Status sempre com cor + ícone + texto. */
@@ -31,10 +31,10 @@ export function IconeStatus({ status, className }: { status: StatusChamado; clas
 }
 
 const PRIORIDADE: Record<Prioridade, string> = {
-  BAIXA: "text-cinza-600",
+  BAIXA: "text-texto-suave",
   MEDIA: "text-texto",
-  ALTA: "text-alerta-600",
-  URGENTE: "text-vermelho-700",
+  ALTA: "text-alerta",
+  URGENTE: "text-perigo",
 };
 
 export function SeloPrioridade({ prioridade }: { prioridade: Prioridade }) {
@@ -55,6 +55,6 @@ export function SeloPrazo({ situacao }: { situacao: SituacaoPrazo }) {
   if (situacao === "vencido")
     return <span className="inline-flex items-center gap-1 rounded bg-vermelho-700 px-2 py-0.5 text-xs font-bold text-white">⚠ Vencido</span>;
   if (situacao === "vencendo")
-    return <span className="inline-flex items-center gap-1 rounded border border-alerta-600 bg-alerta-50 px-2 py-0.5 text-xs font-bold text-alerta-600">⏱ Vence em breve</span>;
+    return <span className="inline-flex items-center gap-1 rounded border border-alerta bg-alerta-sutil px-2 py-0.5 text-xs font-bold text-alerta">⏱ Vence em breve</span>;
   return null;
 }

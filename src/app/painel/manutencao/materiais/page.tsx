@@ -56,7 +56,7 @@ export default async function Materiais({ searchParams }: PageProps<"/painel/man
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <Link href={`/painel/manutencao/materiais/${s.id}`} className="font-semibold">{s.numero ?? "Rascunho"}</Link>
-                {s.urgencia !== "NORMAL" && <span className={cn("ml-2 text-sm font-bold", s.urgencia === "URGENTE" ? "text-vermelho-700" : "text-alerta-600")}>{s.urgencia === "URGENTE" ? "⚠ Urgente" : "Alta"}</span>}
+                {s.urgencia !== "NORMAL" && <span className={cn("ml-2 text-sm font-bold", s.urgencia === "URGENTE" ? "text-perigo" : "text-alerta")}>{s.urgencia === "URGENTE" ? "⚠ Urgente" : "Alta"}</span>}
                 <p className="truncate text-sm">{s.itens.map((i) => i.descricao).join(", ")}</p>
                 <p className="text-xs text-texto-suave">{nomes.get(s.solicitanteId)} · {formatarData(s.updatedAt)}</p>
               </div>

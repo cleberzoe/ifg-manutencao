@@ -57,3 +57,93 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - Open Sans servida localmente (`next/font/local` com arquivos do `@fontsource/open-sans`).
 - As marcas oficiais não puderam ser baixadas do site do IFG pelo ambiente de desenvolvimento;
   há arquivos provisórios em `public/marca/` e instruções em `public/marca/LEIAME.md`.
+
+## Fase 2 – Aviso público por QR code
+
+- **Sem login para avisar.** Cada local tem um QR code que abre `/r/<CÓDIGO>`; a rota conta a
+  leitura e redireciona para `/avisar?l=<CÓDIGO>` com o local já escolhido. Há também uma placa
+  genérica, sem local, para áreas abertas.
+- **Menos de 60 segundos:** o formulário pede só o tipo do problema (botões grandes com ícone),
+  uma descrição curta *ou* uma foto, e “é urgente?”. Nome e contato são opcionais e nunca
+  aparecem na página pública. Medido: 4,4 s com foto num Pixel 7 emulado.
+- **Fotos:** reduzidas no próprio celular antes do envio; no servidor o `sharp` corrige a
+  rotação, limita a 1600 px e **remove os metadados EXIF** (localização do aparelho).
+- **Antiabuso sem atrapalhar:** campo-isca invisível (`site`), limite por hora com o IP guardado só
+  como hash diário (a partir de 3 envios pede uma conta simples assinada com HMAC; a partir de 10
+  bloqueia por uma hora). Sem reCAPTCHA, para não depender do Google nem coletar dados.
+- **Sem conexão:** o aviso fica numa fila no IndexedDB e é enviado quando a página é aberta de
+  novo; o `idEnvio` gerado no aparelho impede que o mesmo aviso entre duas vezes.
+- **Avisos parecidos:** se já existe um chamado aberto do mesmo tipo no mesmo local, a pessoa pode
+  só confirmar que o problema continua (“reforço”), o que ajuda a priorizar e evita duplicados.
+- **Protocolo** `MAN-AAAA-NNNNNN`, sequencial por ano, gerado com UPSERT atômico.
+  O acompanhamento público mostra só status e histórico público; com a chave do link de
+  confirmação a pessoa também pode **avaliar** (1 a 5) e **reabrir** em até 7 dias.
+- **Placas em PDF** (A6 ou A5) com QR code vetorial, nome do local e endereço escrito por extenso
+  para quem não consegue ler QR code.
+
+## Fase 3 – Fila da equipe e tempo real
+
+- **Status:** Recebido → Em triagem → Agendado / Em execução / Aguardando material ou terceiro →
+  Concluído; Recusado e Duplicado exigem justificativa, que aparece para quem avisou.
+- **Prazos** por prioridade (Urgente 4 h, Alta 24 h, Média 72 h, Baixa 7 dias), com exceção por
+  categoria (elétrica e hidráulica urgentes: 2 h). Prazos em horas corridas, para ficar simples de
+  explicar; dá para mudar em *Categorias e prazos*.
+- **Tempo real:** cada mudança faz `pg_notify`; cada processo do servidor mantém um `LISTEN` e
+  repassa por SSE (`/api/tempo-real`). A tela chama `router.refresh()`. Escolhido em vez de
+  WebSocket porque passa por qualquer proxy, reconecta sozinho e não exige outro serviço.
+  Medido: 188 ms entre dois aparelhos.
+- **Duas pessoas editando o mesmo chamado:** controle de versão otimista (`version`). Quem salvar
+  por último recebe o aviso “outra pessoa alterou” e vê os dados novos, sem sobrescrever.
+- Lista com filtros na URL (dá para salvar e compartilhar), quadro kanban, mapa por local e ações
+  em massa. Notificações no sino e por Web Push.
+
+## Fase 4 – Agenda e serviços preventivos
+
+- **Serviços recorrentes** (diário, semanal, mensal, anual, com intervalo) geram **ordens de
+  serviço** para os próximos 90 dias, a cada 6 horas e na inicialização. Idempotente: a chave
+  `(serviço, data)` impede duplicar.
+- Mensal no dia 31 cai no último dia do mês curto e volta ao 31 depois.
+- Agenda nas visões dia, semana, mês e lista, juntando chamados agendados, ordens e eventos.
+  Cada pessoa pode assinar a própria agenda no celular por um link iCal com token (revogável).
+- Checklist por ordem, com marcação item a item.
+
+## Fase 5 – Materiais, painel e relatórios
+
+- **Solicitação de material:** rascunho → enviada (ganha número `MAT-AAAA-NNNNNN`) → em análise →
+  aprovada (aguardando compra) ou recusada (com motivo) → atendida. Quando vem de um chamado, o
+  chamado passa para “Aguardando material ou terceiro”.
+- Os itens já têm campos para os módulos futuros: CATMAT/CATSER, natureza de despesa, item de ata
+  e saldo do almoxarifado (ainda sem lógica).
+- **Painel:** “Fila agora” (abertos, vencidos, aguardando, materiais para analisar) e “No período”
+  (recebidos, tempo até concluir, % no prazo, satisfação). O tempo até concluir usa a **mediana**,
+  porque um chamado esquecido por meses distorceria a média. Recusados e duplicados não entram
+  nas contagens por local e categoria.
+- Gráficos de barras de uma cor só, com o número escrito ao lado de cada barra: funcionam em
+  leitor de tela, impressão e alto contraste sem depender da cor.
+- **CSV** com `;` e BOM (abre direto no Excel em português) e proteção contra fórmulas (células que
+  começam com `=`, `+`, `-` ou `@` recebem um apóstrofo). O CSV de chamados não traz nome nem
+  contato de quem avisou. **PDF** de relatório gerado no servidor com Open Sans. Toda exportação
+  fica no log de auditoria.
+
+## Fase 6 – Módulos futuros, acessibilidade e implantação
+
+- **Atas, Contratos, Orçamento e Almoxarifado** existem como manifestos `emBreve`, sem tabelas:
+  aparecem para o administrador no menu “Em breve”, com a lista do que está previsto, e não podem
+  ser ativados até ganharem código.
+- **Fornecedores** ficam no core (serão usados por Manutenções, Contratos e Atas), com validação
+  dos dígitos do CNPJ.
+- **Formulários não perdem o que foi digitado** quando a validação falha (`useAcao`, WCAG 3.3.7);
+  o React 19 limpava o formulário a cada envio.
+- **Cores de status** viraram tokens semânticos (`sucesso`, `alerta`, `info`, `neutro`, `perigo`)
+  com valores próprios no tema escuro e no alto contraste; o axe acusou contraste baixo no escuro.
+- Links no meio do texto são sublinhados (WCAG 1.4.1).
+- Fonte: só o subconjunto latino da Open Sans (cobre todo o português), 3 arquivos em vez de 6.
+- **Resultados** (build de produção, celular simulado): Lighthouse acessibilidade 100, SEO 100,
+  desempenho 93 a 99 conforme a página e a rodada, boas práticas 96 (o ponto que falta é o erro de
+  console da barra gov.br, bloqueada no ambiente de desenvolvimento). axe sem violações WCAG 2.2
+  AA em 22 telas, nos temas claro e escuro.
+- **Implantação:** Docker Compose com PostgreSQL 16, MinIO, Caddy (HTTPS automático) e um
+  contêiner que atualiza o IP no DuckDNS. O serviço `migrar` aplica as migrations e cria os dados
+  iniciais (papéis, setores, categorias e prazos) a cada subida; não cria pessoas nem chamados de
+  exemplo. A imagem não pôde ser construída no ambiente de desenvolvimento (limite de downloads
+  do Docker Hub); a saída `standalone` foi testada fora do Docker, incluindo os PDFs.

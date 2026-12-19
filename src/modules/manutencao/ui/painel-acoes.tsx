@@ -81,7 +81,7 @@ export function PainelAcoes(p: PropsPainel) {
   return (
     <div className="flex flex-col gap-4">
       {alteradoPorOutro && (
-        <div role="alert" className="flex flex-col gap-2 rounded-lg border-2 border-alerta-600 bg-alerta-50 p-4 text-alerta-600">
+        <div role="alert" className="flex flex-col gap-2 rounded-lg border-2 border-alerta bg-alerta-sutil p-4 text-alerta">
           <p className="font-bold">Outra pessoa alterou este chamado agora.</p>
           <p className="text-sm">Os dados da página já foram atualizados. Confira antes de salvar a sua mudança.</p>
           <Botao

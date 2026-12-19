@@ -26,9 +26,9 @@ export default async function Mapa() {
       <TituloPagina titulo="Mapa por local" descricao="Chamados abertos em cada ambiente. Toque num ambiente para ver a lista." />
       <p className="mb-4 flex flex-wrap gap-4 text-sm">
         <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded border border-borda bg-superficie" /> Nenhum</span>
-        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded bg-verde-100" /> 1 a 2</span>
-        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded bg-verde-300" /> 3 ou mais</span>
-        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded border-2 border-vermelho-700" /> Tem alta prioridade ou urgente</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded bg-mapa-1" /> 1 a 2</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded bg-mapa-2" /> 3 ou mais</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden className="size-4 rounded border-2 border-perigo" /> Tem alta prioridade ou urgente</span>
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
         {arvore.map((bloco) => {
@@ -49,8 +49,8 @@ export default async function Mapa() {
                         href={`/painel/manutencao/chamados?local=${l.id}`}
                         className={cn(
                           "flex min-h-16 flex-col justify-between rounded-md border p-2 text-sm text-texto no-underline",
-                          q === 0 ? "border-borda" : q < 3 ? "border-transparent bg-verde-100 text-verde-950" : "border-transparent bg-verde-300 text-verde-950",
-                          (u.get(l.id) ?? 0) > 0 && "border-2 border-vermelho-700",
+                          q === 0 ? "border-borda" : q < 3 ? "border-transparent bg-mapa-1 text-texto" : "border-transparent bg-mapa-2 text-texto",
+                          (u.get(l.id) ?? 0) > 0 && "border-2 border-perigo",
                         )}
                       >
                         <span className="leading-tight">{l.nome}</span>

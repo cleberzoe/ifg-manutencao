@@ -25,6 +25,10 @@ a {
   color: var(--link);
   text-underline-offset: 3px;
 }
+/* Link no meio do texto: sublinhado, para não depender só da cor (WCAG 1.4.1) */
+a:not([class]) {
+  text-decoration-line: underline;
+}
 
 }
 

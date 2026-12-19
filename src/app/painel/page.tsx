@@ -47,8 +47,8 @@ export default async function VisaoGeral() {
                 );
                 const classe = cn(
                   "flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4 text-texto no-underline",
-                  c.destaque === "perigo" && "border-l-4 border-l-vermelho-700",
-                  c.destaque === "alerta" && "border-l-4 border-l-alerta-600",
+                  c.destaque === "perigo" && "border-l-4 border-l-perigo",
+                  c.destaque === "alerta" && "border-l-4 border-l-alerta",
                   c.href && "hover:border-primaria",
                 );
                 return (
