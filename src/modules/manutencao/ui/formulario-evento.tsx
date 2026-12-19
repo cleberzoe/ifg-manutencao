@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAcao } from "@/ui/usar-acao";
 import type { EstadoForm } from "@/core/acoes";
 import { Aviso } from "@/ui/components/aviso";
 import { Botao } from "@/ui/components/botao";
@@ -8,10 +8,10 @@ import { AreaTexto, Campo, Selecao } from "@/ui/components/campo";
 import { criarEventoAcao } from "../acoes-agenda";
 
 export function FormularioEvento({ locais, fornecedores }: { locais: { id: string; rotulo: string }[]; fornecedores: { id: string; nome: string }[] }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(criarEventoAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(criarEventoAcao, {});
   const e = estado.erros ?? {};
   return (
-    <form action={acao} className="grid gap-4 sm:grid-cols-2" key={estado.ok ? Date.now() : "f"}>
+    <form onSubmit={acao} className="grid gap-4 sm:grid-cols-2" key={estado.ok ? Date.now() : "f"}>
       {estado.ok && <Aviso tipo="sucesso" className="sm:col-span-2">{estado.mensagem}</Aviso>}
       <Campo rotulo="Título" name="titulo" erro={e.titulo} placeholder="Ex.: Visita da empresa de elevadores" />
       <Selecao rotulo="Tipo" name="tipo" defaultValue="VISITA_TERCEIRO">

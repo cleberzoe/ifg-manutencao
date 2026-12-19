@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useState } from "react";
 import type { EstadoForm } from "@/core/acoes";
 import type { StatusSolicitacao } from "@/generated/prisma/enums";
 import { Aviso } from "@/ui/components/aviso";
@@ -17,15 +18,15 @@ const ROTULO_ACAO: Record<StatusSolicitacao, string> = {
 };
 
 export function AcoesMaterial({ id, version, proximos }: { id: string; version: number; proximos: StatusSolicitacao[] }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(mudarSolicitacaoAcao, {});
-  const [estC, acaoC, pendC] = useActionState<EstadoForm, FormData>(comentarSolicitacaoAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(mudarSolicitacaoAcao, {});
+  const [estC, acaoC, pendC] = useAcao<EstadoForm>(comentarSolicitacaoAcao, {});
   const [para, setPara] = useState<StatusSolicitacao | null>(null);
   return (
     <div className="flex flex-col gap-4">
       {proximos.length > 0 && (
         <section className="rounded-lg border border-borda bg-superficie p-4">
           <h2 className="mb-3 font-bold">Próximo passo</h2>
-          <form action={acao} className="flex flex-col gap-3">
+          <form onSubmit={acao} className="flex flex-col gap-3">
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="version" value={version} />
             {estado.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
@@ -48,7 +49,7 @@ export function AcoesMaterial({ id, version, proximos }: { id: string; version: 
       )}
       <section className="rounded-lg border border-borda bg-superficie p-4">
         <h2 className="mb-3 font-bold">Comentar</h2>
-        <form action={acaoC} className="flex flex-col gap-3" key={estC.ok ? Date.now() : "c"}>
+        <form onSubmit={acaoC} className="flex flex-col gap-3" key={estC.ok ? Date.now() : "c"}>
           <input type="hidden" name="id" value={id} />
           {estC.erro && <Aviso tipo="erro">{estC.erro}</Aviso>}
           <label htmlFor="coment" className="sr-only">Comentário</label>

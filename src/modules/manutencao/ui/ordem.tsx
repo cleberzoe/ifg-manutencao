@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useOptimistic, useTransition } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useOptimistic, useTransition } from "react";
 import type { EstadoForm } from "@/core/acoes";
 import { Aviso } from "@/ui/components/aviso";
 import { Botao } from "@/ui/components/botao";
@@ -41,9 +42,9 @@ export function ChecklistOrdem({ itens, pode }: { itens: { id: string; texto: st
 }
 
 export function FormularioOrdem({ id, version, status, podeGerenciar, previstaPara }: { id: string; version: number; status: string; podeGerenciar: boolean; previstaPara: string }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(mudarOrdemAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(mudarOrdemAcao, {});
   return (
-    <form action={acao} className="flex flex-col gap-3">
+    <form onSubmit={acao} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="version" value={version} />
       {estado.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}

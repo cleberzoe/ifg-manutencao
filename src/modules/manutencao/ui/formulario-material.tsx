@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { EstadoForm } from "@/core/acoes";
 import { Aviso } from "@/ui/components/aviso";
@@ -28,12 +29,12 @@ export function FormularioMaterial({
   locais: { id: string; rotulo: string }[];
   chamado: { id: string; protocolo: string } | null;
 }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(salvarSolicitacaoAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(salvarSolicitacaoAcao, {});
   const [itens, setItens] = useState<ItemForm[]>(inicial.itens.length ? inicial.itens : [vazio()]);
   const e = estado.erros ?? {};
   const mudar = (i: number, k: keyof ItemForm, v: string) => setItens((l) => l.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   return (
-    <form action={acao} className="flex max-w-4xl flex-col gap-5">
+    <form onSubmit={acao} className="flex max-w-4xl flex-col gap-5">
       {(estado.erro || Object.keys(e).length > 0) && <Aviso tipo="erro">{estado.erro ?? "Corrija os campos marcados abaixo."}</Aviso>}
       {inicial.id && <input type="hidden" name="id" value={inicial.id} />}
       {chamado && (

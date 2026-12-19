@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useState } from "react";
 import { Botao, BotaoLink } from "@/ui/components/botao";
 import { AreaTexto, Campo, Selecao } from "@/ui/components/campo";
 import { Aviso } from "@/ui/components/aviso";
@@ -28,11 +29,11 @@ export function FormularioLocal({
   opcoesPai: { id: string; rotulo: string; tipo: string }[];
   responsaveis: { id: string; nome: string }[];
 }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(salvarLocalAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(salvarLocalAcao, {});
   const [tipo, setTipo] = useState(inicial.tipo);
   const e = estado.erros ?? {};
   return (
-    <form action={acao} className="flex max-w-2xl flex-col gap-5">
+    <form onSubmit={acao} className="flex max-w-2xl flex-col gap-5">
       {Object.keys(e).length > 0 && <Aviso tipo="erro">Corrija os campos marcados abaixo.</Aviso>}
       {inicial.id && <input type="hidden" name="id" value={inicial.id} />}
       <Selecao rotulo="Tipo" name="tipo" value={tipo} onChange={(ev) => setTipo(ev.target.value)} erro={e.tipo}>

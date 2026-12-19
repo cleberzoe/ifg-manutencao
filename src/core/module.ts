@@ -1,4 +1,4 @@
-import { Building2, KeyRound, LayoutGrid, MapPin, ScrollText, Users } from "lucide-react";
+import { Building2, KeyRound, Truck, LayoutGrid, MapPin, ScrollText, Users } from "lucide-react";
 import { definirModulo } from "./modules/types";
 
 /** Manifesto do núcleo: administração do sistema (sempre ativo). */
@@ -13,6 +13,7 @@ export const manifestoCore = definirModulo({
     { rotulo: "Locais", href: "/painel/admin/locais", icone: MapPin, permissao: "core.local.gerenciar" },
     { rotulo: "Pessoas e papéis", href: "/painel/admin/pessoas", icone: Users, permissao: "core.usuario.gerenciar" },
     { rotulo: "Setores", href: "/painel/admin/setores", icone: Building2, permissao: "core.usuario.gerenciar" },
+    { rotulo: "Fornecedores", href: "/painel/admin/fornecedores", icone: Truck, permissao: "core.fornecedor.gerenciar" },
     { rotulo: "Módulos", href: "/painel/admin/modulos", icone: LayoutGrid, permissao: "core.modulo.gerenciar" },
     { rotulo: "Auditoria", href: "/painel/admin/auditoria", icone: ScrollText, permissao: "core.auditoria.ver" },
   ],

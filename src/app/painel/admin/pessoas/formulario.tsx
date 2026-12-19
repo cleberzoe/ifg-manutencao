@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAcao } from "@/ui/usar-acao";
 import { Botao, BotaoLink } from "@/ui/components/botao";
 import { Campo, Selecao } from "@/ui/components/campo";
 import { Aviso } from "@/ui/components/aviso";
@@ -44,11 +44,11 @@ export function FormularioPessoa({
   setores: { id: string; rotulo: string }[];
   grupos: GrupoPapeis[];
 }) {
-  const [estado, acao, pendente] = useActionState<EstadoPessoa, FormData>(salvarPessoaAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoPessoa>(salvarPessoaAcao, {});
   const e = estado.erros ?? {};
   const servidorId = inicial.servidorId ?? estado.servidorId;
   return (
-    <form action={acao} className="flex max-w-2xl flex-col gap-5">
+    <form onSubmit={acao} className="flex max-w-2xl flex-col gap-5">
       {estado.senhaProvisoria && <SenhaGerada senha={estado.senhaProvisoria} />}
       {estado.ok && !estado.senhaProvisoria && <Aviso tipo="sucesso">{estado.mensagem}</Aviso>}
       {Object.keys(e).length > 0 && <Aviso tipo="erro">Corrija os campos marcados abaixo.</Aviso>}
@@ -121,9 +121,9 @@ export function FormularioPessoa({
 }
 
 export function RedefinirSenha({ contaId }: { contaId: string }) {
-  const [estado, acao, pendente] = useActionState<EstadoPessoa, FormData>(redefinirSenhaAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoPessoa>(redefinirSenhaAcao, {});
   return (
-    <form action={acao} className="flex max-w-2xl flex-col gap-3">
+    <form onSubmit={acao} className="flex max-w-2xl flex-col gap-3">
       <input type="hidden" name="contaId" value={contaId} />
       {estado.senhaProvisoria && <SenhaGerada senha={estado.senhaProvisoria} />}
       <p className="text-texto-suave">Gera uma nova senha provisória e desbloqueia a conta. A senha antiga deixa de funcionar.</p>

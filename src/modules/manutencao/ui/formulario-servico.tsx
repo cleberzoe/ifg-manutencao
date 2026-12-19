@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAcao } from "@/ui/usar-acao";
 import type { EstadoForm } from "@/core/acoes";
 import { Aviso } from "@/ui/components/aviso";
 import { Botao, BotaoLink } from "@/ui/components/botao";
@@ -34,10 +34,10 @@ export function FormularioServico({
   tecnicos: { id: string; nome: string }[];
   fornecedores: { id: string; nome: string }[];
 }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(salvarServicoAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(salvarServicoAcao, {});
   const e = estado.erros ?? {};
   return (
-    <form action={acao} className="flex max-w-3xl flex-col gap-5">
+    <form onSubmit={acao} className="flex max-w-3xl flex-col gap-5">
       {Object.keys(e).length > 0 && <Aviso tipo="erro">Corrija os campos marcados abaixo.</Aviso>}
       {inicial.id && <input type="hidden" name="id" value={inicial.id} />}
       <Campo rotulo="Nome do serviço" name="nome" defaultValue={inicial.nome} erro={e.nome} placeholder="Ex.: Limpeza da caixa d'água" />

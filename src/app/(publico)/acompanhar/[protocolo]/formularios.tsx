@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import type { EstadoForm } from "@/core/acoes";
 import { cn } from "@/core/util";
@@ -11,11 +12,11 @@ import { avaliarAcao, reabrirAcao } from "./acoes";
 const NOTAS = ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"];
 
 export function FormularioAvaliacao({ protocolo, chave }: { protocolo: string; chave: string }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(avaliarAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(avaliarAcao, {});
   const [nota, setNota] = useState(0);
   if (estado.ok) return <Aviso tipo="sucesso">{estado.mensagem}</Aviso>;
   return (
-    <form action={acao} className="flex flex-col gap-3">
+    <form onSubmit={acao} className="flex flex-col gap-3">
       <input type="hidden" name="protocolo" value={protocolo} />
       <input type="hidden" name="chave" value={chave} />
       {estado.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}
@@ -50,12 +51,12 @@ export function FormularioAvaliacao({ protocolo, chave }: { protocolo: string; c
 }
 
 export function FormularioReabrir({ protocolo, chave }: { protocolo: string; chave: string }) {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(reabrirAcao, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(reabrirAcao, {});
   if (estado.ok) return <Aviso tipo="sucesso">{estado.mensagem}</Aviso>;
   return (
     <details className="rounded-lg border border-borda">
       <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">O problema não foi resolvido?</summary>
-      <form action={acao} className="flex flex-col gap-3 border-t border-borda p-4">
+      <form onSubmit={acao} className="flex flex-col gap-3 border-t border-borda p-4">
         <input type="hidden" name="protocolo" value={protocolo} />
         <input type="hidden" name="chave" value={chave} />
         {estado.erro && <Aviso tipo="erro">{estado.erro}</Aviso>}

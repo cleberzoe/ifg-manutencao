@@ -101,6 +101,13 @@ async function main() {
   await pessoa("Carla Técnica", "tecnica@ifg.edu.br", "1000005", "CMAN", "Auxiliar de Manutenção", ["manutencao:tecnico"]);
   await pessoa("Daniel Professor", "servidor@ifg.edu.br", "1000004", "GE", "Professor EBTT", []);
 
+  // Fornecedor fictício para demonstração (CNPJ de exemplo, válido só no cálculo)
+  await db.fornecedor.upsert({
+    where: { cnpj: "11222333000181" },
+    create: { cnpj: "11222333000181", razaoSocial: "Exemplo Manutenção Predial Ltda.", nomeFantasia: "Exemplo Predial" },
+    update: {},
+  });
+
   await seedManutencao(db);
 
   console.log(`Seed concluído. Contas de demonstração com a senha "${SENHA_DEMO}":`);

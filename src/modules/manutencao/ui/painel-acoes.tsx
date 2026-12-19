@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useAcao } from "@/ui/usar-acao";
+import { useEffect, useState, type ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import type { Prioridade, StatusChamado } from "@/generated/prisma/enums";
 import { Aviso } from "@/ui/components/aviso";
@@ -52,10 +53,10 @@ export function PainelAcoes(p: PropsPainel) {
     if (e.id === p.id && e.por !== p.usuarioId && (e.version ?? 0) > versaoBase) setAlteradoPorOutro(true);
   });
 
-  const [estStatus, acaoStatus, pendStatus] = useActionState<EstadoChamado, FormData>(mudarStatusAcao, {});
-  const [estPrio, acaoPrio] = useActionState<EstadoChamado, FormData>(mudarPrioridadeAcao, {});
-  const [estAtr, acaoAtr, pendAtr] = useActionState<EstadoChamado, FormData>(atribuirAcao, {});
-  const [estReg, acaoReg, pendReg] = useActionState<EstadoChamado, FormData>(registrarAcao, {});
+  const [estStatus, acaoStatus, pendStatus] = useAcao<EstadoChamado>(mudarStatusAcao, {});
+  const [estPrio, acaoPrio] = useAcao<EstadoChamado>(mudarPrioridadeAcao, {});
+  const [estAtr, acaoAtr, pendAtr] = useAcao<EstadoChamado>(atribuirAcao, {});
+  const [estReg, acaoReg, pendReg] = useAcao<EstadoChamado>(registrarAcao, {});
 
   // Depois de salvar com sucesso, passa a editar a versão nova
   useEffect(() => {
@@ -98,7 +99,7 @@ export function PainelAcoes(p: PropsPainel) {
 
       {p.destinos.length > 0 && (
         <Bloco titulo="Mudar status">
-          <form action={acaoStatus} className="flex flex-col gap-3">
+          <form onSubmit={acaoStatus} className="flex flex-col gap-3">
             {ocultos}
             <Retorno estado={estStatus} />
             <label className="flex flex-col gap-1 text-sm font-semibold">
@@ -141,7 +142,7 @@ export function PainelAcoes(p: PropsPainel) {
 
       {p.podeTriar && (
         <Bloco titulo="Prioridade e responsável">
-          <form action={acaoPrio} className="mb-4 flex flex-wrap items-end gap-2">
+          <form onSubmit={acaoPrio} className="mb-4 flex flex-wrap items-end gap-2">
             {ocultos}
             <label className="flex flex-col gap-1 text-sm font-semibold">
               Prioridade
@@ -160,7 +161,7 @@ export function PainelAcoes(p: PropsPainel) {
               <Retorno estado={estPrio} />
             </div>
           </form>
-          <form action={acaoAtr} className="flex flex-col gap-3">
+          <form onSubmit={acaoAtr} className="flex flex-col gap-3">
             {ocultos}
             <Retorno estado={estAtr} />
             <fieldset className="flex flex-wrap gap-2">
@@ -223,7 +224,7 @@ export function PainelAcoes(p: PropsPainel) {
 
       {p.podeAtualizar && (
         <Bloco titulo="Registrar">
-          <form action={acaoReg} className="flex flex-col gap-3" key={estReg.ok ? p.version : "form"}>
+          <form onSubmit={acaoReg} className="flex flex-col gap-3" key={estReg.ok ? p.version : "form"}>
             {ocultos}
             <Retorno estado={estReg} />
             <label className="flex flex-col gap-1 text-sm font-semibold">

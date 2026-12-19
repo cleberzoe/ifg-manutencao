@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useAcao } from "@/ui/usar-acao";
 import { Botao } from "@/ui/components/botao";
 import { Campo } from "@/ui/components/campo";
 import { Aviso } from "@/ui/components/aviso";
@@ -8,9 +8,9 @@ import type { EstadoForm } from "@/core/acoes";
 import { trocarSenha } from "./acoes";
 
 export function FormularioSenha() {
-  const [estado, acao, pendente] = useActionState<EstadoForm, FormData>(trocarSenha, {});
+  const [estado, acao, pendente] = useAcao<EstadoForm>(trocarSenha, {});
   return (
-    <form action={acao} className="flex max-w-md flex-col gap-4">
+    <form onSubmit={acao} className="flex max-w-md flex-col gap-4">
       {estado.ok && <Aviso tipo="sucesso">{estado.mensagem}</Aviso>}
       <Campo rotulo="Senha atual" name="atual" type="password" autoComplete="current-password" erro={estado.erros?.atual} />
       <Campo

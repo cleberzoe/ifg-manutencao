@@ -40,6 +40,8 @@ export interface ModuleManifest {
   ativoPorPadrao: boolean;
   /** Módulo ainda não implementado: mostra a página "em breve". */
   emBreve?: boolean;
+  /** Para módulos "em breve": o que está previsto, mostrado na página do módulo. */
+  previsto?: string[];
   /** Rota base da área interna (ex.: "/painel/manutencao"). */
   rotaBase: string;
   menu: ItemMenu[];
