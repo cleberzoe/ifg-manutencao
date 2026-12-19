@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { Bell, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { db } from "@/core/db";
+import { IndicadorConexao, ProvedorTempoReal } from "@/ui/tempo-real";
 import { exigirUsuario } from "@/core/auth/sessao";
 import { signOut } from "@/core/auth/config";
 import { modulosAtivos, todosOsModulos } from "@/core/modules/registro";
@@ -31,12 +33,15 @@ export default async function LayoutPainel({ children }: { children: React.React
     });
   }
 
+  const naoLidas = await db.notificacao.count({ where: { usuarioId: u.id, lidaEm: null } });
+
   async function sair() {
     "use server";
     await signOut({ redirectTo: "/" });
   }
 
   return (
+    <ProvedorTempoReal usuarioId={u.id}>
     <div className="min-h-dvh bg-bg-sutil">
       <header className="sticky top-0 z-30 border-b border-borda bg-superficie">
         <div className="h-1.5 bg-ifg-verde" aria-hidden />
@@ -55,6 +60,19 @@ export default async function LayoutPainel({ children }: { children: React.React
           </Link>
           <span className="hidden text-sm font-semibold text-texto-suave sm:inline">Gerência de Administração</span>
           <div className="ml-auto flex items-center gap-1">
+            <span className="mr-2 hidden sm:inline"><IndicadorConexao /></span>
+            <Link
+              href="/painel/notificacoes"
+              className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-texto no-underline hover:bg-bg-sutil"
+            >
+              <Bell aria-hidden className="size-5" />
+              <span className="sr-only">Notificações{naoLidas ? `: ${naoLidas} não lidas` : ""}</span>
+              {naoLidas > 0 && (
+                <span aria-hidden className="absolute top-1 right-1 min-w-5 rounded-full bg-vermelho-700 px-1 text-center text-xs font-bold text-white">
+                  {naoLidas > 99 ? "99+" : naoLidas}
+                </span>
+              )}
+            </Link>
             <Preferencias />
             <Link
               href="/painel/conta"
@@ -83,5 +101,6 @@ export default async function LayoutPainel({ children }: { children: React.React
         </main>
       </div>
     </div>
+    </ProvedorTempoReal>
   );
 }

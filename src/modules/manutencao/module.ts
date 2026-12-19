@@ -1,4 +1,4 @@
-import { Wrench, Inbox, KanbanSquare, CalendarDays, Package, BarChart3, QrCode, Tags, Repeat } from "lucide-react";
+import { Wrench, Inbox, KanbanSquare, CalendarDays, Package, BarChart3, QrCode, Tags, Repeat, Map, Send } from "lucide-react";
 import { definirModulo } from "@/core/modules/types";
 import { P } from "./permissoes";
 
@@ -15,7 +15,8 @@ export default definirModulo({
     { rotulo: "Painel", href: "/painel/manutencao", icone: BarChart3, permissao: P.chamadoVer },
     { rotulo: "Chamados", href: "/painel/manutencao/chamados", icone: Inbox, permissao: P.chamadoVer },
     { rotulo: "Quadro", href: "/painel/manutencao/quadro", icone: KanbanSquare, permissao: P.chamadoVer },
-    { rotulo: "Meus avisos", href: "/painel/manutencao/meus-avisos", icone: Inbox, permissao: P.meusAvisos },
+    { rotulo: "Mapa por local", href: "/painel/manutencao/mapa", icone: Map, permissao: P.chamadoVer },
+    { rotulo: "Meus avisos", href: "/painel/manutencao/meus-avisos", icone: Send, permissao: P.meusAvisos },
     { rotulo: "Agenda", href: "/painel/manutencao/agenda", icone: CalendarDays, permissao: P.agendaVer },
     { rotulo: "Serviços preventivos", href: "/painel/manutencao/servicos", icone: Repeat, permissao: P.agendaGerenciar },
     { rotulo: "Materiais", href: "/painel/manutencao/materiais", icone: Package, permissao: P.materialSolicitar },

@@ -13,7 +13,10 @@ export interface GrupoMenu {
 
 export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
   const atual = usePathname();
-  const ativo = (href: string) => atual === href || (href !== "/painel" && atual.startsWith(href + "/"));
+  // Marca só o item mais específico que corresponde ao endereço atual
+  const hrefs = grupos.flatMap((g) => g.itens.map((i) => i.href));
+  const melhor = hrefs.filter((h) => atual === h || atual.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
+  const ativo = (href: string) => href === melhor;
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-6">
       {grupos.map((g) => (
