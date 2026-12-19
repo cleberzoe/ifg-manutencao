@@ -1,0 +1,243 @@
+// Portal da Gerência de Administração – IFG Câmpus Senador Canedo
+//
+// Convenção: um único banco, tabelas com prefixo por módulo.
+//   core_*  → serviços compartilhados (usuários, locais, auditoria…)
+//   man_*   → módulo de Manutenções
+// Todas as entidades têm createdAt, updatedAt e createdById.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── CORE ─────────────────────────────
+
+enum NivelConfiabilidade {
+  BRONZE
+  PRATA
+  OURO
+  LOCAL // conta local (e-mail e senha), usada enquanto não há integração gov.br
+}
+
+model Setor {
+  id          String     @id @default(cuid())
+  sigla       String     @unique
+  nome        String
+  servidores  Servidor[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  createdById String?
+
+  @@map("core_setor")
+}
+
+/// Cadastro de servidores do câmpus (fonte: CSV, futuramente SUAP/SIAPE).
+/// Cadastrado manualmente pela administração (importação CSV opcional).
+/// O CPF é opcional e nunca é guardado em claro: só o hash (HMAC) e a versão mascarada.
+model Servidor {
+  id           String    @id @default(cuid())
+  cpfHash      String?   @unique
+  cpfMascarado String?
+  nome         String
+  siape        String?   @unique
+  email        String?
+  cargo        String?
+  setorId      String?
+  setor        Setor?    @relation(fields: [setorId], references: [id])
+  ativo        Boolean   @default(true)
+  usuario      Usuario?
+  locaisResponsavel Local[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  createdById  String?
+
+  @@map("core_servidor")
+}
+
+model Usuario {
+  id                  String              @id @default(cuid())
+  nome                String
+  email               String?             @unique
+  cpfHash             String?             @unique
+  cpfMascarado        String?
+  senhaHash           String? // login local (e-mail + senha)
+  trocarSenha         Boolean             @default(false)
+  tentativasFalhas    Int                 @default(0)
+  bloqueadoAte        DateTime?
+  nivelConfiabilidade NivelConfiabilidade @default(LOCAL)
+  servidorId          String?             @unique
+  servidor            Servidor?           @relation(fields: [servidorId], references: [id])
+  ativo               Boolean             @default(true)
+  ultimoAcessoEm      DateTime?
+  papeis              PermissaoModulo[]
+  notificacoes        Notificacao[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  createdById         String?
+
+  @@map("core_usuario")
+}
+
+/// Papel declarado por um módulo no seu manifesto (ex.: manutencao:gestor).
+/// A tabela é sincronizada a partir dos manifestos na inicialização / seed.
+model Papel {
+  id          String            @id @default(cuid())
+  codigo      String            @unique // "<modulo>:<papel>"
+  modulo      String
+  nome        String
+  descricao   String?
+  permissoes  String[]
+  nivelMinimo NivelConfiabilidade @default(BRONZE)
+  atribuicoes PermissaoModulo[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdById String?
+
+  @@map("core_papel")
+}
+
+/// Atribuição de um papel a um usuário, sempre dentro de um módulo.
+model PermissaoModulo {
+  id          String   @id @default(cuid())
+  usuarioId   String
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  papelId     String
+  papel       Papel    @relation(fields: [papelId], references: [id], onDelete: Cascade)
+  modulo      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@unique([usuarioId, papelId])
+  @@index([modulo])
+  @@map("core_permissao_modulo")
+}
+
+enum TipoLocal {
+  BLOCO
+  PAVIMENTO
+  AMBIENTE
+  AREA_EXTERNA
+}
+
+/// Locais em hierarquia: Bloco → Pavimento → Ambiente.
+model Local {
+  id            String    @id @default(cuid())
+  codigo        String    @unique // ex.: B-T-LAB2 (usado no QR code: /r/{codigo})
+  nome          String
+  tipo          TipoLocal
+  descricao     String?
+  paiId         String?
+  pai           Local?    @relation("LocalHierarquia", fields: [paiId], references: [id])
+  filhos        Local[]   @relation("LocalHierarquia")
+  ordem         Int       @default(0)
+  fotoAnexoId   String?
+  responsavelId String?
+  responsavel   Servidor? @relation(fields: [responsavelId], references: [id])
+  ativo         Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  createdById   String?
+
+  @@index([paiId])
+  @@map("core_local")
+}
+
+/// Arquivo guardado no armazenamento compatível com S3 (MinIO).
+model Anexo {
+  id           String   @id @default(cuid())
+  chave        String   @unique // caminho no bucket
+  nomeOriginal String?
+  mime         String
+  tamanho      Int
+  largura      Int?
+  altura       Int?
+  entidade     String? // ex.: "manutencao.chamado"
+  entidadeId   String?
+  publico      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  createdById  String?
+
+  @@index([entidade, entidadeId])
+  @@map("core_anexo")
+}
+
+model Notificacao {
+  id          String    @id @default(cuid())
+  usuarioId   String
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  titulo      String
+  corpo       String?
+  link        String?
+  lidaEm      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdById String?
+
+  @@index([usuarioId, lidaEm])
+  @@map("core_notificacao")
+}
+
+/// Quem fez o quê e quando. Nunca é alterado nem apagado pela aplicação.
+model LogAuditoria {
+  id          String   @id @default(cuid())
+  usuarioId   String?
+  acao        String // ex.: "criar", "atualizar", "login"
+  entidade    String // ex.: "core.local"
+  entidadeId  String?
+  dados       Json?
+  ip          String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@index([entidade, entidadeId])
+  @@index([createdAt])
+  @@map("core_log_auditoria")
+}
+
+/// Numeração de protocolos por prefixo e ano (ex.: MAN-2027-000123).
+model Protocolo {
+  id          String   @id @default(cuid())
+  prefixo     String
+  ano         Int
+  ultimo      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@unique([prefixo, ano])
+  @@map("core_protocolo")
+}
+
+model Fornecedor {
+  id           String   @id @default(cuid())
+  cnpj         String   @unique
+  razaoSocial  String
+  nomeFantasia String?
+  email        String?
+  telefone     String?
+  ativo        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  createdById  String?
+
+  @@map("core_fornecedor")
+}
+
+/// Registro de módulos e se estão ativos (o manifesto é a fonte; aqui só o liga/desliga).
+model ModuloConfig {
+  id          String   @id // id do manifesto
+  ativo       Boolean
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@map("core_modulo_config")
+}

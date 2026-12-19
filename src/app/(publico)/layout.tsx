@@ -1,0 +1,17 @@
+import { BarraGov } from "@/ui/layout/barra-gov";
+import { CabecalhoPublico, RodapePublico } from "@/ui/layout/cabecalho-publico";
+import { VLibras } from "@/ui/layout/vlibras";
+
+export default function LayoutPublico({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <BarraGov />
+      <CabecalhoPublico />
+      <main id="conteudo" className="mx-auto max-w-3xl px-4 py-6">
+        {children}
+      </main>
+      <RodapePublico />
+      <VLibras />
+    </>
+  );
+}
