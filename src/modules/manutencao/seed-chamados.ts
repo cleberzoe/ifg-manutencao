@@ -37,6 +37,7 @@ export async function seedChamados(db: PrismaClient) {
         prazoEm: calcularPrazo(criado, PRAZO_PADRAO_HORAS[prioridade]),
         origem: "QRCODE",
         chaveAcompanhamento: randomBytes(18).toString("base64url"),
+        agendadoPara: status === "AGENDADO" ? new Date(Date.now() + 86_400_000 + 3 * 3_600_000) : null,
         concluidoEm: status === "CONCLUIDO" ? new Date(criado.getTime() + 86_400_000) : null,
         createdAt: criado,
       },

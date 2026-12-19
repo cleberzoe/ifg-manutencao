@@ -74,6 +74,7 @@ model Usuario {
   servidor            Servidor?           @relation(fields: [servidorId], references: [id])
   ativo               Boolean             @default(true)
   ultimoAcessoEm      DateTime?
+  tokenAgenda         String?             @unique // link secreto do calendário iCal
   papeis              PermissaoModulo[]
   notificacoes        Notificacao[]
   createdAt           DateTime            @default(now())
@@ -449,4 +450,115 @@ model QrCode {
   createdById       String?
 
   @@map("man_qrcode")
+}
+
+// ─────────────── MANUTENÇÃO: agenda e serviços preventivos ───────────────
+
+enum Periodicidade {
+  DIARIA
+  SEMANAL
+  MENSAL
+  ANUAL
+}
+
+/// Serviço recorrente (manutenção preventiva): caixa d'água, filtros de ar, extintores…
+model ServicoRecorrente {
+  id             String          @id @default(cuid())
+  nome           String
+  descricao      String?
+  categoriaId    String?
+  periodicidade  Periodicidade
+  intervalo      Int             @default(1) // a cada N períodos (ex.: 6 meses)
+  inicioEm       DateTime
+  proximaEm      DateTime // próxima ordem ainda não gerada
+  duracaoMin     Int             @default(60)
+  localIds       String[]
+  responsavelTipo TipoResponsavel @default(TECNICO)
+  usuarioId      String?
+  equipe         String?
+  fornecedorId   String?
+  contratoRef    String?
+  ativo          Boolean         @default(true)
+  checklist      ChecklistItem[] @relation("ChecklistModelo")
+  ordens         OrdemServico[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  createdById    String?
+
+  @@map("man_servico_recorrente")
+}
+
+enum StatusOrdem {
+  PREVISTA
+  EM_EXECUCAO
+  CONCLUIDA
+  CANCELADA
+}
+
+/// Ordem de serviço gerada a partir de um serviço recorrente.
+model OrdemServico {
+  id           String            @id @default(cuid())
+  numero       String            @unique // OS-2027-000001
+  servicoId    String
+  servico      ServicoRecorrente @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  previstaPara DateTime
+  status       StatusOrdem       @default(PREVISTA)
+  localIds     String[]
+  usuarioId    String?
+  fornecedorId String?
+  observacao   String?
+  concluidaEm  DateTime?
+  version      Int               @default(1)
+  checklist    ChecklistItem[]   @relation("ChecklistOrdem")
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  createdById  String?
+
+  @@unique([servicoId, previstaPara])
+  @@index([previstaPara])
+  @@map("man_ordem_servico")
+}
+
+/// Item de checklist: modelo (no serviço) ou cópia executável (na ordem).
+model ChecklistItem {
+  id          String             @id @default(cuid())
+  texto       String
+  ordem       Int                @default(0)
+  servicoId   String?
+  servico     ServicoRecorrente? @relation("ChecklistModelo", fields: [servicoId], references: [id], onDelete: Cascade)
+  ordemId     String?
+  ordemServ   OrdemServico?      @relation("ChecklistOrdem", fields: [ordemId], references: [id], onDelete: Cascade)
+  feito       Boolean            @default(false)
+  feitoPorId  String?
+  feitoEm     DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  createdById String?
+
+  @@map("man_checklist_item")
+}
+
+enum TipoEventoAgenda {
+  VISITA_TERCEIRO
+  INDISPONIBILIDADE
+  OUTRO
+}
+
+/// Evento avulso da agenda (visita de empresa, espaço indisponível…).
+model EventoAgenda {
+  id           String           @id @default(cuid())
+  titulo       String
+  tipo         TipoEventoAgenda @default(OUTRO)
+  descricao    String?
+  inicio       DateTime
+  fim          DateTime
+  diaInteiro   Boolean          @default(false)
+  localId      String?
+  fornecedorId String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  createdById  String?
+
+  @@index([inicio])
+  @@map("man_evento_agenda")
 }

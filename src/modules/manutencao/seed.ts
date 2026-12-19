@@ -22,4 +22,6 @@ export async function seedManutencao(db: PrismaClient) {
     });
   }
   await (await import("./seed-chamados")).seedChamados(db);
+  await (await import("./seed-agenda")).seedAgenda(db);
+  await (await import("./servicos/agenda")).gerarOrdens();
 }
