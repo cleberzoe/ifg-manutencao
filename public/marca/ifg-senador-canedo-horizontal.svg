@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56" viewBox="0 0 260 56" role="img" aria-label="Instituto Federal de Goiás – Câmpus Senador Canedo">
+  <!-- PROVISÓRIO: substitua pelo arquivo oficial baixado da página de Comunicação do câmpus (ver LEIAME.md). -->
+  <rect x="0" y="6" width="6" height="44" fill="#2F9E41"/>
+  <text x="16" y="24" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#2F9E41">INSTITUTO FEDERAL</text>
+  <text x="16" y="38" font-family="Open Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#000">Goiás</text>
+  <text x="16" y="51" font-family="Open Sans, Arial, sans-serif" font-size="11" fill="#000">Câmpus Senador Canedo</text>
+</svg>

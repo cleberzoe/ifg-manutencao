@@ -1,0 +1,215 @@
+/*
+ * Design system IFG – tokens
+ * Fonte: Manual de Aplicação da Marca dos Institutos Federais (2015).
+ *   ifg-verde    #2F9E41  (Pantone 362 C)  → marca, faixas e áreas grandes
+ *   ifg-vermelho #CD191E  (Pantone 187 C)  → destaques pontuais, urgência
+ *   ifg-preto    #000000                    → texto
+ * Contraste: branco sobre #2F9E41 = 3,45:1 (só texto grande). Para botões e
+ * links usamos verde-700 (#1F6C2F, 6,47:1 com branco).
+ */
+@theme {
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ifg-verde: #2f9e41;
+  --color-ifg-vermelho: #cd191e;
+  --color-ifg-preto: #000000;
+
+  --color-verde-50: #eef8f0;
+  --color-verde-100: #d5efda;
+  --color-verde-200: #addfb6;
+  --color-verde-300: #7cc98a;
+  --color-verde-400: #4fb360;
+  --color-verde-500: #2f9e41;
+  --color-verde-600: #26843a;
+  --color-verde-700: #1f6c2f;
+  --color-verde-800: #195626;
+  --color-verde-900: #12401c;
+  --color-verde-950: #0a2611;
+
+  --color-vermelho-50: #fdeeee;
+  --color-vermelho-100: #f9d3d4;
+  --color-vermelho-500: #cd191e;
+  --color-vermelho-700: #a51419;
+  --color-vermelho-900: #5c0b0e;
+
+  --color-cinza-50: #f7f8f7;
+  --color-cinza-100: #eef0ee;
+  --color-cinza-200: #dde1de;
+  --color-cinza-300: #c3c9c5;
+  --color-cinza-400: #9aa29c;
+  --color-cinza-500: #6e7771;
+  --color-cinza-600: #545c57;
+  --color-cinza-700: #3e4541;
+  --color-cinza-800: #272d29;
+  --color-cinza-900: #171b18;
+  --color-cinza-950: #0f1411;
+
+  --color-alerta-50: #fff8e6;
+  --color-alerta-600: #8a5a00;
+  --color-info-50: #eaf2fb;
+  --color-info-700: #1d4f8c;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/* Cores semânticas (claro / escuro / alto contraste) */
+:root {
+  --bg: #ffffff;
+  --bg-sutil: var(--color-cinza-50);
+  --superficie: #ffffff;
+  --borda: var(--color-cinza-200);
+  --texto: #000000;
+  --texto-suave: var(--color-cinza-600);
+  --primaria: var(--color-verde-700);
+  --primaria-hover: var(--color-verde-800);
+  --primaria-texto: #ffffff;
+  --primaria-sutil: var(--color-verde-50);
+  --perigo: var(--color-vermelho-700);
+  --perigo-sutil: var(--color-vermelho-50);
+  --foco: var(--color-verde-700);
+  --link: var(--color-verde-700);
+  --sucesso: var(--color-verde-800);
+  --sucesso-sutil: var(--color-verde-50);
+  --sucesso-borda: var(--color-verde-700);
+  --alerta: var(--color-alerta-600);
+  --alerta-sutil: var(--color-alerta-50);
+  --info: var(--color-info-700);
+  --info-sutil: var(--color-info-50);
+  --neutro: var(--color-cinza-700);
+  --neutro-sutil: var(--color-cinza-100);
+  --neutro-borda: var(--color-cinza-500);
+  --mapa-1: var(--color-verde-100);
+  --mapa-2: var(--color-verde-300);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --bg: var(--color-cinza-950);
+    --bg-sutil: var(--color-cinza-900);
+    --superficie: var(--color-cinza-900);
+    --borda: var(--color-cinza-700);
+    --texto: #f3f5f3;
+    --texto-suave: var(--color-cinza-300);
+    --primaria: var(--color-verde-300);
+    --primaria-hover: var(--color-verde-200);
+    --primaria-texto: var(--color-cinza-950);
+    --primaria-sutil: #13261a;
+    --perigo: #ff8a8d;
+    --perigo-sutil: #3a1112;
+    --foco: var(--color-verde-300);
+    --link: var(--color-verde-300);
+    --sucesso: var(--color-verde-300);
+    --sucesso-sutil: #13261a;
+    --sucesso-borda: var(--color-verde-400);
+    --alerta: #f0c05a;
+    --alerta-sutil: #2e2306;
+    --info: #8dbbf0;
+    --info-sutil: #0f2136;
+    --neutro: var(--color-cinza-300);
+    --neutro-sutil: var(--color-cinza-800);
+    --neutro-borda: var(--color-cinza-400);
+    --mapa-1: #1e4a2a;
+    --mapa-2: #2c7a3d;
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema="escuro"] {
+  --bg: var(--color-cinza-950);
+  --bg-sutil: var(--color-cinza-900);
+  --superficie: var(--color-cinza-900);
+  --borda: var(--color-cinza-700);
+  --texto: #f3f5f3;
+  --texto-suave: var(--color-cinza-300);
+  --primaria: var(--color-verde-300);
+  --primaria-hover: var(--color-verde-200);
+  --primaria-texto: var(--color-cinza-950);
+  --primaria-sutil: #13261a;
+  --perigo: #ff8a8d;
+  --perigo-sutil: #3a1112;
+  --foco: var(--color-verde-300);
+  --link: var(--color-verde-300);
+  --sucesso: var(--color-verde-300);
+  --sucesso-sutil: #13261a;
+  --sucesso-borda: var(--color-verde-400);
+  --alerta: #f0c05a;
+  --alerta-sutil: #2e2306;
+  --info: #8dbbf0;
+  --info-sutil: #0f2136;
+  --neutro: var(--color-cinza-300);
+  --neutro-sutil: var(--color-cinza-800);
+  --neutro-borda: var(--color-cinza-400);
+  --mapa-1: #1e4a2a;
+  --mapa-2: #2c7a3d;
+  color-scheme: dark;
+}
+
+/* Alto contraste: preferência do sistema ou botão do cabeçalho */
+@media (prefers-contrast: more) {
+  :root {
+    --borda: #000000;
+    --texto-suave: #000000;
+    --primaria: var(--color-verde-900);
+  }
+}
+:root[data-contraste="alto"] {
+  --bg: #000000;
+  --bg-sutil: #000000;
+  --superficie: #000000;
+  --borda: #ffffff;
+  --texto: #ffffff;
+  --texto-suave: #ffffff;
+  --primaria: #ffff00;
+  --primaria-hover: #ffff66;
+  --primaria-texto: #000000;
+  --primaria-sutil: #000000;
+  --perigo: #ff6b6b;
+  --perigo-sutil: #000000;
+  --foco: #ffff00;
+  --link: #ffff00;
+  --sucesso: #ffffff;
+  --sucesso-sutil: #000000;
+  --sucesso-borda: #ffffff;
+  --alerta: #ffff00;
+  --alerta-sutil: #000000;
+  --info: #ffffff;
+  --info-sutil: #000000;
+  --neutro: #ffffff;
+  --neutro-sutil: #000000;
+  --neutro-borda: #ffffff;
+  --mapa-1: #000000;
+  --mapa-2: #333300;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-sutil: var(--bg-sutil);
+  --color-superficie: var(--superficie);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-primaria: var(--primaria);
+  --color-primaria-hover: var(--primaria-hover);
+  --color-primaria-texto: var(--primaria-texto);
+  --color-primaria-sutil: var(--primaria-sutil);
+  --color-perigo: var(--perigo);
+  --color-perigo-sutil: var(--perigo-sutil);
+  --color-foco: var(--foco);
+  --color-link: var(--link);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-sutil: var(--sucesso-sutil);
+  --color-sucesso-borda: var(--sucesso-borda);
+  --color-alerta: var(--alerta);
+  --color-alerta-sutil: var(--alerta-sutil);
+  --color-info: var(--info);
+  --color-info-sutil: var(--info-sutil);
+  --color-neutro: var(--neutro);
+  --color-neutro-sutil: var(--neutro-sutil);
+  --color-neutro-borda: var(--neutro-borda);
+  --color-mapa-1: var(--mapa-1);
+  --color-mapa-2: var(--mapa-2);
+}

@@ -1,2 +1,351 @@
-# ifg-manutencao
-Sistema para organizar as manutenções do câmpus do IFG
+# Portal da Gerência de Administração – IFG Câmpus Senador Canedo
+
+Sistema web (funciona como aplicativo no celular) da Gerência de Administração (GEAD).
+O primeiro módulo é **Manutenções**:
+
+- Qualquer pessoa da comunidade **avisa um problema pelo QR code** fixado no local, sem login,
+  em menos de um minuto, e recebe um **protocolo** (`MAN-2027-000123`) para acompanhar.
+- A equipe recebe tudo numa **fila** (lista, quadro e mapa por local), faz a triagem, define
+  prioridade e responsável, e atualiza o status. As mudanças aparecem **na hora** em todos os
+  aparelhos.
+- **Agenda** e **serviços preventivos** recorrentes, com ordens de serviço e checklist.
+- **Solicitação de materiais** com análise e aprovação pela GEAD.
+- **Painel** com indicadores e **relatórios** em CSV e PDF.
+
+Também tem a estrutura para os próximos módulos: Atas de registro de preços, Contratos,
+Orçamento e Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`](docs/decisoes.md).
+
+---
+
+## Sumário
+
+1. [Experimentar no computador](#1-experimentar-no-computador)
+2. [Publicar na nuvem (grátis): Oracle Cloud + DuckDNS](#2-publicar-na-nuvem-grátis-oracle-cloud--duckdns)
+3. [Primeiros passos depois de publicar](#3-primeiros-passos-depois-de-publicar)
+4. [Imprimir as placas com QR code](#4-imprimir-as-placas-com-qr-code)
+5. [Variáveis de configuração](#5-variáveis-de-configuração)
+6. [Login gov.br (opcional)](#6-login-govbr-opcional)
+7. [Cópias de segurança](#7-cópias-de-segurança)
+8. [Como criar um módulo](#8-como-criar-um-módulo)
+9. [Testes](#9-testes)
+10. [Tecnologias](#10-tecnologias)
+
+---
+
+## 1. Experimentar no computador
+
+Precisa de **Node.js 22** e **PostgreSQL 16** (ou Docker).
+
+```bash
+# 1. Banco de dados (se não tiver PostgreSQL instalado)
+docker run -d --name ifg-db -p 5432:5432 -e POSTGRES_USER=ifg -e POSTGRES_PASSWORD=ifg -e POSTGRES_DB=ifg postgres:16-alpine
+
+# 2. Configuração
+cp .env.example .env
+#   edite o .env: DATABASE_URL=postgresql://ifg:ifg@localhost:5432/ifg
+#   APP_URL=http://localhost:3000
+#   AUTH_SECRET e CPF_PEPPER: rode `openssl rand -base64 32` duas vezes e cole
+
+# 3. Instalar, criar as tabelas e os dados de demonstração
+npm install
+npm run db:deploy
+npm run db:seed
+
+# 4. Rodar
+npm run dev
+```
+
+Abra http://localhost:3000. Contas de demonstração (senha `ifg-demo-2027`):
+
+| E-mail | Papel |
+|---|---|
+| admin@ifg.edu.br | Administrador do sistema e gestor |
+| gestora@ifg.edu.br | Gestora da GEAD |
+| tecnico@ifg.edu.br, tecnica@ifg.edu.br | Técnicos de manutenção |
+| servidor@ifg.edu.br | Servidor (só acompanha os próprios avisos e pede material) |
+
+Para ver o aviso público: http://localhost:3000/r/B-T-LAB1 (é o endereço do QR code do
+Laboratório de Informática 1).
+
+Sem MinIO, as fotos ficam na pasta `armazenamento/` do projeto.
+
+---
+
+## 2. Publicar na nuvem (grátis): Oracle Cloud + DuckDNS
+
+O sistema roda numa máquina virtual gratuita da Oracle, com um endereço gratuito do DuckDNS
+(por exemplo `ifg-gead.duckdns.org`) e HTTPS automático. Tudo sobe com um único comando.
+
+> **Antes de começar:** use uma conta institucional (de preferência um e-mail do setor, não
+> pessoal), para que outra pessoa da GEAD consiga assumir depois. Anote as senhas no cofre de
+> senhas do setor.
+
+### 2.1 Criar o endereço no DuckDNS
+
+1. Entre em https://www.duckdns.org com uma conta Google, GitHub ou Microsoft do setor.
+2. Em **sub domain**, digite o nome desejado (ex.: `ifg-gead`) e clique em **add domain**.
+3. Copie o **token** que aparece no alto da página. Ele vai no `.env` (`DUCKDNS_TOKEN`).
+
+### 2.2 Criar a máquina virtual na Oracle Cloud
+
+1. Crie a conta em https://www.oracle.com/cloud/free/. Ela pede cartão de crédito só para
+   confirmar identidade; os recursos **Always Free** não são cobrados.
+   Escolha a **região de São Paulo** (Brazil East) como região principal: os recursos gratuitos
+   só existem na região principal e ela não pode ser trocada depois.
+2. No painel, vá em **Compute › Instances › Create instance**:
+   - **Image:** Canonical Ubuntu 24.04.
+   - **Shape:** *Ampere* › `VM.Standard.A1.Flex` com **2 OCPUs e 12 GB** de memória (é o limite
+     gratuito atual da Oracle).
+   - **Networking:** deixe criar uma rede nova, com **endereço IP público**.
+   - **SSH keys:** baixe a chave privada (guarde bem).
+   - **Boot volume:** 50 GB é suficiente (o gratuito vai até 200 GB no total).
+   - Se aparecer “Out of host capacity”, tente outro *availability domain* ou de novo mais tarde.
+3. Abra as portas 80 e 443: na página da instância, clique na **Subnet › Security List ›
+   Add Ingress Rules** e crie duas regras com *Source CIDR* `0.0.0.0/0`, protocolo TCP,
+   portas `80` e `443`.
+4. Anote o **IP público** da instância.
+
+> A Oracle pode desligar instâncias gratuitas que ficam praticamente paradas por 7 dias.
+> Com o sistema em uso isso não acontece; se acontecer, basta ligar de novo pelo painel (os
+> dados ficam no disco).
+
+### 2.3 Preparar a máquina
+
+No seu computador, conecte por SSH (troque o caminho da chave e o IP):
+
+```bash
+ssh -i ~/Downloads/chave-oracle.key ubuntu@IP_PUBLICO
+```
+
+Já dentro da máquina:
+
+```bash
+# Libera as portas no firewall do Ubuntu (a imagem da Oracle vem fechada)
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo netfilter-persistent save
+
+# Instala o Docker
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker ubuntu
+exit
+```
+
+Conecte de novo por SSH (para o grupo `docker` valer) e baixe o sistema:
+
+```bash
+git clone https://github.com/cleberzoe/ifg-manutencao.git
+cd ifg-manutencao
+cp .env.example .env
+nano .env
+```
+
+No `.env`, preencha pelo menos:
+
+| Variável | O que colocar |
+|---|---|
+| `DOMINIO` | `ifg-gead.duckdns.org` (o seu subdomínio) |
+| `APP_URL` | `https://ifg-gead.duckdns.org` |
+| `DUCKDNS_SUBDOMINIO` | `ifg-gead` |
+| `DUCKDNS_TOKEN` | o token copiado no DuckDNS |
+| `POSTGRES_PASSWORD` | uma senha forte (`openssl rand -hex 24`) |
+| `AUTH_SECRET` | `openssl rand -base64 32` |
+| `CPF_PEPPER` | `openssl rand -base64 32` (**nunca troque depois de cadastrar pessoas**) |
+| `S3_SECRET_KEY` | uma senha forte (`openssl rand -hex 24`) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | rode `docker run --rm node:22-alpine npx -y web-push generate-vapid-keys` |
+| `VAPID_SUBJECT` | `https://ifg-gead.duckdns.org` |
+
+### 2.4 Subir o sistema
+
+```bash
+docker compose --profile duckdns up -d --build
+```
+
+A primeira vez demora alguns minutos (compila o sistema). Depois:
+
+- O contêiner `duckdns` aponta o subdomínio para o IP da máquina e repete a cada 5 minutos.
+- O `migrar` cria as tabelas e os dados iniciais (papéis, setores, categorias e prazos).
+- O `proxy` (Caddy) obtém o certificado HTTPS do Let's Encrypt sozinho.
+
+Acompanhe com `docker compose logs -f app proxy`. Em 1 a 2 minutos o endereço
+`https://ifg-gead.duckdns.org` deve abrir.
+
+### 2.5 Criar o primeiro administrador
+
+```bash
+docker compose run --rm migrar npm run criar-admin -- "Nome Completo" email@ifg.edu.br
+```
+
+O comando mostra uma **senha provisória**. Entre com ela; o sistema pede para criar uma senha
+nova no primeiro acesso.
+
+### 2.6 Atualizar para uma versão nova
+
+```bash
+cd ifg-manutencao
+git pull
+docker compose --profile duckdns up -d --build
+```
+
+As migrations do banco são aplicadas sozinhas.
+
+---
+
+## 3. Primeiros passos depois de publicar
+
+Com a conta de administrador:
+
+1. **Administração › Setores:** confira os setores (já vêm GEAD, CMAN, GE, GEPEX e DG).
+2. **Administração › Locais:** cadastre os blocos, pavimentos e ambientes. Cada ambiente ganha
+   um código curto (ex.: `B-T-LAB1`), que vai no QR code.
+3. **Administração › Pessoas e papéis:** cadastre os servidores que vão usar o sistema e
+   marque os papéis (Técnico de manutenção, Gestor da GEAD, Leitor). O sistema gera uma senha
+   provisória para entregar à pessoa.
+4. **Manutenções › Categorias e prazos:** ajuste os tipos de problema e os prazos de atendimento.
+5. **Manutenções › QR codes e placas:** imprima as placas (veja abaixo).
+6. **Administração › Fornecedores:** cadastre as terceirizadas, se houver.
+
+Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
+“Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).
+
+---
+
+## 4. Imprimir as placas com QR code
+
+1. Vá em **Manutenções › QR codes e placas**.
+2. Marque os locais (ou um bloco inteiro) e escolha o tamanho:
+   **A6** (meia folha A5; cabe em porta) ou **A5** (meia folha A4; para corredores e áreas
+   externas).
+3. Clique em **Gerar PDF dos marcados** e imprima em **tamanho real** (sem “ajustar à página”).
+   Papel mais grosso (180 g) ou plastificação aumentam a durabilidade.
+4. Fixe a placa na altura dos olhos, perto da porta ou do equipamento.
+5. Para áreas abertas, use a **placa genérica** (botões no alto da página): a pessoa escolhe
+   o local no formulário.
+
+Cada placa traz o endereço escrito por extenso, para quem não consegue ler QR code. A tela mostra
+quantas vezes cada QR code foi lido e quando foi impresso pela última vez. Se o endereço do
+sistema mudar (`APP_URL`), reimprima as placas.
+
+---
+
+## 5. Variáveis de configuração
+
+Todas estão comentadas em [`.env.example`](.env.example). Resumo:
+
+| Variável | Obrigatória | Para que serve |
+|---|---|---|
+| `DATABASE_URL` | sim (fora do Docker) | Conexão com o PostgreSQL |
+| `APP_URL` | sim | Endereço público, usado nos QR codes e links |
+| `AUTH_SECRET` | sim | Assina as sessões |
+| `CPF_PEPPER` | sim | Chave que protege os CPFs guardados |
+| `AUTH_LOCAL_LOGIN` | não (padrão `true`) | Login com e-mail e senha |
+| `GOVBR_ISSUER`, `GOVBR_CLIENT_ID`, `GOVBR_CLIENT_SECRET` | não | Login gov.br, depois de aprovado |
+| `S3_*` | não | Armazenamento das fotos (MinIO/S3). Sem isso, usa o disco |
+| `VAPID_*` | não | Notificações no navegador |
+| `DOMINIO`, `DUCKDNS_*`, `POSTGRES_PASSWORD` | só no Docker Compose | Endereço, DNS e senha do banco |
+
+---
+
+## 6. Login gov.br (opcional)
+
+Hoje o sistema usa **login local** (e-mail e senha). O login gov.br já está programado e liga
+sozinho quando as credenciais forem configuradas. Para pedir:
+
+1. A integração com o Login Único é solicitada pelo órgão (normalmente pela equipe de TI da
+   Reitoria/DTI do IFG), não por pessoa física. Orientações para gestores:
+   https://www.gov.br/governodigital/pt-br/identidade/identidade-digital-para-gestores-publicos
+2. Informe na solicitação:
+   - **URL de retorno (redirect URI):** `https://SEU_DOMINIO/api/auth/callback/govbr`
+   - **URL de saída (logout):** `https://SEU_DOMINIO/`
+   - **Escopos:** `openid email profile govbr_confiabilidades_idtoken`
+3. O gov.br libera primeiro o ambiente de **homologação**. Coloque no `.env`:
+   `GOVBR_ISSUER=https://sso.staging.acesso.gov.br/`, `GOVBR_CLIENT_ID` e `GOVBR_CLIENT_SECRET`.
+   Reinicie com `docker compose up -d`.
+4. Depois de aprovado em produção, troque para `GOVBR_ISSUER=https://sso.acesso.gov.br/`.
+
+Com gov.br, os papéis da equipe exigem conta **prata ou ouro**; o login local continua
+disponível enquanto `AUTH_LOCAL_LOGIN=true`.
+
+---
+
+## 7. Cópias de segurança
+
+O banco e as fotos ficam em volumes do Docker. Para copiar o banco:
+
+```bash
+docker compose exec db pg_dump -U ifg -Fc ifg > backup-$(date +%F).dump
+```
+
+Para agendar todo dia às 2h, rode `crontab -e` e acrescente:
+
+```
+0 2 * * * cd /home/ubuntu/ifg-manutencao && docker compose exec -T db pg_dump -U ifg -Fc ifg > /home/ubuntu/backup-$(date +\%u).dump
+```
+
+(guarda os últimos 7 dias). Copie os arquivos para fora da máquina de vez em quando, por exemplo
+para o Drive institucional. Para restaurar:
+`docker compose exec -T db pg_restore -U ifg -d ifg --clean < backup.dump`.
+
+---
+
+## 8. Como criar um módulo
+
+Cada módulo é uma pasta em `src/modules/<id>/`. O núcleo não precisa ser alterado.
+
+1. Crie `src/modules/<id>/module.ts`:
+
+   ```ts
+   import { FileSignature } from "lucide-react";
+   import { definirModulo } from "@/core/modules/types";
+
+   export default definirModulo({
+     id: "atas",
+     nome: "Atas de registro de preços",
+     descricao: "Atas vigentes, itens e saldos.",
+     icone: FileSignature,
+     ativoPorPadrao: false,
+     rotaBase: "/painel/atas",
+     menu: [{ rotulo: "Atas", href: "/painel/atas", icone: FileSignature, permissao: "atas.ata.ver" }],
+     permissoes: [{ codigo: "atas.ata.ver", descricao: "Consultar atas e saldos" }],
+     papeis: [{ codigo: "gestor", nome: "Gestor de atas", descricao: "…", permissoes: ["atas.*"] }],
+     // opcional: cartoesPainel: async ({ usuarioId, temPermissao }) => [...]
+   });
+   ```
+
+2. Crie as telas em `src/app/painel/<id>/` e proteja cada página e ação com
+   `await exigirPermissao("<id>.recurso.acao")`.
+3. Tabelas novas vão em `prisma/schema.prisma` com o prefixo do módulo
+   (`@@map("ata_...")`). Gere a migration com `npx prisma migrate dev --name <nome>`.
+4. Rode `npm run dev`: o registro de módulos é atualizado sozinho, o menu aparece e os papéis
+   são criados no banco. Ative o módulo em **Administração › Módulos**.
+
+Atas, Contratos, Orçamento e Almoxarifado já têm a pasta com o manifesto marcado como
+`emBreve: true`: basta tirar essa marca quando houver telas.
+
+---
+
+## 9. Testes
+
+```bash
+npm run typecheck     # tipos
+npm test              # testes unitários (Vitest)
+npm run test:e2e      # ponta a ponta com Playwright + verificação de acessibilidade (axe)
+```
+
+Os testes de ponta a ponta precisam do banco com `npm run db:seed` e sobem o servidor de
+desenvolvimento se ele não estiver no ar. Cobrem: o aviso pelo QR code no celular até o
+acompanhamento pelo protocolo, login, a triagem com atualização em tempo real em outro
+aparelho, e a ausência de violações WCAG 2.2 AA em 22 telas, nos temas claro e escuro.
+
+Para medir com o Lighthouse: `npm run build && npm start` e
+`npx lighthouse http://localhost:3000/avisar --view`.
+
+---
+
+## 10. Tecnologias
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL 16 · Auth.js ·
+MinIO (S3) · Server-Sent Events + LISTEN/NOTIFY · PWA com Web Push · pdf-lib · Docker Compose +
+Caddy. Fonte Open Sans servida localmente. Barra do Governo Federal e VLibras incluídas.
+
+As marcas oficiais do IFG ainda são provisórias: veja [`public/marca/LEIAME.md`](public/marca/LEIAME.md).

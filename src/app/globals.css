@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "../ui/tokens.css";
+
+@source "../";
+
+@layer base {
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--texto);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Foco sempre visível (WCAG 2.4.7 / 2.4.11) */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+/* Link no meio do texto: sublinhado, para não depender só da cor (WCAG 1.4.1) */
+a:not([class]) {
+  text-decoration-line: underline;
+}
+
+}
+
+.pular-conteudo {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+.pular-conteudo:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--superficie);
+  color: var(--texto);
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--foco);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

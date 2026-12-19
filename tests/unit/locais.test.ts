@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { achatarArvore, montarArvore, normalizarCodigo, paiPermitido } from "@/core/locais/servico";
+import type { Local } from "@/generated/prisma/client";
+
+const l = (id: string, nome: string, paiId: string | null, tipo: Local["tipo"], ordem = 0): Local => ({
+  id, nome, paiId, tipo, ordem, codigo: id, descricao: null, fotoAnexoId: null, responsavelId: null, ativo: true,
+  createdAt: new Date(), updatedAt: new Date(), createdById: null,
+});
+
+describe("locais", () => {
+  it("normaliza o código curto", () => {
+    expect(normalizarCodigo(" b-t lab 2 ")).toBe("B-T-LAB-2");
+    expect(normalizarCodigo("Área--Externa")).toBe("AREA-EXTERNA");
+  });
+  it("hierarquia permitida", () => {
+    expect(paiPermitido("BLOCO", null)).toBe(true);
+    expect(paiPermitido("PAVIMENTO", "BLOCO")).toBe(true);
+    expect(paiPermitido("PAVIMENTO", null)).toBe(false);
+    expect(paiPermitido("AMBIENTE", "PAVIMENTO")).toBe(true);
+    expect(paiPermitido("BLOCO", "BLOCO")).toBe(false);
+  });
+  it("monta a árvore com caminho e ordem", () => {
+    const arv = montarArvore([
+      l("lab", "Lab 2", "t", "AMBIENTE"),
+      l("b", "Bloco B", null, "BLOCO", 2),
+      l("a", "Bloco A", null, "BLOCO", 1),
+      l("t", "Térreo", "b", "PAVIMENTO"),
+    ]);
+    expect(arv.map((n) => n.nome)).toEqual(["Bloco A", "Bloco B"]);
+    const plano = achatarArvore(arv);
+    const lab = plano.find((n) => n.id === "lab")!;
+    expect(lab.caminho).toBe("Bloco B › Térreo › Lab 2");
+    expect(lab.nivel).toBe(2);
+  });
+});

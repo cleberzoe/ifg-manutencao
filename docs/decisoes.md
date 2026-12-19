@@ -1,0 +1,149 @@
+# Registro de decisões
+
+Decisões de projeto tomadas durante a construção. Cada item diz o que foi decidido e por quê.
+Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
+
+## Fase 1 – Fundação (19/12/2026)
+
+### Respostas da Gerência de Administração
+- **Login:** não há integração gov.br solicitada. O **login local (e-mail e senha)** é o padrão.
+  O provedor gov.br (OIDC + PKCE) já está implementado e liga sozinho quando `GOVBR_CLIENT_ID`
+  e `GOVBR_CLIENT_SECRET` forem preenchidos.
+- **Servidores:** não há lista oficial disponível. Os servidores são **cadastrados à mão** em
+  *Administração › Pessoas e papéis*. A importação CSV ficou como opção, atrás da interface
+  `ServidorDirectory`, para trocar por SUAP/SIAPE no futuro.
+- **E-mail:** nenhum envio de e-mail por enquanto. Retorno ao solicitante será pela página de
+  acompanhamento; a equipe recebe notificações no sistema e no navegador (Web Push).
+- **Hospedagem:** nuvem, numa **VM gratuita (Oracle Cloud Always Free)** com Docker Compose e
+  **subdomínio gratuito do DuckDNS** (ex.: `ifg-gead.duckdns.org`), HTTPS pelo Caddy/Let's Encrypt.
+
+### Tecnologia
+- **Next.js 16 (App Router, Turbopack), React 19, TypeScript estrito** (`strict` +
+  `noUncheckedIndexedAccess`). Versões estáveis mais recentes em dez/2026.
+- **Prisma 7.10** (última estável; a 8 ainda é RC) com driver adapter `@prisma/adapter-pg`.
+  Tabelas com **prefixo por módulo** (`core_*`, `man_*`) em vez de schemas do PostgreSQL:
+  mais simples para migrations e backups.
+- **Auth.js v5 (next-auth beta)**, sessão JWT. As permissões **não** ficam no token: são lidas
+  do banco a cada requisição, então mudar o papel de alguém vale na hora.
+- **Tailwind CSS 4** com tokens em `src/ui/tokens.css`. Os componentes seguem o estilo do
+  shadcn/ui, mas foram escritos no próprio projeto (o gerador do shadcn não roda sem acesso à
+  internet do registro deles e os componentes precisavam dos tokens do IFG de qualquer forma).
+- **Sem `middleware`/`proxy`:** a checagem de acesso fica nos layouts e nas Server Actions
+  (`exigirUsuario`, `exigirPermissao`), que é a recomendação atual do Next.js.
+
+### Autenticação e segurança
+- Login local: bcrypt (custo 12), senha mínima de 10 caracteres com letras e números,
+  bloqueio de 15 minutos após 5 tentativas erradas, senha provisória gerada pelo administrador
+  e troca obrigatória no primeiro acesso.
+- Contas locais têm nível de confiabilidade `LOCAL`, tratado como suficiente para papéis de
+  equipe. Com gov.br, papéis de equipe exigem nível **prata ou ouro**; bronze basta para servidor.
+- **CPF**: opcional, guardado só como HMAC-SHA256 com chave secreta (`CPF_PEPPER`) e na forma
+  mascarada `***.456.789-**`. Sem a chave não dá para descobrir o CPF por força bruta.
+- Primeiro administrador: `npm run criar-admin -- "Nome" email` (gera senha provisória).
+
+### RBAC e módulos
+- Permissões no formato `modulo.recurso.acao`, com curinga no fim (`manutencao.*`).
+- Um papel só vale dentro do próprio módulo (gestor em Manutenções não ganha nada em Contratos),
+  e o módulo precisa estar ativo. Exceção: papéis do `core`.
+- Cada módulo declara em `src/modules/<id>/module.ts` nome, ícone, menu, permissões, papéis e
+  cartões do painel. `scripts/gerar-registro-modulos.mjs` gera o registro antes de
+  `dev`/`build`/`test`; **criar um módulo não exige mudar o core**.
+- O papel “Servidor” é concedido automaticamente a todo servidor cadastrado (`padraoServidor`).
+
+### Identidade visual
+- Verde oficial `#2F9E41` tem contraste 3,45:1 com branco: usado só na faixa da marca e em áreas
+  grandes. Botões e links usam `verde-700` `#1F6C2F` (6,47:1). Vermelho `#CD191E` só em urgência.
+- Modo escuro (preferência do sistema ou botão) e alto contraste (preferência do sistema ou botão).
+- Open Sans servida localmente (`next/font/local` com arquivos do `@fontsource/open-sans`).
+- As marcas oficiais não puderam ser baixadas do site do IFG pelo ambiente de desenvolvimento;
+  há arquivos provisórios em `public/marca/` e instruções em `public/marca/LEIAME.md`.
+
+## Fase 2 – Aviso público por QR code
+
+- **Sem login para avisar.** Cada local tem um QR code que abre `/r/<CÓDIGO>`; a rota conta a
+  leitura e redireciona para `/avisar?l=<CÓDIGO>` com o local já escolhido. Há também uma placa
+  genérica, sem local, para áreas abertas.
+- **Menos de 60 segundos:** o formulário pede só o tipo do problema (botões grandes com ícone),
+  uma descrição curta *ou* uma foto, e “é urgente?”. Nome e contato são opcionais e nunca
+  aparecem na página pública. Medido: 4,4 s com foto num Pixel 7 emulado.
+- **Fotos:** reduzidas no próprio celular antes do envio; no servidor o `sharp` corrige a
+  rotação, limita a 1600 px e **remove os metadados EXIF** (localização do aparelho).
+- **Antiabuso sem atrapalhar:** campo-isca invisível (`site`), limite por hora com o IP guardado só
+  como hash diário (a partir de 3 envios pede uma conta simples assinada com HMAC; a partir de 10
+  bloqueia por uma hora). Sem reCAPTCHA, para não depender do Google nem coletar dados.
+- **Sem conexão:** o aviso fica numa fila no IndexedDB e é enviado quando a página é aberta de
+  novo; o `idEnvio` gerado no aparelho impede que o mesmo aviso entre duas vezes.
+- **Avisos parecidos:** se já existe um chamado aberto do mesmo tipo no mesmo local, a pessoa pode
+  só confirmar que o problema continua (“reforço”), o que ajuda a priorizar e evita duplicados.
+- **Protocolo** `MAN-AAAA-NNNNNN`, sequencial por ano, gerado com UPSERT atômico.
+  O acompanhamento público mostra só status e histórico público; com a chave do link de
+  confirmação a pessoa também pode **avaliar** (1 a 5) e **reabrir** em até 7 dias.
+- **Placas em PDF** (A6 ou A5) com QR code vetorial, nome do local e endereço escrito por extenso
+  para quem não consegue ler QR code.
+
+## Fase 3 – Fila da equipe e tempo real
+
+- **Status:** Recebido → Em triagem → Agendado / Em execução / Aguardando material ou terceiro →
+  Concluído; Recusado e Duplicado exigem justificativa, que aparece para quem avisou.
+- **Prazos** por prioridade (Urgente 4 h, Alta 24 h, Média 72 h, Baixa 7 dias), com exceção por
+  categoria (elétrica e hidráulica urgentes: 2 h). Prazos em horas corridas, para ficar simples de
+  explicar; dá para mudar em *Categorias e prazos*.
+- **Tempo real:** cada mudança faz `pg_notify`; cada processo do servidor mantém um `LISTEN` e
+  repassa por SSE (`/api/tempo-real`). A tela chama `router.refresh()`. Escolhido em vez de
+  WebSocket porque passa por qualquer proxy, reconecta sozinho e não exige outro serviço.
+  Medido: 188 ms entre dois aparelhos.
+- **Duas pessoas editando o mesmo chamado:** controle de versão otimista (`version`). Quem salvar
+  por último recebe o aviso “outra pessoa alterou” e vê os dados novos, sem sobrescrever.
+- Lista com filtros na URL (dá para salvar e compartilhar), quadro kanban, mapa por local e ações
+  em massa. Notificações no sino e por Web Push.
+
+## Fase 4 – Agenda e serviços preventivos
+
+- **Serviços recorrentes** (diário, semanal, mensal, anual, com intervalo) geram **ordens de
+  serviço** para os próximos 90 dias, a cada 6 horas e na inicialização. Idempotente: a chave
+  `(serviço, data)` impede duplicar.
+- Mensal no dia 31 cai no último dia do mês curto e volta ao 31 depois.
+- Agenda nas visões dia, semana, mês e lista, juntando chamados agendados, ordens e eventos.
+  Cada pessoa pode assinar a própria agenda no celular por um link iCal com token (revogável).
+- Checklist por ordem, com marcação item a item.
+
+## Fase 5 – Materiais, painel e relatórios
+
+- **Solicitação de material:** rascunho → enviada (ganha número `MAT-AAAA-NNNNNN`) → em análise →
+  aprovada (aguardando compra) ou recusada (com motivo) → atendida. Quando vem de um chamado, o
+  chamado passa para “Aguardando material ou terceiro”.
+- Os itens já têm campos para os módulos futuros: CATMAT/CATSER, natureza de despesa, item de ata
+  e saldo do almoxarifado (ainda sem lógica).
+- **Painel:** “Fila agora” (abertos, vencidos, aguardando, materiais para analisar) e “No período”
+  (recebidos, tempo até concluir, % no prazo, satisfação). O tempo até concluir usa a **mediana**,
+  porque um chamado esquecido por meses distorceria a média. Recusados e duplicados não entram
+  nas contagens por local e categoria.
+- Gráficos de barras de uma cor só, com o número escrito ao lado de cada barra: funcionam em
+  leitor de tela, impressão e alto contraste sem depender da cor.
+- **CSV** com `;` e BOM (abre direto no Excel em português) e proteção contra fórmulas (células que
+  começam com `=`, `+`, `-` ou `@` recebem um apóstrofo). O CSV de chamados não traz nome nem
+  contato de quem avisou. **PDF** de relatório gerado no servidor com Open Sans. Toda exportação
+  fica no log de auditoria.
+
+## Fase 6 – Módulos futuros, acessibilidade e implantação
+
+- **Atas, Contratos, Orçamento e Almoxarifado** existem como manifestos `emBreve`, sem tabelas:
+  aparecem para o administrador no menu “Em breve”, com a lista do que está previsto, e não podem
+  ser ativados até ganharem código.
+- **Fornecedores** ficam no core (serão usados por Manutenções, Contratos e Atas), com validação
+  dos dígitos do CNPJ.
+- **Formulários não perdem o que foi digitado** quando a validação falha (`useAcao`, WCAG 3.3.7);
+  o React 19 limpava o formulário a cada envio.
+- **Cores de status** viraram tokens semânticos (`sucesso`, `alerta`, `info`, `neutro`, `perigo`)
+  com valores próprios no tema escuro e no alto contraste; o axe acusou contraste baixo no escuro.
+- Links no meio do texto são sublinhados (WCAG 1.4.1).
+- Fonte: só o subconjunto latino da Open Sans (cobre todo o português), 3 arquivos em vez de 6.
+- **Resultados** (build de produção, celular simulado): Lighthouse acessibilidade 100, SEO 100,
+  desempenho 93 a 99 conforme a página e a rodada, boas práticas 96 (o ponto que falta é o erro de
+  console da barra gov.br, bloqueada no ambiente de desenvolvimento). axe sem violações WCAG 2.2
+  AA em 22 telas, nos temas claro e escuro.
+- **Implantação:** Docker Compose com PostgreSQL 16, MinIO, Caddy (HTTPS automático) e um
+  contêiner que atualiza o IP no DuckDNS. O serviço `migrar` aplica as migrations e cria os dados
+  iniciais (papéis, setores, categorias e prazos) a cada subida; não cria pessoas nem chamados de
+  exemplo. A imagem não pôde ser construída no ambiente de desenvolvimento (limite de downloads
+  do Docker Hub); a saída `standalone` foi testada fora do Docker, incluindo os PDFs.

@@ -1,0 +1,13 @@
+{$DOMINIO} {
+	encode zstd gzip
+	# SSE (tempo real) não pode ficar em buffer
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), microphone=()"
+	}
+}
