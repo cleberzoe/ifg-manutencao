@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bell, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
 import { db } from "@/core/db";
 import { IndicadorConexao, ProvedorTempoReal } from "@/ui/tempo-real";
+import { modoTempoReal } from "@/core/tempo-real";
 import { exigirUsuario } from "@/core/auth/sessao";
 import { signOut } from "@/core/auth/config";
 import { modulosAtivos, todosOsModulos } from "@/core/modules/registro";
@@ -41,7 +42,7 @@ export default async function LayoutPainel({ children }: { children: React.React
   }
 
   return (
-    <ProvedorTempoReal usuarioId={u.id}>
+    <ProvedorTempoReal usuarioId={u.id} modo={modoTempoReal()}>
     <div className="min-h-dvh bg-bg-sutil">
       <header className="sticky top-0 z-30 border-b border-borda bg-superficie">
         <div className="h-1.5 bg-ifg-verde" aria-hidden />

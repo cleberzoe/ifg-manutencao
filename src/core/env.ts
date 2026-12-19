@@ -2,7 +2,11 @@ import { z } from "zod";
 
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
-  APP_URL: z.string().url().default("http://localhost:3000"),
+  /** Na Vercel, se não for definido, usa o endereço de produção do projeto. */
+  APP_URL: z
+    .string()
+    .url()
+    .default(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   CPF_PEPPER: z.string().min(8, "Defina CPF_PEPPER com pelo menos 8 caracteres"),
   /** Login local com e-mail e senha. Ligado por padrão; desligue quando o gov.br estiver ativo. */
   AUTH_LOCAL_LOGIN: z

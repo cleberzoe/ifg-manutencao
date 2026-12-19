@@ -30,6 +30,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
         <p className="mt-1 text-texto-suave">Para servidores do câmpus. Para avisar um problema, não é preciso entrar.</p>
       </div>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {sp.instalado && <Aviso tipo="sucesso">Administrador criado. Entre com o e-mail e a senha que você acabou de definir.</Aviso>}
       {govbr && (
         <form action={entrarGovBr}>
           <input type="hidden" name="voltar" value={voltar} />

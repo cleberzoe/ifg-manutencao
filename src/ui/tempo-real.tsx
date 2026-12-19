@@ -8,10 +8,14 @@ type Ouvinte = (e: EventoTempoReal) => void;
 const Ctx = createContext<{ assinar: (o: Ouvinte) => () => void; conectado: boolean | null } | null>(null);
 
 /**
- * Conexão única de tempo real (SSE) para a área da equipe. Quando chega uma
+ * Conexão única de tempo real para a área da equipe. Quando chega uma
  * mudança, atualiza os dados da página sem recarregar e mostra um aviso curto.
+ * Modo "sse": conexão contínua. Modo "consulta": pergunta ao servidor a cada 10 s
+ * (só com a aba visível), para hospedagens sem servidor contínuo.
  */
-export function ProvedorTempoReal({ usuarioId, children }: { usuarioId: string; children: ReactNode }) {
+const INTERVALO_CONSULTA = 10_000;
+
+export function ProvedorTempoReal({ usuarioId, modo = "sse", children }: { usuarioId: string; modo?: "sse" | "consulta"; children: ReactNode }) {
   const router = useRouter();
   const ouvintes = useRef(new Set<Ouvinte>());
   const [conectado, setConectado] = useState<boolean | null>(null);
@@ -20,11 +24,7 @@ export function ProvedorTempoReal({ usuarioId, children }: { usuarioId: string; 
   const refresh = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    const es = new EventSource("/api/tempo-real");
-    es.onopen = () => setConectado(true);
-    es.onerror = () => setConectado(false);
-    es.addEventListener("mudanca", (m) => {
-      const e = JSON.parse((m as MessageEvent).data) as EventoTempoReal;
+    const receber = (e: EventoTempoReal) => {
       ouvintes.current.forEach((o) => o(e));
       // Junta várias mudanças seguidas num só refresh
       clearTimeout(refresh.current);
@@ -34,9 +34,45 @@ export function ProvedorTempoReal({ usuarioId, children }: { usuarioId: string; 
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setAviso(null), 6000);
       }
-    });
-    return () => es.close();
-  }, [router, usuarioId]);
+    };
+
+    if (modo === "sse") {
+      const es = new EventSource("/api/tempo-real");
+      es.onopen = () => setConectado(true);
+      es.onerror = () => setConectado(false);
+      es.addEventListener("mudanca", (m) => receber(JSON.parse((m as MessageEvent).data) as EventoTempoReal));
+      return () => es.close();
+    }
+
+    let desde: string | null = null;
+    let ativo = true;
+    let proxima: ReturnType<typeof setTimeout> | undefined;
+    const consultar = async () => {
+      clearTimeout(proxima);
+      if (!ativo) return;
+      if (document.visibilityState === "visible") {
+        try {
+          const r = await fetch(`/api/tempo-real/eventos${desde ? `?desde=${desde}` : ""}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(String(r.status));
+          const j = (await r.json()) as { ultimo: string; eventos: EventoTempoReal[] };
+          if (desde) j.eventos.forEach(receber);
+          desde = j.ultimo;
+          setConectado(true);
+        } catch {
+          setConectado(false);
+        }
+      }
+      if (ativo) proxima = setTimeout(consultar, INTERVALO_CONSULTA);
+    };
+    const aoVoltar = () => document.visibilityState === "visible" && consultar();
+    document.addEventListener("visibilitychange", aoVoltar);
+    consultar();
+    return () => {
+      ativo = false;
+      clearTimeout(proxima);
+      document.removeEventListener("visibilitychange", aoVoltar);
+    };
+  }, [router, usuarioId, modo]);
 
   return (
     <Ctx.Provider value={{ assinar: (o) => (ouvintes.current.add(o), () => ouvintes.current.delete(o)), conectado }}>

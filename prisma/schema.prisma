@@ -220,6 +220,18 @@ model Protocolo {
   @@map("core_protocolo")
 }
 
+/// Eventos recentes de tempo real, para quem atualiza por consulta periódica (ex.: na Vercel).
+/// Apagados depois de 2 dias.
+model EventoTempoReal {
+  id        BigInt   @id @default(autoincrement())
+  modulo    String
+  dados     Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("core_evento_tempo_real")
+}
+
 model Fornecedor {
   id           String   @id @default(cuid())
   cnpj         String   @unique

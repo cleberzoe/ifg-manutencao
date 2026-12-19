@@ -20,7 +20,9 @@ Orçamento e Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`
 ## Sumário
 
 1. [Experimentar no computador](#1-experimentar-no-computador)
-2. [Publicar na nuvem (grátis): Oracle Cloud + DuckDNS](#2-publicar-na-nuvem-grátis-oracle-cloud--duckdns)
+2. [Publicar na internet (grátis)](#2-publicar-na-internet-grátis)
+   - [Opção A: Vercel, sem cartão (recomendada)](#opção-a-vercel-sem-cartão-recomendada)
+   - [Opção B: máquina virtual na Oracle Cloud + DuckDNS](#opção-b-máquina-virtual-na-oracle-cloud--duckdns)
 3. [Primeiros passos depois de publicar](#3-primeiros-passos-depois-de-publicar)
 4. [Imprimir as placas com QR code](#4-imprimir-as-placas-com-qr-code)
 5. [Variáveis de configuração](#5-variáveis-de-configuração)
@@ -71,22 +73,93 @@ Sem MinIO, as fotos ficam na pasta `armazenamento/` do projeto.
 
 ---
 
-## 2. Publicar na nuvem (grátis): Oracle Cloud + DuckDNS
+## 2. Publicar na internet (grátis)
 
-O sistema roda numa máquina virtual gratuita da Oracle, com um endereço gratuito do DuckDNS
+### Opção A: Vercel, sem cartão (recomendada)
+
+Tudo fica numa conta só da **Vercel**, criada com a sua conta do GitHub, sem cartão de crédito:
+o site, o banco de dados (Neon) e as fotos (Vercel Blob). O endereço fica parecido com
+`https://ifg-manutencao.vercel.app`.
+
+**Limites do plano grátis (Hobby):** uso não comercial, 1 milhão de requisições por mês, banco
+de 0,5 GB no Neon. Sobra para a GEAD. Nesse modo as telas da equipe se atualizam sozinhas
+**a cada 10 segundos** (em vez de na hora), e as ordens preventivas são geradas **uma vez por
+dia**, às 6h.
+
+#### A1. Criar a conta e importar o projeto
+
+1. Entre em https://vercel.com/signup, escolha **Hobby** e clique em **Continue with GitHub**.
+   Use a conta do GitHub onde está o repositório.
+2. No painel, clique em **Add New… › Project**. Na lista, ache `ifg-manutencao` e clique em
+   **Import**. Se o repositório não aparecer, clique em *Adjust GitHub App Permissions* e libere
+   o acesso a ele.
+3. Antes de clicar em Deploy, abra **Environment Variables** e crie estas três variáveis. Para
+   cada valor, abra https://generate-secret.vercel.app/32 e copie o texto que aparece (abra de
+   novo para gerar outro):
+
+   | Nome | Valor |
+   |---|---|
+   | `AUTH_SECRET` | um texto gerado |
+   | `CPF_PEPPER` | outro texto gerado (**nunca troque depois de cadastrar pessoas**) |
+   | `CRON_SECRET` | outro texto gerado. **Guarde este:** ele é o código de instalação do passo A4 |
+
+4. Clique em **Deploy**. **Esta primeira tentativa vai falhar**, porque ainda não há banco de
+   dados. É esperado: siga para o próximo passo.
+
+#### A2. Criar o banco de dados e o espaço das fotos
+
+Na página do projeto, abra a aba **Storage**:
+
+1. **Create Database › Neon (Serverless Postgres) › Continue**. Escolha a região
+   **São Paulo (sa-east-1)** se houver, o plano **Free**, e clique em **Create**. Quando
+   perguntar, conecte ao projeto `ifg-manutencao` (marque Production e Preview).
+2. De novo em **Storage › Create Database › Blob › Continue**. Dê um nome (ex.: `fotos`). Se
+   perguntar o tipo de acesso, escolha **Private**. Conecte ao projeto.
+
+A Vercel cria sozinha as variáveis `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e
+`BLOB_READ_WRITE_TOKEN`.
+
+#### A3. Publicar
+
+Abra a aba **Deployments**, clique nos três pontos da tentativa que falhou e em **Redeploy**.
+Em 2 a 4 minutos aparece **Ready**. A publicação cria as tabelas e os dados iniciais (papéis,
+setores, categorias e prazos) sozinha.
+
+O endereço do site está em **Settings › Domains** (ex.: `ifg-manutencao.vercel.app`). Dá para
+trocar o nome ali mesmo, por outro `.vercel.app` livre, antes de imprimir as placas.
+
+#### A4. Criar o administrador
+
+Abra `https://SEU-ENDERECO.vercel.app/instalar`. Preencha o **código de instalação** (o valor
+de `CRON_SECRET`), seu nome, e-mail e senha. Pronto: a página de instalação some e você entra
+normalmente em **Acesso da equipe**. Faça isso logo depois de publicar.
+
+Depois siga os [primeiros passos](#3-primeiros-passos-depois-de-publicar).
+
+#### A5. Atualizar
+
+Cada mudança enviada ao branch `main` do GitHub é publicada sozinha pela Vercel.
+
+> Se um dia trocar o endereço do site, defina a variável `APP_URL` com o endereço novo e
+> reimprima as placas com QR code.
+
+### Opção B: máquina virtual na Oracle Cloud + DuckDNS
+
+Nesta opção o sistema roda numa máquina virtual gratuita da Oracle (pede cartão de crédito só
+para confirmar a identidade). Tem tempo real instantâneo e mais espaço. O sistema roda, com um endereço gratuito do DuckDNS
 (por exemplo `ifg-gead.duckdns.org`) e HTTPS automático. Tudo sobe com um único comando.
 
 > **Antes de começar:** use uma conta institucional (de preferência um e-mail do setor, não
 > pessoal), para que outra pessoa da GEAD consiga assumir depois. Anote as senhas no cofre de
 > senhas do setor.
 
-### 2.1 Criar o endereço no DuckDNS
+#### B1. Criar o endereço no DuckDNS
 
 1. Entre em https://www.duckdns.org com uma conta Google, GitHub ou Microsoft do setor.
 2. Em **sub domain**, digite o nome desejado (ex.: `ifg-gead`) e clique em **add domain**.
 3. Copie o **token** que aparece no alto da página. Ele vai no `.env` (`DUCKDNS_TOKEN`).
 
-### 2.2 Criar a máquina virtual na Oracle Cloud
+#### B2. Criar a máquina virtual na Oracle Cloud
 
 1. Crie a conta em https://www.oracle.com/cloud/free/. Ela pede cartão de crédito só para
    confirmar identidade; os recursos **Always Free** não são cobrados.
@@ -109,7 +182,7 @@ O sistema roda numa máquina virtual gratuita da Oracle, com um endereço gratui
 > Com o sistema em uso isso não acontece; se acontecer, basta ligar de novo pelo painel (os
 > dados ficam no disco).
 
-### 2.3 Preparar a máquina
+#### B3. Preparar a máquina
 
 No seu computador, conecte por SSH (troque o caminho da chave e o IP):
 
@@ -155,7 +228,7 @@ No `.env`, preencha pelo menos:
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | rode `docker run --rm node:22-alpine npx -y web-push generate-vapid-keys` |
 | `VAPID_SUBJECT` | `https://ifg-gead.duckdns.org` |
 
-### 2.4 Subir o sistema
+#### B4. Subir o sistema
 
 ```bash
 docker compose --profile duckdns up -d --build
@@ -170,7 +243,7 @@ A primeira vez demora alguns minutos (compila o sistema). Depois:
 Acompanhe com `docker compose logs -f app proxy`. Em 1 a 2 minutos o endereço
 `https://ifg-gead.duckdns.org` deve abrir.
 
-### 2.5 Criar o primeiro administrador
+#### B5. Criar o primeiro administrador
 
 ```bash
 docker compose run --rm migrar npm run criar-admin -- "Nome Completo" email@ifg.edu.br
@@ -179,7 +252,7 @@ docker compose run --rm migrar npm run criar-admin -- "Nome Completo" email@ifg.
 O comando mostra uma **senha provisória**. Entre com ela; o sistema pede para criar uma senha
 nova no primeiro acesso.
 
-### 2.6 Atualizar para uma versão nova
+#### B6. Atualizar para uma versão nova
 
 ```bash
 cd ifg-manutencao
@@ -243,6 +316,10 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `S3_*` | não | Armazenamento das fotos (MinIO/S3). Sem isso, usa o disco |
 | `VAPID_*` | não | Notificações no navegador |
 | `DOMINIO`, `DUCKDNS_*`, `POSTGRES_PASSWORD` | só no Docker Compose | Endereço, DNS e senha do banco |
+| `CRON_SECRET` | só na Vercel | Protege a tarefa diária e serve de código de instalação |
+| `BLOB_READ_WRITE_TOKEN` | criada pela Vercel | Fotos no Vercel Blob (privado) |
+| `DATABASE_URL_UNPOOLED` | criada pela Vercel | Conexão direta usada nas migrations |
+| `TEMPO_REAL` | não | `sse` (na hora) ou `consulta` (a cada 10 s). Padrão: `consulta` na Vercel, `sse` no resto |
 
 ---
 
@@ -270,7 +347,12 @@ disponível enquanto `AUTH_LOCAL_LOGIN=true`.
 
 ## 7. Cópias de segurança
 
-O banco e as fotos ficam em volumes do Docker. Para copiar o banco:
+**Na Vercel (opção A):** o Neon permite voltar o banco a um momento das últimas horas
+(*Storage › Neon › Open in Neon › Restore*). Para ter uma cópia própria, rode no seu computador
+`pg_dump "VALOR_DE_DATABASE_URL_UNPOOLED" -Fc > backup.dump` (o valor fica em
+*Settings › Environment Variables*).
+
+**No Docker (opção B):** o banco e as fotos ficam em volumes do Docker. Para copiar o banco:
 
 ```bash
 docker compose exec db pg_dump -U ifg -Fc ifg > backup-$(date +%F).dump

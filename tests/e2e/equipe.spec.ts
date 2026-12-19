@@ -24,12 +24,14 @@ test("gestora tria um chamado e o técnico vê a mudança em tempo real", async 
   await gestora.goto(href!);
   await expect(tecnico.getByText("Ao vivo")).toBeVisible({ timeout: 15_000 });
 
-  const emTriagem = (p: typeof gestora) => p.locator("main").getByText("Em triagem", { exact: true }).filter({ visible: true }).first();
-  await expect(emTriagem(tecnico)).toBeHidden();
+  // Conta quantas vezes "Em triagem" aparece (selo e histórico): depois da mudança, aumenta
+  const emTriagem = (p: typeof gestora) => p.locator("main").getByText("Em triagem", { exact: true }).filter({ visible: true });
+  const antes = await emTriagem(tecnico).count();
   await gestora.getByLabel("Novo status").selectOption("EM_TRIAGEM");
   await gestora.getByRole("button", { name: "Salvar status" }).click();
-  await expect(emTriagem(gestora)).toBeVisible();
-  await expect(emTriagem(tecnico)).toBeVisible({ timeout: 10_000 });
+  await expect(emTriagem(gestora)).not.toHaveCount(antes);
+  // no modo "consulta" (Vercel) a atualização leva até 10 s
+  await expect(emTriagem(tecnico)).not.toHaveCount(antes, { timeout: 20_000 });
 });
 
 test("telas da equipe sem violações de acessibilidade", async ({ page }) => {
