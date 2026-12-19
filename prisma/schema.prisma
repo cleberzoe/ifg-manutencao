@@ -562,3 +562,82 @@ model EventoAgenda {
   @@index([inicio])
   @@map("man_evento_agenda")
 }
+
+// ─────────────── MANUTENÇÃO: solicitação de materiais ───────────────
+
+enum StatusSolicitacao {
+  RASCUNHO
+  ENVIADA
+  EM_ANALISE
+  APROVADA
+  RECUSADA
+  ATENDIDA
+}
+
+enum UrgenciaMaterial {
+  NORMAL
+  ALTA
+  URGENTE
+}
+
+model SolicitacaoMaterial {
+  id            String               @id @default(cuid())
+  numero        String?              @unique // MAT-2027-000001 (gerado ao enviar)
+  solicitanteId String
+  justificativa String
+  localId       String?
+  chamadoId     String?
+  urgencia      UrgenciaMaterial     @default(NORMAL)
+  status        StatusSolicitacao    @default(RASCUNHO)
+  links         String[] // links de referência
+  enviadaEm     DateTime?
+  decididaEm    DateTime?
+  atendidaEm    DateTime?
+  version       Int                  @default(1)
+  itens         ItemSolicitacao[]
+  eventos       SolicitacaoEvento[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  createdById   String?
+
+  @@index([status])
+  @@index([solicitanteId])
+  @@map("man_solicitacao_material")
+}
+
+model ItemSolicitacao {
+  id               String              @id @default(cuid())
+  solicitacaoId    String
+  solicitacao      SolicitacaoMaterial @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+  descricao        String
+  quantidade       Decimal             @db.Decimal(12, 3)
+  unidade          String
+  valorEstimado    Decimal?            @db.Decimal(14, 2)
+  // Campos preparados para os módulos futuros (ainda sem lógica)
+  codigoCatmat     String? // CATMAT/CATSER
+  ataItemRef       String? // item de Ata de Registro de Preços
+  saldoAlmoxarifado Decimal?           @db.Decimal(12, 3)
+  naturezaDespesa  String? // ex.: 3.3.90.30
+  ordem            Int                 @default(0)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  createdById      String?
+
+  @@map("man_item_solicitacao")
+}
+
+model SolicitacaoEvento {
+  id            String              @id @default(cuid())
+  solicitacaoId String
+  solicitacao   SolicitacaoMaterial @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+  statusDe      StatusSolicitacao?
+  statusPara    StatusSolicitacao?
+  texto         String?
+  usuarioId     String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  createdById   String?
+
+  @@index([solicitacaoId, createdAt])
+  @@map("man_solicitacao_evento")
+}

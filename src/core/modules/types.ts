@@ -46,7 +46,7 @@ export interface ModuleManifest {
   permissoes: { codigo: string; descricao: string }[];
   papeis: DefinicaoPapel[];
   /** Cartões para o painel inicial, filtrados pelas permissões do usuário. */
-  cartoesPainel?: (ctx: { temPermissao: (p: string) => boolean }) => Promise<CartaoPainel[]>;
+  cartoesPainel?: (ctx: { usuarioId: string; temPermissao: (p: string) => boolean }) => Promise<CartaoPainel[]>;
 }
 
 export function definirModulo(m: ModuleManifest): ModuleManifest {

@@ -72,3 +72,20 @@ describe("avaliação e reabertura", () => {
     expect(podeAvaliar({ status: "AGENDADO", avaliado: false })).toBe(false);
   });
 });
+
+import { proximosStatus, validarMudancaSolicitacao } from "@/modules/manutencao/materiais";
+
+describe("solicitação de materiais", () => {
+  const servidor = (p: string) => p === "manutencao.material.solicitar";
+  it("o solicitante envia; só a GEAD analisa e aprova", () => {
+    expect(proximosStatus("RASCUNHO", { dono: true, pode: servidor })).toEqual(["ENVIADA"]);
+    expect(proximosStatus("ENVIADA", { dono: true, pode: servidor })).toEqual(["RASCUNHO"]);
+    expect(proximosStatus("ENVIADA", { dono: false, pode: gestor })).toEqual(["EM_ANALISE", "RECUSADA"]);
+    expect(proximosStatus("EM_ANALISE", { dono: true, pode: servidor })).toEqual([]);
+  });
+  it("não envia sem itens e não recusa sem motivo", () => {
+    expect(validarMudancaSolicitacao("RASCUNHO", "ENVIADA", { dono: true, pode: servidor, itens: 0 })).toMatch(/item/);
+    expect(validarMudancaSolicitacao("EM_ANALISE", "RECUSADA", { dono: false, pode: gestor, itens: 2 })).toMatch(/motivo/);
+    expect(validarMudancaSolicitacao("EM_ANALISE", "APROVADA", { dono: false, pode: gestor, itens: 2 })).toBeNull();
+  });
+});

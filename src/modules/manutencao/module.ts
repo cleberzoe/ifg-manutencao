@@ -12,7 +12,7 @@ export default definirModulo({
   ativoPorPadrao: true,
   rotaBase: "/painel/manutencao",
   menu: [
-    { rotulo: "Painel", href: "/painel/manutencao", icone: BarChart3, permissao: P.chamadoVer },
+    { rotulo: "Painel", href: "/painel/manutencao", icone: BarChart3, permissao: P.relatorioVer },
     { rotulo: "Chamados", href: "/painel/manutencao/chamados", icone: Inbox, permissao: P.chamadoVer },
     { rotulo: "Quadro", href: "/painel/manutencao/quadro", icone: KanbanSquare, permissao: P.chamadoVer },
     { rotulo: "Mapa por local", href: "/painel/manutencao/mapa", icone: Map, permissao: P.chamadoVer },
@@ -36,6 +36,7 @@ export default definirModulo({
     { codigo: P.relatorioVer, descricao: "Ver painéis e exportar relatórios" },
     { codigo: P.configurar, descricao: "Categorias, prazos, QR codes e placas" },
   ],
+  cartoesPainel: async (ctx) => (await import("./servicos/cartoes")).cartoesManutencao(ctx),
   papeis: [
     {
       codigo: "servidor",

@@ -25,12 +25,12 @@ export interface Placa {
   urlEscrita: string; // endereço curto escrito por extenso
 }
 
-async function fonte(doc: PDFDocument, arquivo: string) {
+export async function fonte(doc: PDFDocument, arquivo: string) {
   return doc.embedFont(await readFile(join(process.cwd(), "src/ui/fonts/ttf", arquivo)), { subset: true });
 }
 
 /** Quebra o texto em linhas que caibam na largura. */
-function linhas(texto: string, f: PDFFont, tamanho: number, largura: number): string[] {
+export function linhas(texto: string, f: PDFFont, tamanho: number, largura: number): string[] {
   const palavras = texto.split(/\s+/);
   const r: string[] = [];
   let atual = "";
