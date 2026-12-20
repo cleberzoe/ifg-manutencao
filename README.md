@@ -93,35 +93,42 @@ dia**, às 6h.
 2. No painel, clique em **Add New… › Project**. Na lista, ache `ifg-manutencao` e clique em
    **Import**. Se o repositório não aparecer, clique em *Adjust GitHub App Permissions* e libere
    o acesso a ele.
-3. Antes de clicar em Deploy, abra **Environment Variables** e crie estas três variáveis. Para
-   cada valor, abra https://generate-secret.vercel.app/32 e copie o texto que aparece (abra de
-   novo para gerar outro):
+3. A Vercel cria o projeto e mostra **Optional Integrations** (Prisma Postgres, Amazon S3).
+   **Não adicione nenhuma** (o Amazon S3 pede conta na AWS com cartão). Clique em **Deploy**.
+   **Esta primeira tentativa vai falhar**, porque ainda faltam o banco e as senhas. É esperado.
+   Clique em **Continue to Dashboard** (ou abra o projeto pelo painel da Vercel).
 
-   | Nome | Valor |
-   |---|---|
-   | `AUTH_SECRET` | um texto gerado |
-   | `CPF_PEPPER` | outro texto gerado (**nunca troque depois de cadastrar pessoas**) |
-   | `CRON_SECRET` | outro texto gerado. **Guarde este:** ele é o código de instalação do passo A4 |
+#### A2. Cadastrar as senhas, o banco de dados e o espaço das fotos
 
-4. Clique em **Deploy**. **Esta primeira tentativa vai falhar**, porque ainda não há banco de
-   dados. É esperado: siga para o próximo passo.
+**Senhas.** No projeto, abra **Settings › Environment Variables** e crie as três variáveis
+abaixo, deixando marcados os ambientes *Production* e *Preview*. Para cada valor, abra
+https://generate-secret.vercel.app/32 e copie o texto que aparece (atualize a página para gerar
+outro):
 
-#### A2. Criar o banco de dados e o espaço das fotos
+| Nome (Key) | Valor (Value) |
+|---|---|
+| `AUTH_SECRET` | um texto gerado |
+| `CPF_PEPPER` | outro texto gerado (**nunca troque depois de cadastrar pessoas**) |
+| `CRON_SECRET` | outro texto gerado. **Guarde este:** é o código de instalação do passo A4 |
 
-Na página do projeto, abra a aba **Storage**:
+**Banco de dados.** Abra a aba **Storage › Create Database**, escolha **Neon** e clique em
+**Continue**. Se o Neon não aparecer na lista, clique em *Browse Marketplace* e procure “Neon”.
+Escolha o plano **Free**, a região mais próxima (de preferência São Paulo) e clique em
+**Create**. Quando perguntar, conecte ao projeto `ifg-manutencao` (Production e Preview).
+Use o Neon, e não o Prisma Postgres: o plano grátis do Prisma Postgres conta cada consulta ao
+banco, e a atualização automática das telas da equipe passaria do limite mensal.
 
-1. **Create Database › Neon (Serverless Postgres) › Continue**. Escolha a região
-   **São Paulo (sa-east-1)** se houver, o plano **Free**, e clique em **Create**. Quando
-   perguntar, conecte ao projeto `ifg-manutencao` (marque Production e Preview).
-2. De novo em **Storage › Create Database › Blob › Continue**. Dê um nome (ex.: `fotos`). Se
-   perguntar o tipo de acesso, escolha **Private**. Conecte ao projeto.
+**Fotos.** De novo em **Storage › Create Database**, escolha **Blob** e clique em **Continue**.
+Dê um nome (ex.: `fotos`), escolha acesso **Private** se perguntar, clique em **Create** e conecte
+ao projeto.
 
 A Vercel cria sozinha as variáveis `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e
-`BLOB_READ_WRITE_TOKEN`.
+`BLOB_READ_WRITE_TOKEN`; não é preciso copiar nada.
 
 #### A3. Publicar
 
-Abra a aba **Deployments**, clique nos três pontos da tentativa que falhou e em **Redeploy**.
+Abra a aba **Deployments**, clique nos três pontos (**⋯**) da tentativa que falhou e em
+**Redeploy**.
 Em 2 a 4 minutos aparece **Ready**. A publicação cria as tabelas e os dados iniciais (papéis,
 setores, categorias e prazos) sozinha.
 
