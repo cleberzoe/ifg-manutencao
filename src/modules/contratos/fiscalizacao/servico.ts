@@ -105,7 +105,10 @@ export const schemaStatus = z.object({
 export async function mudarStatus(d: z.infer<typeof schemaStatus>, acesso: AcessoContrato) {
   const f = await db.fiscalizacao.findUniqueOrThrow({
     where: { id: d.id },
-    include: { notas: { select: { status: true } }, contrato: { select: { numero: true, responsaveis: { where: { ativo: true, funcao: "GESTOR" }, select: { servidor: { select: { usuario: { select: { id: true } } } } } } } } },
+    include: {
+      notas: { select: { status: true } },
+      contrato: { select: { numero: true, responsaveis: { where: { ativo: true }, select: { funcao: true, servidor: { select: { usuario: { select: { id: true } } } } } } } },
+    },
   });
   if (f.version !== d.version) throw new ErroValidacao({ para: "Outra pessoa mudou esta fiscalização agora. Recarregue a página e confira." });
   const de = ORDEM_STATUS.indexOf(f.status);
@@ -130,14 +133,18 @@ export async function mudarStatus(d: z.infer<typeof schemaStatus>, acesso: Acess
     await auditar({ usuarioId, acao: "status", entidade: "contratos.fiscalizacao", entidadeId: f.id, dados: { de: f.status, para: d.para } }, tx);
     return atual;
   });
-  // Aviso ao gestor quando o provisório é assinado
-  if (d.para === "PROVISORIO_ASSINADO") {
-    const gestores = f.contrato.responsaveis.map((x) => x.servidor.usuario?.id).filter((x): x is string => !!x && x !== usuarioId);
-    await notificar(gestores, {
-      titulo: `Contrato ${f.contrato.numero}: recebimento provisório de ${mesCurto(f.competencia)} assinado`,
-      corpo: "Falta o recebimento definitivo.",
-      link: `/painel/contratos/${f.contratoId}/fiscalizacao/${f.id}`,
-    });
+  // Avisos a quem tem o próximo passo (só quando avança)
+  if (para > de) {
+    const quem = (filtro: (funcao: string) => boolean) =>
+      [...new Set(f.contrato.responsaveis.filter((x) => filtro(x.funcao)).map((x) => x.servidor.usuario?.id))].filter((x): x is string => !!x && x !== usuarioId);
+    const link = `/painel/contratos/${f.contratoId}/fiscalizacao/${f.id}`;
+    const titulo = (t: string) => `Contrato ${f.contrato.numero}, ${mesCurto(f.competencia)}: ${t}`;
+    if (d.para === "NOTAS_CONFERIDAS")
+      await notificar(quem((x) => x.startsWith("FISCAL_")), { titulo: titulo("notas conferidas"), corpo: "Responda a Lista de Verificação e gere o seu Termo de Recebimento Provisório.", link });
+    if (d.para === "PROVISORIO_ASSINADO")
+      await notificar(quem((x) => x === "GESTOR"), { titulo: titulo("recebimento provisório assinado"), corpo: "Falta o recebimento definitivo.", link });
+    if (d.para === "DEFINITIVO_ASSINADO")
+      await notificar(quem((x) => x === "FISCAL_TECNICO"), { titulo: titulo("recebimento definitivo assinado"), corpo: "Lance o Instrumento de Cobrança no Contratos.gov.br.", link });
   }
   return r;
 }

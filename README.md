@@ -320,7 +320,12 @@ Com a conta de administrador:
    verificar”. O fiscal marca a resposta final de cada item; “não conforme” pede observação. Os
    itens vêm do modelo de Lista que vale para o contrato (há variações para dedicação exclusiva e
    fornecimento) e podem ser editados em **Modelos de documentos**.
-11. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
+11. **Minhas pendências:** cada gestor ou fiscal vê no painel e em **Contratos › Minhas
+   pendências** o que está esperando por ele: notas a conferir, Lista de Verificação, o seu termo
+   provisório, o definitivo (gestor) e notas a lançar no Contratos.gov.br. O sistema também avisa
+   (sino e notificação no celular) quando as notas são conferidas, quando o provisório é assinado e
+   quando o definitivo é assinado.
+12. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
    fiscalização. O sistema preenche a Lista de Verificação, o Relatório e o **Termo de
    Recebimento Provisório de cada fiscal** (cada um gera e aprova o seu) com os dados do contrato
    e das notas conferidas. Na revisão, escreva os textos (resumo, ocorrências, conclusão) ou peça
@@ -419,7 +424,10 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
    (no servidor próprio, ponha no `.env`). Publique de novo.
 3. Em **Contratos › Configurar fiscalização**, defina o **limite mensal da IA, em tokens**. Uma
    nota de uma página usa cerca de 5 mil tokens; 2.000.000 por mês dão umas 400 notas. A mesma
-   tela mostra o consumo do mês e o custo estimado.
+   tela mostra o consumo do mês por uso (leitura de notas, Lista de Verificação, marcação de
+   modelos, textos dos documentos), o histórico dos últimos meses e o custo estimado.
+4. Quem usa a IA precisa da permissão “Usar a IA” (já vem no papel de fiscal). Sem a chave ou sem
+   a permissão, tudo funciona à mão.
 
 A IA só transcreve os campos. Somas, glosas, líquido e prazos são sempre calculados pelo sistema,
 e a nota só vale depois que o fiscal confere e confirma.

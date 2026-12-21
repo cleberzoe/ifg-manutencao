@@ -381,3 +381,19 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   Recebimento Definitivo. **Atestado por:** quem aprovou o definitivo (ou o gestor titular).
 - Sem automação do site do governo: o guia é para copiar e conferir; quem lança é o fiscal, que
   marca a nota como lançada com a data.
+
+## Fiscalização de contratos – etapa 6: acabamento (dez/2026)
+
+- **Minhas pendências** (página e cartão no painel): calculadas a cada acesso a partir das
+  designações ativas da pessoa, sem tabela própria. Grupos: notas a conferir, Lista de Verificação,
+  o próprio termo provisório, definitivo (gestor) e notas a lançar (fiscal técnico ou gestor).
+- **Avisos por etapa:** notas conferidas → fiscais; provisório assinado → gestor; definitivo
+  assinado → fiscal técnico. Só ao avançar, e nunca para quem fez a mudança.
+- **Consumo da IA:** por uso no mês (chamadas, chamadas sem resposta útil, tokens, custo) e por mês
+  nos últimos seis, somados a partir de `ctr_execucao_ia`.
+- **Ficou de fora, de propósito:** sugestão de fundamentação de glosa pela IA (o resumo de
+  ocorrências dos documentos já cobre o texto, e o fundamento depende do contrato e do IMR, que o
+  fiscal conhece) e o vínculo de glosa com chamados de manutenção na tela (o campo existe no banco
+  para uso futuro).
+- Acessibilidade: todas as telas novas passam no axe (WCAG 2.2 AA) nos testes de ponta a ponta, no
+  tema claro e, para as listas e configurações, no escuro.

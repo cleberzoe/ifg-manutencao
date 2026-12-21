@@ -79,3 +79,35 @@ export interface RegistroExecucao {
 export async function registrarExecucao(r: RegistroExecucao) {
   await db.execucaoIA.create({ data: { ...r, erro: r.erro?.slice(0, 300) ?? null, custoMicroUsd: custoMicroUsd(r.modelo, r.tokensEntrada, r.tokensSaida) } });
 }
+
+export const ROTULO_TAREFA: Record<string, string> = {
+  "extracao-nota": "Leitura de notas",
+  "marcacao-modelo": "Marcação de modelos",
+  "textos-documento": "Textos dos documentos",
+  "verificacao-documentos": "Lista de Verificação",
+};
+
+/** Consumo por tarefa no mês e por mês (últimos 6), para o painel da gestão de contratos. */
+export async function usoDetalhado(agora = new Date()) {
+  const desde = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - 5, 1));
+  const execs = await db.execucaoIA.findMany({
+    where: { createdAt: { gte: desde } },
+    select: { tarefa: true, tokensEntrada: true, tokensSaida: true, custoMicroUsd: true, sucesso: true, createdAt: true },
+  });
+  const mesAtual = inicioDoMes(agora);
+  const porTarefa = new Map<string, { chamadas: number; falhas: number; tokens: number; custoMicroUsd: number }>();
+  const porMes = new Map<string, { chamadas: number; tokens: number; custoMicroUsd: number }>();
+  for (const e of execs) {
+    const tokens = e.tokensEntrada + e.tokensSaida;
+    const mes = e.createdAt.toISOString().slice(0, 7);
+    const m = porMes.get(mes) ?? { chamadas: 0, tokens: 0, custoMicroUsd: 0 };
+    porMes.set(mes, { chamadas: m.chamadas + 1, tokens: m.tokens + tokens, custoMicroUsd: m.custoMicroUsd + e.custoMicroUsd });
+    if (e.createdAt < mesAtual) continue;
+    const t = porTarefa.get(e.tarefa) ?? { chamadas: 0, falhas: 0, tokens: 0, custoMicroUsd: 0 };
+    porTarefa.set(e.tarefa, { chamadas: t.chamadas + 1, falhas: t.falhas + (e.sucesso ? 0 : 1), tokens: t.tokens + tokens, custoMicroUsd: t.custoMicroUsd + e.custoMicroUsd });
+  }
+  return {
+    porTarefa: [...porTarefa.entries()].map(([tarefa, v]) => ({ tarefa, rotulo: ROTULO_TAREFA[tarefa] ?? tarefa, ...v })).sort((a, b) => b.tokens - a.tokens),
+    porMes: [...porMes.entries()].map(([mes, v]) => ({ mes, ...v })).sort((a, b) => b.mes.localeCompare(a.mes)),
+  };
+}

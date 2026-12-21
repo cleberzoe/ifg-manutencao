@@ -67,7 +67,7 @@ test.describe("tema escuro", () => {
       await semViolacoes(page);
     }
     await entrar(page, "gestora@ifg.edu.br");
-    for (const url of ["/painel", "/painel/manutencao", "/painel/manutencao/chamados", "/painel/manutencao/quadro", "/painel/manutencao/agenda", "/painel/manutencao/materiais", "/painel/contratos", "/painel/contratos/prazos", "/painel/contratos/novo"]) {
+    for (const url of ["/painel", "/painel/manutencao", "/painel/manutencao/chamados", "/painel/manutencao/quadro", "/painel/manutencao/agenda", "/painel/manutencao/materiais", "/painel/contratos", "/painel/contratos/prazos", "/painel/contratos/novo", "/painel/contratos/modelos", "/painel/contratos/guia", "/painel/contratos/pendencias", "/painel/contratos/configuracao"]) {
       await page.goto(url);
       await semViolacoes(page);
     }
@@ -115,6 +115,8 @@ test("lista de locais expande e recolhe os sublocais", async ({ page }) => {
   await expect(bloco).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: /^Térreo/ }).first().click();
   await expect(lab).toBeVisible();
+  // O cabeçalho fixo cobre as linhas que rolaram para baixo dele; confere a página do topo.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await semViolacoes(page);
   // O navegador lembra o que ficou aberto
   await page.reload();

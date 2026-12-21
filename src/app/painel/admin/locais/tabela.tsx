@@ -120,14 +120,14 @@ export function TabelaLocais({ linhas, destaque }: { linhas: LinhaLocal[]; desta
                   <td className="px-4 py-1">
                     <div className="flex justify-end gap-1">
                       {l.tipo !== "AMBIENTE" && (
-                        <Link href={`/painel/admin/locais/novo?pai=${l.id}`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                        <Link href={`/painel/admin/locais/novo?pai=${l.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                           Adicionar dentro<span className="sr-only"> de {l.nome}</span>
                         </Link>
                       )}
-                      <Link href={`/painel/admin/locais/${l.id}`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                      <Link href={`/painel/admin/locais/${l.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                         Editar<span className="sr-only"> {l.nome}</span>
                       </Link>
-                      <Link href={`/painel/admin/locais/${l.id}/duplicar`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                      <Link href={`/painel/admin/locais/${l.id}/duplicar`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                         Duplicar<span className="sr-only"> {l.nome}</span>
                       </Link>
                     </div>

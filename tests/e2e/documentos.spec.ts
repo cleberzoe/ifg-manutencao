@@ -189,3 +189,20 @@ test("modelo sem marcadores vira modelo com marcadores", async ({ page }) => {
   await page.getByRole("button", { name: "Desativar modelo" }).click();
   await expect(page.getByRole("button", { name: "Voltar a usar este modelo" })).toBeVisible();
 });
+
+test("painel mostra as pendências do fiscal", async ({ page }) => {
+  await entrar(page, "tecnico@ifg.edu.br");
+  await page.goto("/painel");
+  await page.getByRole("link", { name: /Suas pendências de fiscalização/ }).click();
+  await expect(page.getByRole("heading", { name: "Minhas pendências de fiscalização" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notas a conferir" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Nota nº 1202" })).toBeVisible();
+  await semViolacoes(page);
+});
+
+test("configuração mostra o uso da IA", async ({ page }) => {
+  await entrar(page, "gestora@ifg.edu.br");
+  await page.goto("/painel/contratos/configuracao");
+  await expect(page.getByRole("heading", { name: "Uso da IA" })).toBeVisible();
+  await semViolacoes(page);
+});
