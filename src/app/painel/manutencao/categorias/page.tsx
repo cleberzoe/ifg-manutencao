@@ -11,7 +11,7 @@ import type { Prioridade } from "@/generated/prisma/enums";
 
 export const metadata = { title: "Categorias e prazos" };
 
-const campo = "min-h-11 rounded-md border-2 border-borda bg-superficie px-2";
+const campo = "min-h-11 rounded-md border border-borda-controle bg-superficie px-2";
 
 async function salvarCategoria(form: FormData) {
   "use server";
@@ -55,7 +55,7 @@ export default async function Categorias() {
     <>
       <TituloPagina titulo="Categorias e prazos" descricao="Os botões do formulário público e o prazo de atendimento (em horas) por prioridade." />
       <section className="mb-8 rounded-lg border border-borda bg-superficie p-4">
-        <h2 className="mb-2 font-bold">Prazos padrão (horas)</h2>
+        <h2 className="mb-2 font-semibold">Prazos padrão (horas)</h2>
         <form action={salvarPrazos} className="flex flex-wrap items-end gap-3">
           {PRIORIDADES.map((p) => (
             <label key={p} className="flex flex-col gap-1 text-sm font-semibold">
@@ -69,7 +69,7 @@ export default async function Categorias() {
       <ul className="flex flex-col gap-4">
         {[...categorias, null].map((c) => (
           <li key={c?.id ?? "nova"} className="rounded-lg border border-borda bg-superficie p-4">
-            <h2 className="mb-3 flex items-center gap-2 font-bold">
+            <h2 className="mb-3 flex items-center gap-2 font-semibold">
               {c ? <IconeNome nome={c.icone} aria-hidden className="size-6" /> : null}
               {c ? c.nome : "Nova categoria"}
               {c && !c.ativo && <span className="text-sm font-normal text-texto-suave">(oculta no formulário)</span>}
@@ -86,7 +86,7 @@ export default async function Categorias() {
               <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm font-semibold">Exemplos mostrados<input name="ajuda" defaultValue={c?.ajuda ?? ""} className={campo} /></label>
               <label className="flex flex-col gap-1 text-sm font-semibold">Ordem<input name="ordem" type="number" defaultValue={c?.ordem ?? categorias.length} className={`${campo} w-20`} /></label>
               <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="ativo" defaultChecked={c?.ativo ?? true} className="size-5 accent-[var(--primaria)]" /> Aparece no formulário</label>
-              <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">{c ? "Salvar" : "Criar categoria"}</button>
+              <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">{c ? "Salvar" : "Criar categoria"}</button>
             </form>
             {c && (
               <form action={salvarPrazos} className="mt-3 flex flex-wrap items-end gap-3 border-t border-borda pt-3">
@@ -98,7 +98,7 @@ export default async function Categorias() {
                     <input name={p} type="number" min={1} defaultValue={prazo(c.id, p)} placeholder={String(prazo(null, p) ?? PRAZO_PADRAO_HORAS[p])} className={`${campo} w-24`} />
                   </label>
                 ))}
-                <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">Salvar prazos</button>
+                <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">Salvar prazos</button>
               </form>
             )}
           </li>

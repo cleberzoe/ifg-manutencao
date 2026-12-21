@@ -63,7 +63,7 @@ export function Quadro({ cartoes }: { cartoes: CartaoQuadro[] }) {
               }}
               className={cn("flex w-72 shrink-0 flex-col rounded-lg border-2 bg-bg-sutil", alvo === col ? "border-primaria" : "border-transparent")}
             >
-              <h2 id={`col-${col}`} className="flex items-center gap-2 px-3 py-2 font-bold">
+              <h2 id={`col-${col}`} className="flex items-center gap-2 px-3 py-2 font-semibold">
                 <IconeStatus status={col} className="size-5" />
                 {ROTULO_STATUS[col]}
                 <span className="ml-auto rounded-full bg-superficie px-2 text-sm tabular-nums">{lista.length}</span>

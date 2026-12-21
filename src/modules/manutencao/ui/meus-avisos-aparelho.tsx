@@ -11,7 +11,7 @@ export function MeusAvisosAparelho() {
   if (!lista.length) return null;
   return (
     <section aria-labelledby="meus-aparelho">
-      <h2 id="meus-aparelho" className="mb-2 text-lg font-bold">
+      <h2 id="meus-aparelho" className="mb-2 text-lg font-semibold">
         Enviados deste aparelho
       </h2>
       <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">

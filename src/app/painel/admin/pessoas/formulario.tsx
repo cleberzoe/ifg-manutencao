@@ -30,7 +30,7 @@ function SenhaGerada({ senha }: { senha: string }) {
       <p>
         Entregue esta senha à pessoa. Ela vai aparecer só agora e precisará ser trocada no primeiro acesso:
       </p>
-      <p className="mt-2 font-mono text-xl font-bold tracking-wider select-all">{senha}</p>
+      <p className="mt-2 font-mono text-xl font-semibold tracking-wider select-all">{senha}</p>
     </Aviso>
   );
 }

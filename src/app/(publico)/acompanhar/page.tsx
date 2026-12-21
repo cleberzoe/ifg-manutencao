@@ -15,7 +15,7 @@ export default function Acompanhar() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-[1.75rem] font-bold tracking-tight">Acompanhar um aviso</h1>
+        <h1 className="text-[1.75rem] font-semibold tracking-tight">Acompanhar um aviso</h1>
         <p className="mt-1 text-texto-suave">Digite o número que você recebeu ao enviar o aviso.</p>
       </div>
       <form action={buscar} className="flex max-w-md flex-col gap-3">
@@ -28,7 +28,7 @@ export default function Acompanhar() {
           required
           placeholder="MAN-2027-000123"
           autoCapitalize="characters"
-          className="min-h-12 rounded-md border-2 border-borda bg-superficie px-3 text-lg tabular-nums uppercase"
+          className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3 text-lg tabular-nums uppercase"
         />
         <Botao type="submit" tamanho="lg">
           Ver andamento

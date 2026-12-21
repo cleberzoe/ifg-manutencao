@@ -81,7 +81,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
     <>
       <TituloPagina titulo="Agenda" descricao="Chamados agendados, serviços preventivos, visitas de empresas e espaços indisponíveis." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Visão" className="inline-flex overflow-hidden rounded-md border-2 border-borda">
+        <div role="group" aria-label="Visão" className="inline-flex overflow-hidden rounded-md border border-borda-controle">
           {VISOES.map(([v, r]) => (
             <Link key={v} href={`?${new URLSearchParams({ v, d: chaveDia(ref), ...(meus ? { meus: "1" } : {}) })}`} aria-current={v === visao ? "page" : undefined}
               className={cn("inline-flex min-h-11 items-center px-4 font-semibold no-underline", v === visao ? "bg-primaria text-primaria-texto" : "text-texto hover:bg-bg-sutil")}>
@@ -92,8 +92,8 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
         <Link href={link({ d: chaveDia(anterior) })} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-bg-sutil"><ChevronLeft aria-hidden /><span className="sr-only">Anterior</span></Link>
         <Link href={link({ d: hoje })} className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold">Hoje</Link>
         <Link href={link({ d: chaveDia(proximo) })} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-bg-sutil"><ChevronRight aria-hidden /><span className="sr-only">Próximo</span></Link>
-        <h2 className="text-lg font-bold first-letter:uppercase">{titulo}</h2>
-        <Link href={`?${new URLSearchParams({ v: visao, d: chaveDia(ref), ...(meus ? {} : { meus: "1" }) })}`} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-borda px-3 text-sm font-semibold no-underline text-texto" role="switch" aria-checked={meus}>
+        <h2 className="text-lg font-semibold first-letter:uppercase">{titulo}</h2>
+        <Link href={`?${new URLSearchParams({ v: visao, d: chaveDia(ref), ...(meus ? {} : { meus: "1" }) })}`} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-md border border-borda-controle px-3 text-sm font-semibold no-underline text-texto" role="switch" aria-checked={meus}>
           <span aria-hidden className={cn("size-4 rounded border-2", meus ? "border-primaria bg-primaria" : "border-borda")} /> Só o que é meu
         </Link>
       </div>
@@ -107,7 +107,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
       {visao === "mes" && (
         <div className="overflow-x-auto">
           <div className="grid min-w-[720px] grid-cols-7 overflow-hidden rounded-lg border border-borda bg-borda gap-px">
-            {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d) => <div key={d} className="bg-bg-sutil px-2 py-1 text-sm font-bold">{d}</div>)}
+            {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d) => <div key={d} className="bg-bg-sutil px-2 py-1 text-sm font-semibold">{d}</div>)}
             {dias(42).map((d) => {
               const k = chaveDia(d);
               const lista = porDia.get(k) ?? [];
@@ -131,7 +131,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
             const k = chaveDia(d);
             return (
               <section key={k} aria-label={fmt.diaLongo.format(d)} className={cn("rounded-lg border bg-superficie p-2", k === hoje ? "border-primaria" : "border-borda")}>
-                <h3 className="mb-2 text-sm font-bold first-letter:uppercase"><Link href={`?v=dia&d=${k}`} className="text-texto no-underline">{fmt.diaSemana.format(d)}</Link></h3>
+                <h3 className="mb-2 text-sm font-semibold first-letter:uppercase"><Link href={`?v=dia&d=${k}`} className="text-texto no-underline">{fmt.diaSemana.format(d)}</Link></h3>
                 <div className="flex flex-col gap-1">
                   {(porDia.get(k) ?? []).map((i) => <Item key={i.tipo + i.id} i={i} compacto />)}
                   {!(porDia.get(k) ?? []).length && <p className="text-xs text-texto-suave">Livre</p>}
@@ -146,11 +146,11 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
         <div className="flex flex-col gap-4">
           {[...porDia.entries()].map(([k, lista]) => (
             <section key={k} aria-label={fmt.diaLongo.format(deChaveDia(k))}>
-              {visao === "lista" && <h3 className="mb-2 font-bold first-letter:uppercase">{fmt.diaLongo.format(deChaveDia(k))}</h3>}
+              {visao === "lista" && <h3 className="mb-2 font-semibold first-letter:uppercase">{fmt.diaLongo.format(deChaveDia(k))}</h3>}
               <ul className="flex flex-col gap-2">{lista.map((i) => <li key={i.tipo + i.id}><Item i={i} /></li>)}</ul>
             </section>
           ))}
-          {porDia.size === 0 && <p className="rounded-lg border-2 border-dashed border-borda p-6 text-texto-suave">Nada agendado neste período.</p>}
+          {porDia.size === 0 && <p className="rounded-lg border border-dashed border-borda-controle/50 p-6 text-texto-suave">Nada agendado neste período.</p>}
         </div>
       )}
 
@@ -164,17 +164,17 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
           </details>
         )}
         <section className="rounded-lg border border-borda bg-superficie p-4">
-          <h2 className="font-bold">Ver no Google Agenda ou Outlook</h2>
+          <h2 className="font-semibold">Ver no Google Agenda ou Outlook</h2>
           <p className="mt-1 text-sm text-texto-suave">Assine o link abaixo no seu aplicativo de calendário. Ele mostra o que está atribuído a você e se atualiza sozinho. Não compartilhe o link.</p>
           {urlIcal ? (
             <>
-              <input readOnly value={urlIcal} aria-label="Link do calendário" className="mt-3 min-h-11 w-full rounded-md border-2 border-borda bg-bg-sutil px-3 text-sm" />
+              <input readOnly value={urlIcal} aria-label="Link do calendário" className="mt-3 min-h-11 w-full rounded-md border border-borda-controle bg-bg-sutil px-3 text-sm" />
               {podeGerenciar && <p className="mt-2 text-sm">Para a agenda inteira da equipe, acrescente <code>&amp;todos=1</code> ao final do link.</p>}
               <p className="mt-2 text-sm">Google Agenda: Outras agendas › Do URL. Outlook: Adicionar calendário › Assinar da Web.</p>
             </>
           ) : null}
           <form action={gerarTokenAgendaAcao} className="mt-3">
-            <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">{urlIcal ? "Gerar novo link (o antigo para de funcionar)" : "Criar meu link de calendário"}</button>
+            <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">{urlIcal ? "Gerar novo link (o antigo para de funcionar)" : "Criar meu link de calendário"}</button>
           </form>
         </section>
       </div>

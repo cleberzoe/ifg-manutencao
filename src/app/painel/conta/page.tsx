@@ -9,7 +9,7 @@ export default async function MinhaConta() {
     <>
       <TituloPagina titulo="Minha conta" />
       <section className="mb-8">
-        <h2 className="mb-2 text-lg font-bold">Seus papéis</h2>
+        <h2 className="mb-2 text-lg font-semibold">Seus papéis</h2>
         {u.papeis.length === 0 ? (
           <p className="text-texto-suave">Você ainda não tem papéis atribuídos.</p>
         ) : (
@@ -27,7 +27,7 @@ export default async function MinhaConta() {
         )}
       </section>
       <section>
-        <h2 className="mb-2 text-lg font-bold">Trocar senha</h2>
+        <h2 className="mb-2 text-lg font-semibold">Trocar senha</h2>
         <FormularioSenha />
       </section>
     </>

@@ -36,7 +36,7 @@ export default async function Servicos({ searchParams }: PageProps<"/painel/manu
           {servicos.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-borda bg-superficie p-4">
               <div>
-                <Link href={`/painel/manutencao/servicos/${s.id}`} className="font-bold">{s.nome}</Link>
+                <Link href={`/painel/manutencao/servicos/${s.id}`} className="font-semibold">{s.nome}</Link>
                 <p className="text-sm text-texto-suave">
                   {descreverPeriodicidade(s.periodicidade, s.intervalo)} · {s.localIds.length} local(is) · {s._count.checklist} item(ns) no checklist
                   {!s.ativo && " · pausado"}

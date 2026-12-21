@@ -53,8 +53,8 @@ export function SeloPrioridade({ prioridade }: { prioridade: Prioridade }) {
 
 export function SeloPrazo({ situacao }: { situacao: SituacaoPrazo }) {
   if (situacao === "vencido")
-    return <span className="inline-flex items-center gap-1 rounded bg-vermelho-700 px-2 py-0.5 text-xs font-bold text-white">⚠ Vencido</span>;
+    return <span className="inline-flex items-center gap-1 rounded bg-vermelho-700 px-2 py-0.5 text-xs font-semibold text-white">⚠ Vencido</span>;
   if (situacao === "vencendo")
-    return <span className="inline-flex items-center gap-1 rounded border border-alerta bg-alerta-sutil px-2 py-0.5 text-xs font-bold text-alerta">⏱ Vence em breve</span>;
+    return <span className="inline-flex items-center gap-1 rounded border border-alerta bg-alerta-sutil px-2 py-0.5 text-xs font-semibold text-alerta">⏱ Vence em breve</span>;
   return null;
 }

@@ -18,7 +18,7 @@ export interface ItemForm {
   natureza: string;
 }
 const vazio = (): ItemForm => ({ descricao: "", quantidade: "1", unidade: "un", valor: "", catmat: "", natureza: "" });
-const c = "min-h-11 w-full rounded-md border-2 border-borda bg-superficie px-2";
+const c = "min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-2";
 
 export function FormularioMaterial({
   inicial,
@@ -45,7 +45,7 @@ export function FormularioMaterial({
       )}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-lg font-bold">Itens</legend>
+        <legend className="mb-2 text-lg font-semibold">Itens</legend>
         {e.itens && <p className="text-sm font-semibold text-perigo">{e.itens}</p>}
         {itens.map((it, i) => (
           <div key={i} className="rounded-lg border border-borda bg-superficie p-3">
@@ -102,7 +102,7 @@ export function FormularioMaterial({
         <button type="submit" name="enviar" value="1" disabled={pendente} className="inline-flex min-h-11 items-center rounded-md bg-primaria px-4 font-semibold text-primaria-texto">
           {pendente ? "Enviando…" : "Enviar para a GEAD"}
         </button>
-        <button type="submit" name="enviar" value="0" disabled={pendente} className="inline-flex min-h-11 items-center rounded-md border-2 border-primaria px-4 font-semibold text-primaria">
+        <button type="submit" name="enviar" value="0" disabled={pendente} className="inline-flex min-h-11 items-center rounded-md border border-primaria px-4 font-semibold text-primaria">
           Salvar rascunho
         </button>
       </div>

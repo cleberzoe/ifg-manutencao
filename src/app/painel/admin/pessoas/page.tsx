@@ -37,8 +37,8 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/admin
       />
       <form role="search" className="mb-4 flex max-w-md gap-2">
         <label htmlFor="q" className="sr-only">Buscar por nome, SIAPE ou e-mail</label>
-        <input id="q" name="q" defaultValue={busca} placeholder="Buscar por nome, SIAPE ou e-mail" className="min-h-11 flex-1 rounded-md border-2 border-borda bg-superficie px-3" />
-        <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">Buscar</button>
+        <input id="q" name="q" defaultValue={busca} placeholder="Buscar por nome, SIAPE ou e-mail" className="min-h-11 flex-1 rounded-md border border-borda-controle bg-superficie px-3" />
+        <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">Buscar</button>
       </form>
       {servidores.length === 0 ? (
         <EstadoVazio icone={Users} titulo={busca ? "Ninguém encontrado" : "Ninguém cadastrado ainda"} acao={<BotaoLink href="/painel/admin/pessoas/novo">Cadastrar pessoa</BotaoLink>}>

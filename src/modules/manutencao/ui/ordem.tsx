@@ -51,7 +51,7 @@ export function FormularioOrdem({ id, version, status, podeGerenciar, previstaPa
       {estado.ok && <Aviso tipo="sucesso">{estado.mensagem}</Aviso>}
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Situação
-        <select name="status" defaultValue={status} key={status} className="min-h-11 rounded-md border-2 border-borda bg-superficie px-2">
+        <select name="status" defaultValue={status} key={status} className="min-h-11 rounded-md border border-borda-controle bg-superficie px-2">
           <option value="PREVISTA">Prevista</option>
           <option value="EM_EXECUCAO">Em execução</option>
           <option value="CONCLUIDA">Concluída</option>
@@ -61,12 +61,12 @@ export function FormularioOrdem({ id, version, status, podeGerenciar, previstaPa
       {podeGerenciar && (
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Remarcar para
-          <input type="datetime-local" name="previstaPara" defaultValue={previstaPara} className="min-h-11 rounded-md border-2 border-borda bg-superficie px-2" />
+          <input type="datetime-local" name="previstaPara" defaultValue={previstaPara} className="min-h-11 rounded-md border border-borda-controle bg-superficie px-2" />
         </label>
       )}
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Observação
-        <textarea name="observacao" rows={3} className="rounded-md border-2 border-borda bg-superficie px-3 py-2" />
+        <textarea name="observacao" rows={3} className="rounded-md border border-borda-controle bg-superficie px-3 py-2" />
       </label>
       <Botao type="submit" disabled={pendente} className="self-start">Salvar</Botao>
     </form>

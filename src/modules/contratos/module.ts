@@ -1,22 +1,40 @@
-import { Handshake } from "lucide-react";
+import { CalendarClock, Handshake } from "lucide-react";
 import { definirModulo } from "@/core/modules/types";
+import { P } from "./permissoes";
 
-/** Contratos administrativos. Esqueleto: ainda sem tabelas nem telas. */
+export { P };
+
+/** Contratos administrativos: vigências, prazos, gestores e fiscais. */
 export default definirModulo({
   id: "contratos",
   nome: "Contratos",
-  descricao: "Contratos de serviços contínuos (limpeza, vigilância, manutenção predial), fiscais e vigências.",
+  descricao: "Contratos, vigências, prorrogações, repactuações, gestores e fiscais.",
   icone: Handshake,
-  ativoPorPadrao: false,
-  emBreve: true,
+  ativoPorPadrao: true,
+  ordem: 20,
   rotaBase: "/painel/contratos",
-  previsto: [
-    "Cadastro de contratos com fornecedor, objeto, vigência, valor e fiscais.",
-    "Chamados atribuídos a uma terceirizada passam a apontar para o contrato (campo já reservado).",
-    "Avisos de fim de vigência e de prazos de repactuação.",
-    "Registro de ocorrências da fiscalização a partir dos chamados.",
+  menu: [
+    { rotulo: "Contratos", href: "/painel/contratos", icone: Handshake, permissao: P.ver },
+    { rotulo: "Prazos", href: "/painel/contratos/prazos", icone: CalendarClock, permissao: P.ver },
   ],
-  menu: [],
-  permissoes: [{ codigo: "contratos.contrato.ver", descricao: "Consultar contratos" }],
-  papeis: [],
+  permissoes: [
+    { codigo: P.ver, descricao: "Consultar contratos, prazos e equipe de fiscalização" },
+    { codigo: P.gerenciar, descricao: "Cadastrar contratos, designar gestores e fiscais e registrar prazos" },
+  ],
+  cartoesPainel: async (ctx) => (await import("./servicos/cartoes")).cartoesContratos(ctx),
+  papeis: [
+    {
+      codigo: "gestor",
+      nome: "Gestão de contratos",
+      descricao: "Cadastra contratos, designa gestores e fiscais e acompanha prorrogações e repactuações.",
+      permissoes: ["contratos.*"],
+      nivelMinimo: "PRATA",
+    },
+    {
+      codigo: "fiscal",
+      nome: "Fiscal ou gestor de contrato",
+      descricao: "Consulta os contratos, a equipe de fiscalização e os prazos.",
+      permissoes: [P.ver],
+    },
+  ],
 });

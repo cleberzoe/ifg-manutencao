@@ -6,7 +6,7 @@ import type { ModuleManifest } from "./types";
 
 /** Todos os manifestos: o core e os encontrados em src/modules/<id>/module.ts. */
 export function todosOsModulos(): ModuleManifest[] {
-  return [manifestoCore, ...MODULOS];
+  return [manifestoCore, ...[...MODULOS].sort((a, b) => (a.ordem ?? 100) - (b.ordem ?? 100))];
 }
 
 export function modulo(id: string): ModuleManifest | undefined {

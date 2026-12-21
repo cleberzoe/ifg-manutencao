@@ -18,10 +18,10 @@ export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
   const melhor = hrefs.filter((h) => atual === h || atual.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
   const ativo = (href: string) => href === melhor;
   return (
-    <nav aria-label="Menu principal" className="flex flex-col gap-6">
+    <nav aria-label="Menu principal" className="flex flex-col gap-5">
       {grupos.map((g) => (
         <div key={g.id}>
-          <p className="mb-1 px-3 text-sm font-bold text-texto-suave">{g.nome}</p>
+          <p className="mb-1 px-3 text-xs font-medium text-texto-suave">{g.nome}</p>
           <ul className="flex flex-col">
             {g.itens.map((i) => (
               <li key={i.href}>
@@ -29,8 +29,8 @@ export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
                   href={i.href}
                   aria-current={ativo(i.href) ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-texto no-underline hover:bg-bg-sutil",
-                    ativo(i.href) && "bg-primaria-sutil font-semibold text-primaria shadow-[inset_3px_0_0_var(--primaria)]",
+                    "flex min-h-10 items-center gap-3 rounded-md px-3 text-[0.9375rem] text-texto-suave no-underline transition-colors hover:bg-neutro-sutil hover:text-texto [&_svg]:size-[1.125rem]",
+                    ativo(i.href) && "bg-neutro-sutil font-medium text-texto [&_svg]:text-primaria",
                   )}
                 >
                   {i.icone}

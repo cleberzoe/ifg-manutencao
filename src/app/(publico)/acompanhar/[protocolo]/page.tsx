@@ -28,7 +28,7 @@ export default async function Andamento({ params, searchParams }: PageProps<"/ac
       <AtualizarSozinho segundos={60} />
       <header className="flex flex-col gap-3">
         <p className="text-sm text-texto-suave">Aviso {a.protocolo}</p>
-        <h1 className="flex items-center gap-3 text-[1.75rem] leading-tight font-bold tracking-tight">
+        <h1 className="flex items-center gap-3 text-[1.75rem] leading-tight font-semibold tracking-tight">
           <IconeStatus status={a.status} className="size-8 shrink-0 text-primaria" />
           {ROTULO_STATUS_PUBLICO[a.status]}
         </h1>
@@ -63,7 +63,7 @@ export default async function Andamento({ params, searchParams }: PageProps<"/ac
       </header>
 
       <section aria-labelledby="historico">
-        <h2 id="historico" className="mb-4 text-lg font-bold">
+        <h2 id="historico" className="mb-4 text-lg font-semibold">
           Histórico
         </h2>
         <ol className="relative flex flex-col gap-5 border-l-2 border-borda pl-6">
@@ -79,7 +79,7 @@ export default async function Andamento({ params, searchParams }: PageProps<"/ac
       </section>
 
       {a.podeAvaliar && chave && (
-        <section className="rounded-lg border-2 border-primaria p-4">
+        <section className="rounded-lg border border-primaria p-4">
           <FormularioAvaliacao protocolo={a.protocolo} chave={chave} />
         </section>
       )}

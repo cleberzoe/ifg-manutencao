@@ -10,6 +10,7 @@ import { sincronizarPapeis } from "../src/core/modules/registro";
 import { gerarHashSenha } from "../src/core/auth/senha";
 import { TipoLocal } from "../src/generated/prisma/enums";
 import { seedManutencao } from "../src/modules/manutencao/seed";
+import { seedContratos } from "../src/modules/contratos/seed";
 
 const SENHA_DEMO = process.env.SEED_SENHA ?? "ifg-demo-2027";
 
@@ -101,9 +102,9 @@ async function main() {
   }
   await criarLocais(LOCAIS, null);
 
-  await pessoa("Administrador do Sistema", "admin@ifg.edu.br", "1000001", "GEAD", "Analista de Tecnologia da Informação", ["core:admin", "manutencao:gestor"]);
-  await pessoa("Ana Gestora", "gestora@ifg.edu.br", "1000002", "GEAD", "Gerente de Administração", ["manutencao:gestor"]);
-  await pessoa("Bruno Técnico", "tecnico@ifg.edu.br", "1000003", "CMAN", "Técnico em Eletrotécnica", ["manutencao:tecnico"]);
+  await pessoa("Administrador do Sistema", "admin@ifg.edu.br", "1000001", "GEAD", "Analista de Tecnologia da Informação", ["core:admin", "manutencao:gestor", "contratos:gestor"]);
+  await pessoa("Ana Gestora", "gestora@ifg.edu.br", "1000002", "GEAD", "Gerente de Administração", ["manutencao:gestor", "contratos:gestor"]);
+  await pessoa("Bruno Técnico", "tecnico@ifg.edu.br", "1000003", "CMAN", "Técnico em Eletrotécnica", ["manutencao:tecnico", "contratos:fiscal"]);
   await pessoa("Carla Técnica", "tecnica@ifg.edu.br", "1000005", "CMAN", "Auxiliar de Manutenção", ["manutencao:tecnico"]);
   await pessoa("Daniel Professor", "servidor@ifg.edu.br", "1000004", "GE", "Professor EBTT", []);
 
@@ -115,6 +116,7 @@ async function main() {
   });
 
   await seedManutencao(db);
+  await seedContratos(db);
 
   console.log(`Seed concluído. Contas de demonstração com a senha "${SENHA_DEMO}":`);
   console.log("  admin@ifg.edu.br · gestora@ifg.edu.br · tecnico@ifg.edu.br · tecnica@ifg.edu.br · servidor@ifg.edu.br");

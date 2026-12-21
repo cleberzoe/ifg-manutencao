@@ -11,9 +11,12 @@ O primeiro módulo é **Manutenções**:
 - **Agenda** e **serviços preventivos** recorrentes, com ordens de serviço e checklist.
 - **Solicitação de materiais** com análise e aprovação pela GEAD.
 - **Painel** com indicadores e **relatórios** em CSV e PDF.
+- **Contratos:** tipo, número, vigência, prazos de prorrogação, repactuação e reajuste,
+  gestores, fiscais técnicos, administrativos e setoriais, com avisos 120, 90, 60, 30, 15 e 7
+  dias antes de cada prazo.
 
-Também tem a estrutura para os próximos módulos: Atas de registro de preços, Contratos,
-Orçamento e Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`](docs/decisoes.md).
+Também tem a estrutura para os próximos módulos: Atas de registro de preços, Orçamento e
+Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`](docs/decisoes.md).
 
 ---
 
@@ -291,6 +294,13 @@ Com a conta de administrador:
 4. **Manutenções › Categorias e prazos:** ajuste os tipos de problema e os prazos de atendimento.
 5. **Manutenções › QR codes e placas:** imprima as placas (veja abaixo).
 6. **Administração › Fornecedores:** cadastre as terceirizadas, se houver.
+7. **Contratos:** dê a você mesmo o papel **Gestão de contratos** em Pessoas e papéis. Depois,
+   em **Contratos › Novo contrato**, informe tipo, número, empresa, vigência e valores. Ao salvar,
+   o sistema já cria os prazos de prorrogação (no fim da vigência) e de repactuação ou reajuste
+   (no aniversário da data-base). Na página do contrato, designe gestores e fiscais: quem tem
+   conta no sistema passa a ver os contratos e recebe os avisos de prazo. Ao registrar uma
+   prorrogação como concluída, informe a nova data: a vigência é atualizada e a próxima
+   prorrogação já fica prevista.
 
 Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
 “Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).
@@ -415,7 +425,7 @@ Cada módulo é uma pasta em `src/modules/<id>/`. O núcleo não precisa ser alt
 4. Rode `npm run dev`: o registro de módulos é atualizado sozinho, o menu aparece e os papéis
    são criados no banco. Ative o módulo em **Administração › Módulos**.
 
-Atas, Contratos, Orçamento e Almoxarifado já têm a pasta com o manifesto marcado como
+Atas, Orçamento e Almoxarifado já têm a pasta com o manifesto marcado como
 `emBreve: true`: basta tirar essa marca quando houver telas.
 
 ---
@@ -442,6 +452,6 @@ Para medir com o Lighthouse: `npm run build && npm start` e
 
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL 16 · Auth.js ·
 MinIO (S3) · Server-Sent Events + LISTEN/NOTIFY · PWA com Web Push · pdf-lib · Docker Compose +
-Caddy. Fonte Open Sans servida localmente. Barra do Governo Federal e VLibras incluídas.
+Caddy. Fonte Geist servida pelo próprio site (Open Sans continua nos PDFs). Barra do Governo Federal e VLibras incluídas.
 
 As marcas oficiais do IFG ainda são provisórias: veja [`public/marca/LEIAME.md`](public/marca/LEIAME.md).

@@ -10,7 +10,7 @@ import { useTempoReal } from "@/ui/tempo-real";
 import { atribuirAcao, mudarPrioridadeAcao, mudarStatusAcao, registrarAcao, type EstadoChamado } from "../acoes";
 import { EXIGE_JUSTIFICATIVA, PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_STATUS } from "../regras";
 
-const campo = "min-h-11 w-full rounded-md border-2 border-borda bg-superficie px-3";
+const campo = "min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-3";
 
 function Retorno({ estado }: { estado: EstadoChamado }) {
   if (estado.erro) return <Aviso tipo={estado.conflito ? "alerta" : "erro"}>{estado.erro}</Aviso>;
@@ -21,7 +21,7 @@ function Retorno({ estado }: { estado: EstadoChamado }) {
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-borda bg-superficie p-4">
-      <h2 className="mb-3 font-bold">{titulo}</h2>
+      <h2 className="mb-3 font-semibold">{titulo}</h2>
       {children}
     </section>
   );
@@ -81,8 +81,8 @@ export function PainelAcoes(p: PropsPainel) {
   return (
     <div className="flex flex-col gap-4">
       {alteradoPorOutro && (
-        <div role="alert" className="flex flex-col gap-2 rounded-lg border-2 border-alerta bg-alerta-sutil p-4 text-alerta">
-          <p className="font-bold">Outra pessoa alterou este chamado agora.</p>
+        <div role="alert" className="flex flex-col gap-2 rounded-lg border border-alerta bg-alerta-sutil p-4 text-alerta">
+          <p className="font-semibold">Outra pessoa alterou este chamado agora.</p>
           <p className="text-sm">Os dados da página já foram atualizados. Confira antes de salvar a sua mudança.</p>
           <Botao
             variante="secundario"
@@ -171,7 +171,7 @@ export function PainelAcoes(p: PropsPainel) {
                 ["EQUIPE", "Equipe interna"],
                 ["TERCEIRIZADA", "Empresa terceirizada"],
               ].map(([v, r]) => (
-                <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 border-borda px-3 text-sm has-checked:border-primaria has-checked:bg-primaria-sutil">
+                <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-borda-controle px-3 text-sm has-checked:border-primaria has-checked:bg-primaria-sutil">
                   <input type="radio" name="tipo" value={v} checked={tipoResp === v} onChange={() => setTipoResp(v!)} className="accent-[var(--primaria)]" />
                   {r}
                 </label>

@@ -180,3 +180,39 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - Tudo é gravado numa única operação (`createMany`, ids gerados antes) para caber no tempo das
   transações do Neon mesmo com dezenas de ambientes, e fica registrado na auditoria como
   `duplicar`.
+
+## Tema claro, novo visual e Contratos (dez/2026)
+
+- **Tema claro:** o botão alternava entre "claro" e "escuro" a partir do que estava salvo, e não do
+  que estava na tela. Com o sistema operacional no modo escuro, o primeiro clique escolhia
+  "escuro" (nada mudava) e parecia não funcionar. Agora o botão sempre troca para o oposto do tema
+  visível, e quem nunca escolheu continua seguindo o sistema.
+- **Visual mais limpo:** fonte **Geist** (pacote `geist`, servida pelo próprio site, um arquivo
+  variável), cinzas neutros, bordas finas, títulos em seminegrito, sem sombras e com menos verde
+  (o verde do IFG fica em ações, links e na faixa do cabeçalho). Os campos usam um token próprio,
+  `--borda-controle`, para manter 3:1 de contraste da borda (WCAG 1.4.11). Os PDFs (placas e
+  relatórios) continuam com Open Sans, a fonte do manual da marca, para as placas já impressas
+  ficarem iguais às novas.
+- **Contratos** (`ctr_contrato`, `ctr_responsavel`, `ctr_marco`):
+  - Tipos conforme a Lei 14.133 e a IN 5/2017: serviço contínuo com ou sem dedicação exclusiva
+    de mão de obra, serviço por escopo, fornecimento (contínuo ou não), serviço de engenharia,
+    obra, locação e outro.
+  - Funções: gestor, fiscal técnico, fiscal administrativo e fiscal setorial, cada uma com
+    titular ou substituto, portaria e data. A designação aponta para o **servidor** (não para a
+    conta), para registrar quem ainda não usa o sistema. Se o servidor tem conta, ganha o papel
+    "Fiscal ou gestor de contrato" (só consulta) automaticamente.
+  - Prazos ("marcos"): prorrogação, repactuação, reajuste, termo aditivo, apostilamento e outro.
+    Repactuação para contratos com mão de obra exclusiva (data-base da convenção coletiva);
+    reajuste por índice para os demais (data do orçamento). Concluir uma prorrogação exige a nova
+    data e atualiza a vigência; concluir repactuação ou reajuste pode atualizar o valor mensal.
+    Em ambos os casos o próximo prazo do mesmo tipo é criado, respeitando o limite das
+    prorrogações e o fim da vigência.
+  - Datas de calendário em colunas `DATE` e mostradas em UTC, para não "voltar um dia" por causa
+    do fuso. "Hoje" segue o calendário de Brasília.
+  - Avisos (sino e push) para gestores e fiscais com conta 120, 90, 60, 30, 15 e 7 dias antes e no
+    dia, pela tarefa diária. Um aviso igual no mesmo dia não se repete (o servidor próprio roda a
+    tarefa a cada 6 horas).
+  - O modelo já guarda o que a fiscalização vai precisar (tipo, valor mensal, vigência, fiscais
+    por função) para os documentos de fiscalização com IA, tratados em outra frente.
+- Módulos ganharam `ordem` no manifesto: Manutenções aparece antes de Contratos no menu e na
+  visão geral.

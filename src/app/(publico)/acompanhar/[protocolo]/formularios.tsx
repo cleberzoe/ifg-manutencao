@@ -42,7 +42,7 @@ export function FormularioAvaliacao({ protocolo, chave }: { protocolo: string; c
       <label htmlFor="comentario" className="font-semibold">
         Comentário <span className="font-normal text-texto-suave">(opcional)</span>
       </label>
-      <textarea id="comentario" name="comentario" rows={2} maxLength={500} className="rounded-md border-2 border-borda bg-superficie px-3 py-2" />
+      <textarea id="comentario" name="comentario" rows={2} maxLength={500} className="rounded-md border border-borda-controle bg-superficie px-3 py-2" />
       <Botao type="submit" disabled={pendente || !nota} className="self-start">
         Enviar avaliação
       </Botao>
@@ -63,7 +63,7 @@ export function FormularioReabrir({ protocolo, chave }: { protocolo: string; cha
         <label htmlFor="motivo" className="font-semibold">
           Conte o que ainda está errado
         </label>
-        <textarea id="motivo" name="motivo" rows={3} required minLength={5} maxLength={500} className="rounded-md border-2 border-borda bg-superficie px-3 py-2" />
+        <textarea id="motivo" name="motivo" rows={3} required minLength={5} maxLength={500} className="rounded-md border border-borda-controle bg-superficie px-3 py-2" />
         <Botao type="submit" variante="secundario" disabled={pendente} className="self-start">
           Reabrir aviso
         </Botao>

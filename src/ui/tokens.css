@@ -1,5 +1,7 @@
 /*
  * Design system IFG – tokens
+ * Visual 2 (dez/2026): mais limpo e minimalista, com a fonte Geist. Fundo neutro quase branco,
+ * superfícies brancas com bordas finas, sem sombras; o verde do IFG fica para ações e destaques.
  * Fonte: Manual de Aplicação da Marca dos Institutos Federais (2015).
  *   ifg-verde    #2F9E41  (Pantone 362 C)  → marca, faixas e áreas grandes
  *   ifg-vermelho #CD191E  (Pantone 187 C)  → destaques pontuais, urgência
@@ -8,7 +10,7 @@
  * links usamos verde-700 (#1F6C2F, 6,47:1 com branco).
  */
 @theme {
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-ifg-verde: #2f9e41;
   --color-ifg-vermelho: #cd191e;
@@ -32,17 +34,17 @@
   --color-vermelho-700: #a51419;
   --color-vermelho-900: #5c0b0e;
 
-  --color-cinza-50: #f7f8f7;
-  --color-cinza-100: #eef0ee;
-  --color-cinza-200: #dde1de;
-  --color-cinza-300: #c3c9c5;
-  --color-cinza-400: #9aa29c;
-  --color-cinza-500: #6e7771;
-  --color-cinza-600: #545c57;
-  --color-cinza-700: #3e4541;
-  --color-cinza-800: #272d29;
-  --color-cinza-900: #171b18;
-  --color-cinza-950: #0f1411;
+  --color-cinza-50: #fafafa;
+  --color-cinza-100: #f4f4f5;
+  --color-cinza-200: #e4e4e7;
+  --color-cinza-300: #d4d4d8;
+  --color-cinza-400: #a1a1aa;
+  --color-cinza-500: #71717a;
+  --color-cinza-600: #52525b;
+  --color-cinza-700: #3f3f46;
+  --color-cinza-800: #27272a;
+  --color-cinza-900: #18181b;
+  --color-cinza-950: #0c0c0e;
 
   --color-alerta-50: #fff8e6;
   --color-alerta-600: #8a5a00;
@@ -50,8 +52,8 @@
   --color-info-700: #1d4f8c;
 
   --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
 }
 
 /* Cores semânticas (claro / escuro / alto contraste) */
@@ -60,7 +62,9 @@
   --bg-sutil: var(--color-cinza-50);
   --superficie: #ffffff;
   --borda: var(--color-cinza-200);
-  --texto: #000000;
+  /* Borda de campos e controles: 3:1 com o fundo (WCAG 1.4.11) */
+  --borda-controle: var(--color-cinza-500);
+  --texto: var(--color-cinza-900);
   --texto-suave: var(--color-cinza-600);
   --primaria: var(--color-verde-700);
   --primaria-hover: var(--color-verde-800);
@@ -88,9 +92,10 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
     --bg: var(--color-cinza-950);
-    --bg-sutil: var(--color-cinza-900);
+    --bg-sutil: var(--color-cinza-950);
     --superficie: var(--color-cinza-900);
-    --borda: var(--color-cinza-700);
+    --borda: var(--color-cinza-800);
+    --borda-controle: var(--color-cinza-500);
     --texto: #f3f5f3;
     --texto-suave: var(--color-cinza-300);
     --primaria: var(--color-verde-300);
@@ -119,9 +124,10 @@
 
 :root[data-tema="escuro"] {
   --bg: var(--color-cinza-950);
-  --bg-sutil: var(--color-cinza-900);
+  --bg-sutil: var(--color-cinza-950);
   --superficie: var(--color-cinza-900);
-  --borda: var(--color-cinza-700);
+  --borda: var(--color-cinza-800);
+  --borda-controle: var(--color-cinza-500);
   --texto: #f3f5f3;
   --texto-suave: var(--color-cinza-300);
   --primaria: var(--color-verde-300);
@@ -151,6 +157,7 @@
 @media (prefers-contrast: more) {
   :root {
     --borda: #000000;
+    --borda-controle: #000000;
     --texto-suave: #000000;
     --primaria: var(--color-verde-900);
   }
@@ -160,6 +167,7 @@
   --bg-sutil: #000000;
   --superficie: #000000;
   --borda: #ffffff;
+  --borda-controle: #ffffff;
   --texto: #ffffff;
   --texto-suave: #ffffff;
   --primaria: #ffff00;
@@ -190,6 +198,7 @@
   --color-bg-sutil: var(--bg-sutil);
   --color-superficie: var(--superficie);
   --color-borda: var(--borda);
+  --color-borda-controle: var(--borda-controle);
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
   --color-primaria: var(--primaria);

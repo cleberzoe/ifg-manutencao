@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { openSans } from "@/ui/fonte";
+import { fonte } from "@/ui/fonte";
 import { scriptTema } from "@/ui/layout/preferencias";
 import { RegistrarServiceWorker } from "@/ui/layout/registrar-sw";
 import "./globals.css";
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={openSans.variable} suppressHydrationWarning>
+    <html lang="pt-BR" className={fonte.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>

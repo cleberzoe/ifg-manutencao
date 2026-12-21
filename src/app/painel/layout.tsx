@@ -44,22 +44,22 @@ export default async function LayoutPainel({ children }: { children: React.React
   return (
     <ProvedorTempoReal usuarioId={u.id} modo={modoTempoReal()}>
     <div className="min-h-dvh bg-bg-sutil">
-      <header className="sticky top-0 z-30 border-b border-borda bg-superficie">
-        <div className="h-1.5 bg-ifg-verde" aria-hidden />
+      <header className="sticky top-0 z-30 border-b border-borda bg-superficie/90 backdrop-blur">
+        <div className="h-0.5 bg-ifg-verde" aria-hidden />
         <div className="flex items-center gap-3 px-4 py-2">
           <details className="group lg:hidden">
             <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md hover:bg-bg-sutil">
               <Menu aria-hidden className="size-6" />
               <span className="sr-only">Abrir menu</span>
             </summary>
-            <div className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto border-t border-borda bg-superficie p-4">
+            <div className="fixed inset-x-0 top-[58px] bottom-0 overflow-y-auto border-t border-borda bg-superficie p-4">
               <MenuLateral grupos={grupos} />
             </div>
           </details>
           <Link href="/painel" className="no-underline">
             <Marca className="h-10 w-auto" />
           </Link>
-          <span className="hidden text-sm font-semibold text-texto-suave sm:inline">Gerência de Administração</span>
+          <span className="hidden border-l border-borda pl-3 text-sm text-texto-suave sm:inline">Gerência de Administração</span>
           <div className="ml-auto flex items-center gap-1">
             <span className="mr-2 hidden sm:inline"><IndicadorConexao /></span>
             <Link
@@ -69,7 +69,7 @@ export default async function LayoutPainel({ children }: { children: React.React
               <Bell aria-hidden className="size-5" />
               <span className="sr-only">Notificações{naoLidas ? `: ${naoLidas} não lidas` : ""}</span>
               {naoLidas > 0 && (
-                <span aria-hidden className="absolute top-1 right-1 min-w-5 rounded-full bg-vermelho-700 px-1 text-center text-xs font-bold text-white">
+                <span aria-hidden className="absolute top-1 right-1 min-w-5 rounded-full bg-vermelho-700 px-1 text-center text-xs font-semibold text-white">
                   {naoLidas > 99 ? "99+" : naoLidas}
                 </span>
               )}
@@ -94,10 +94,10 @@ export default async function LayoutPainel({ children }: { children: React.React
         </div>
       </header>
       <div className="mx-auto flex max-w-[1400px]">
-        <aside className="sticky top-[62px] hidden h-[calc(100dvh-62px)] w-64 shrink-0 overflow-y-auto border-r border-borda bg-superficie p-4 lg:block">
+        <aside className="sticky top-[58px] hidden h-[calc(100dvh-58px)] w-60 shrink-0 overflow-y-auto border-r border-borda px-3 py-6 lg:block">
           <MenuLateral grupos={grupos} />
         </aside>
-        <main id="conteudo" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="conteudo" className="min-w-0 flex-1 p-4 sm:p-6 lg:px-10 lg:py-8">
           {children}
         </main>
       </div>

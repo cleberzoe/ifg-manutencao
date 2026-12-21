@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cn } from "@/core/util";
 
 const controle =
-  "w-full rounded-md border-2 border-borda bg-superficie px-3 py-2 text-base text-texto min-h-11 placeholder:text-texto-suave aria-[invalid=true]:border-perigo";
+  "w-full rounded-md border border-borda-controle bg-superficie px-3 py-2 text-base text-texto min-h-11 placeholder:text-texto-suave transition-colors hover:border-texto-suave aria-[invalid=true]:border-perigo aria-[invalid=true]:border-2";
 
 interface Base {
   rotulo: string;
@@ -14,7 +14,7 @@ interface Base {
 function Moldura({ id, rotulo, ajuda, erro, opcional, children }: Base & { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-semibold">
+      <label htmlFor={id} className="text-[0.9375rem] font-medium">
         {rotulo}
         {opcional && <span className="font-normal text-texto-suave"> (opcional)</span>}
       </label>
@@ -25,7 +25,7 @@ function Moldura({ id, rotulo, ajuda, erro, opcional, children }: Base & { id: s
       )}
       {children}
       {erro && (
-        <p id={`${id}-erro`} className="text-sm font-semibold text-perigo" role="alert">
+        <p id={`${id}-erro`} className="text-sm font-medium text-perigo" role="alert">
           {erro}
         </p>
       )}

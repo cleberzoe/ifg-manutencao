@@ -26,7 +26,7 @@ export default async function Evento({ params }: PageProps<"/painel/manutencao/a
       {u.pode(P.agendaGerenciar) && (
         <form action={excluirEventoAcao}>
           <input type="hidden" name="id" value={e.id} />
-          <button type="submit" className="min-h-11 rounded-md border-2 border-perigo px-4 font-semibold text-perigo">Tirar da agenda</button>
+          <button type="submit" className="min-h-11 rounded-md border border-perigo px-4 font-semibold text-perigo">Tirar da agenda</button>
         </form>
       )}
     </>

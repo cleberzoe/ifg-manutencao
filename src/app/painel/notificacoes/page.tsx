@@ -27,7 +27,7 @@ export default async function Notificacoes() {
         acoes={
           lista.some((n) => !n.lidaEm) ? (
             <form action={marcarTodas}>
-              <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">
+              <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">
                 Marcar todas como lidas
               </button>
             </form>
@@ -45,7 +45,7 @@ export default async function Notificacoes() {
         <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
           {lista.map((n) => (
             <li key={n.id} className={cn("px-4 py-3", !n.lidaEm && "bg-primaria-sutil")}>
-              <p className={cn(!n.lidaEm && "font-bold")}>
+              <p className={cn(!n.lidaEm && "font-semibold")}>
                 {n.link ? <Link href={n.link}>{n.titulo}</Link> : n.titulo}
                 {!n.lidaEm && <span className="sr-only"> (não lida)</span>}
               </p>

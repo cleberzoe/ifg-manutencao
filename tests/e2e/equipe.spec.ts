@@ -67,7 +67,7 @@ test.describe("tema escuro", () => {
       await semViolacoes(page);
     }
     await entrar(page, "gestora@ifg.edu.br");
-    for (const url of ["/painel", "/painel/manutencao", "/painel/manutencao/chamados", "/painel/manutencao/quadro", "/painel/manutencao/agenda", "/painel/manutencao/materiais"]) {
+    for (const url of ["/painel", "/painel/manutencao", "/painel/manutencao/chamados", "/painel/manutencao/quadro", "/painel/manutencao/agenda", "/painel/manutencao/materiais", "/painel/contratos", "/painel/contratos/prazos", "/painel/contratos/novo"]) {
       await page.goto(url);
       await semViolacoes(page);
     }

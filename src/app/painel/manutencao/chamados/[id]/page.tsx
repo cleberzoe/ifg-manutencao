@@ -63,12 +63,12 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
       </Link>
       <header className="mb-6 flex flex-col gap-3 border-b-2 border-borda pb-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight tabular-nums">{c.protocolo}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight tabular-nums">{c.protocolo}</h1>
           <SeloStatus status={c.status} />
           <SeloPrioridade prioridade={c.prioridade} />
           <SeloPrazo situacao={situacao} />
           {c.urgente && (
-            <span className="inline-flex items-center gap-1 text-sm font-bold text-perigo">
+            <span className="inline-flex items-center gap-1 text-sm font-semibold text-perigo">
               <TriangleAlert aria-hidden className="size-4" /> Marcado como risco por quem avisou
             </span>
           )}
@@ -155,7 +155,7 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
           </section>
 
           <section aria-labelledby="linha-tempo">
-            <h2 id="linha-tempo" className="mb-3 text-lg font-bold">Linha do tempo</h2>
+            <h2 id="linha-tempo" className="mb-3 text-lg font-semibold">Linha do tempo</h2>
             <ol className="flex flex-col gap-3">
               {c.eventos.map((e) => (
                 <li key={e.id} className="rounded-lg border border-borda bg-superficie p-3">

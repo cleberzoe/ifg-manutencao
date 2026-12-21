@@ -52,6 +52,7 @@ model Servidor {
   ativo        Boolean   @default(true)
   usuario      Usuario?
   locaisResponsavel Local[]
+  funcoesContrato   ContratoResponsavel[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   createdById  String?
@@ -243,6 +244,7 @@ model Fornecedor {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   createdById  String?
+  contratos    Contrato[]
 
   @@map("core_fornecedor")
 }
@@ -652,4 +654,128 @@ model SolicitacaoEvento {
 
   @@index([solicitacaoId, createdAt])
   @@map("man_solicitacao_evento")
+}
+
+
+// ===========================================================================
+// Módulo Contratos (tabelas ctr_*)
+
+enum TipoContrato {
+  SERVICO_DEDICACAO_EXCLUSIVA // serviço contínuo com dedicação exclusiva de mão de obra (limpeza, vigilância…)
+  SERVICO_CONTINUO // serviço contínuo sem dedicação exclusiva
+  SERVICO_ESCOPO // serviço não contínuo (por escopo)
+  FORNECIMENTO_CONTINUO
+  FORNECIMENTO
+  SERVICO_ENGENHARIA
+  OBRA
+  LOCACAO
+  OUTRO
+}
+
+enum SituacaoContrato {
+  VIGENTE
+  SUSPENSO
+  ENCERRADO
+  RESCINDIDO
+}
+
+enum FuncaoContrato {
+  GESTOR
+  FISCAL_TECNICO
+  FISCAL_ADMINISTRATIVO
+  FISCAL_SETORIAL
+}
+
+enum TipoMarco {
+  PRORROGACAO
+  REPACTUACAO
+  REAJUSTE
+  TERMO_ADITIVO
+  APOSTILAMENTO
+  OUTRO
+}
+
+enum SituacaoMarco {
+  PREVISTO
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
+/// Contrato administrativo. Datas de calendário guardadas como DATE (sem fuso).
+model Contrato {
+  id                  String           @id @default(cuid())
+  numero              String           @unique // ex.: 12/2025
+  tipo                TipoContrato
+  objeto              String
+  fornecedorId        String?
+  fornecedor          Fornecedor?      @relation(fields: [fornecedorId], references: [id])
+  processo            String? // nº do processo no SEI
+  valorGlobal         Decimal?         @db.Decimal(14, 2)
+  valorMensal         Decimal?         @db.Decimal(14, 2)
+  assinadoEm          DateTime?        @db.Date
+  vigenciaInicio      DateTime         @db.Date
+  vigenciaFim         DateTime         @db.Date
+  prorrogavel         Boolean          @default(true)
+  /// Limite legal das prorrogações (ex.: 10 anos para serviços contínuos, Lei 14.133 art. 107).
+  vigenciaMaxima      DateTime?        @db.Date
+  /// Data-base da repactuação (acordo ou convenção coletiva) ou do orçamento, para o reajuste.
+  dataBase            DateTime?        @db.Date
+  indiceReajuste      String? // ex.: IPCA, IST
+  situacao            SituacaoContrato @default(VIGENTE)
+  observacoes         String?
+  responsaveis        ContratoResponsavel[]
+  marcos              ContratoMarco[]
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  createdById         String?
+
+  @@index([situacao, vigenciaFim])
+  @@map("ctr_contrato")
+}
+
+/// Gestores e fiscais designados (por portaria) para o contrato.
+model ContratoResponsavel {
+  id          String         @id @default(cuid())
+  contratoId  String
+  contrato    Contrato       @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  servidorId  String
+  servidor    Servidor       @relation(fields: [servidorId], references: [id])
+  funcao      FuncaoContrato
+  substituto  Boolean        @default(false)
+  portaria    String?
+  desde       DateTime?      @db.Date
+  ativo       Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  createdById String?
+
+  @@index([contratoId])
+  @@index([servidorId])
+  @@map("ctr_responsavel")
+}
+
+/// Datas importantes: prorrogações, repactuações, reajustes, aditivos e apostilamentos.
+model ContratoMarco {
+  id              String        @id @default(cuid())
+  contratoId      String
+  contrato        Contrato      @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  tipo            TipoMarco
+  titulo          String? // ex.: 2º Termo Aditivo
+  dataPrevista    DateTime      @db.Date
+  situacao        SituacaoMarco @default(PREVISTO)
+  /// Prorrogação concluída: nova data de fim da vigência.
+  novaVigenciaFim DateTime?     @db.Date
+  /// Repactuação ou reajuste: percentual concedido e novo valor mensal.
+  percentual      Decimal?      @db.Decimal(7, 4)
+  novoValorMensal Decimal?      @db.Decimal(14, 2)
+  documento       String? // nº do termo, apostila ou documento SEI
+  observacoes     String?
+  concluidoEm     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  createdById     String?
+
+  @@index([contratoId, dataPrevista])
+  @@index([situacao, dataPrevista])
+  @@map("ctr_marco")
 }

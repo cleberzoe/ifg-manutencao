@@ -16,7 +16,7 @@ import { Barras, Indicador } from "@/modules/manutencao/ui/graficos";
 
 export const metadata = { title: "Painel de manutenções" };
 
-const campo = "min-h-11 rounded-md border-2 border-borda bg-superficie px-3";
+const campo = "min-h-11 rounded-md border border-borda-controle bg-superficie px-3";
 
 export default async function PainelManutencao({ searchParams }: PageProps<"/painel/manutencao">) {
   const u = await exigirPermissao(P.relatorioVer);
@@ -104,7 +104,7 @@ export default async function PainelManutencao({ searchParams }: PageProps<"/pai
       </form>
 
       <section aria-labelledby="agora" className="mb-8">
-        <h2 id="agora" className="mb-3 text-lg font-bold">
+        <h2 id="agora" className="mb-3 text-lg font-semibold">
           Fila agora
         </h2>
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -132,7 +132,7 @@ export default async function PainelManutencao({ searchParams }: PageProps<"/pai
       </section>
 
       <section aria-labelledby="periodo" className="mb-8">
-        <h2 id="periodo" className="mb-3 text-lg font-bold">
+        <h2 id="periodo" className="mb-3 text-lg font-semibold">
           No período
         </h2>
         <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
