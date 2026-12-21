@@ -73,3 +73,30 @@ test.describe("tema escuro", () => {
     }
   });
 });
+
+test("duplica um pavimento com os ambientes de dentro", async ({ page }) => {
+  await entrar(page, "admin@ifg.edu.br");
+  const { id } = await (async () => {
+    await page.goto("/painel/admin/locais");
+    const href = await page.locator("tr", { has: page.getByText("B-T", { exact: true }) }).getByRole("link", { name: /^Duplicar/ }).getAttribute("href");
+    return { id: href!.split("/")[4] };
+  })();
+  await page.goto(`/painel/admin/locais/${id}/duplicar`);
+  await semViolacoes(page);
+  const codigo = `T${Date.now().toString(36).toUpperCase()}`;
+  await page.getByLabel("Nome da cópia").fill(`Pavimento teste ${codigo}`);
+  await page.getByLabel("Código curto da cópia").fill(codigo);
+  await expect(page.getByLabel(/Copiar também/)).toBeChecked();
+  await page.getByRole("button", { name: "Duplicar local" }).click();
+  await page.waitForURL(/duplicado=/);
+  await expect(page.getByText(/Local duplicado com tudo que fica dentro/)).toBeVisible();
+  await expect(page.getByText(`${codigo}-LAB1`, { exact: true })).toBeVisible();
+
+  // Código repetido: mostra o erro e mantém o nome digitado
+  await page.goto(`/painel/admin/locais/${id}/duplicar`);
+  await page.getByLabel("Nome da cópia").fill("Outro nome");
+  await page.getByLabel("Código curto da cópia").fill(codigo);
+  await page.getByRole("button", { name: "Duplicar local" }).click();
+  await expect(page.getByText(/já é usado/)).toBeVisible();
+  await expect(page.getByLabel("Nome da cópia")).toHaveValue("Outro nome");
+});
