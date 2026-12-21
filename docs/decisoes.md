@@ -258,3 +258,43 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   envio direto para o Blob (para PDFs maiores) fica para a etapa da IA.
 - **Processo eletrônico:** o câmpus usa o **SUAP**. Os textos para colar no processo (etapa 3)
   serão formatados para o editor do SUAP.
+
+## Fiscalização de contratos – etapa 2: leitura de notas com IA (dez/2026)
+
+- **XML primeiro, IA só para PDF e foto.** A IA (Claude, pelo SDK oficial `@anthropic-ai/sdk`, só
+  no servidor) transcreve os campos com **saída estruturada** (esquema Zod). O código converte e
+  confere tudo de novo: valores em texto viram centavos, CNPJ e chave precisam ter o número certo
+  de dígitos, datas precisam existir. O que vier em formato errado fica vazio, nunca é "corrigido".
+  Somas, glosa, líquido e prazos continuam calculados só no código.
+- **Modelo:** `claude-sonnet-5-5` (variável `IA_MODELO`), esforço médio. Com recuperação
+  automática no servidor da Anthropic (`fallbacks: "default"`) se um filtro de segurança recusar.
+  O SDK repete sozinho em 429, 529 e erros de rede (2 vezes, com espera crescente); cada tentativa
+  tem 75 s. Falha vira a mensagem "Não consegui ler esta nota agora. Você pode preencher os campos
+  à mão." e o PDF abre ao lado do formulário.
+- **Tempo da Vercel:** no Hobby, uma função pode durar até 300 s. A tela manda **um arquivo por
+  chamada**, mostra "Lendo 2 de 3…" e a página da fiscalização declara `maxDuration = 300`.
+- **Envio direto ao Blob:** na Vercel, PDFs e fotos vão do navegador direto ao Vercel Blob
+  (privado), até 20 MB, com token emitido só para quem pode editar aquela fiscalização e só na
+  pasta `contratos/notas/`. O servidor confere tamanho e tipo no próprio Blob antes de registrar.
+  Fora da Vercel (disco ou MinIO), o arquivo passa pelo servidor, até 10 MB. O XML (até 1 MB)
+  sempre passa pelo servidor.
+- **Confiança por campo:** a IA classifica cada campo como alta, média ou baixa. Média e baixa
+  aparecem em amarelo ao lado do campo. Sem CNPJ do emitente legível, a nota nasce com o da
+  contratada marcado como baixa confiança. Sem número ou data de emissão, a nota não é criada e
+  o fiscal digita ao lado do documento.
+- **Item do contrato:** sugerido por valor unitário igual (até 1 centavo) e por palavras em comum
+  na descrição. É só sugestão; o fiscal troca na edição.
+- **Registro e limite:** cada chamada grava tarefa, versão do prompt, modelo, tokens, custo
+  estimado (tabela de preços no código), duração, quem pediu e se deu certo. A resposta não é
+  guardada. O limite mensal é em **tokens** (não em reais, para não depender de câmbio); ao
+  atingir, a leitura para e o fluxo segue à mão.
+- **LGPD e sigilo:** só o arquivo da nota vai para a IA. Na primeira vez, a tela explica o que é
+  enviado e pede que folhas de pagamento e documentos com CPF e salário de terceirizados não sejam
+  enviados para leitura automática (mascarar CPF dentro de um PDF não é confiável). Base legal:
+  execução de políticas públicas e cumprimento de obrigação legal da administração (LGPD, art. 7º,
+  II e III, e art. 23), no limite do necessário para fiscalizar o contrato (art. 6º, III). Os
+  arquivos são privados e servidos por `/api/arquivos/[id]` com conferência de acesso.
+- **Instruções escondidas:** o prompt do sistema diz que o documento é dado, nunca instrução, e a
+  resposta só pode sair no formato do esquema. Mesmo assim, nada que a IA devolve é usado sem a
+  conferência do código e a confirmação do fiscal.
+- **Testes:** a leitura é testada com respostas simuladas (nenhuma chamada real à API nos testes).

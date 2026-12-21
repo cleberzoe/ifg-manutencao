@@ -15,6 +15,7 @@ import {
   criarFiscalizacao,
   excluirNota,
   importarXml,
+  lerNotaPorArquivo,
   marcarLancada,
   mudarStatus,
   removerGlosa,
@@ -25,6 +26,7 @@ import {
   schemaNota,
   schemaNovaFiscalizacao,
   schemaStatus,
+  type ArquivoRecebido,
 } from "@/modules/contratos/fiscalizacao/servico";
 
 const rota = (contratoId: string, fiscalizacaoId?: string) => `/painel/contratos/${contratoId}${fiscalizacaoId ? `/fiscalizacao/${fiscalizacaoId}` : ""}`;
@@ -42,6 +44,14 @@ async function tentar(f: () => Promise<unknown>): Promise<EstadoForm | null> {
 const arquivo = (form: FormData, nome: string) => {
   const f = form.get(nome);
   return f instanceof File && f.size > 0 ? f : null;
+};
+
+/** Arquivo do formulário ou, com envio direto ao Blob, a chave gravada pelo navegador. */
+const recebido = (form: FormData, nome: string): ArquivoRecebido | null => {
+  const f = arquivo(form, nome);
+  if (f) return { arquivo: f };
+  const chave = form.get(`${nome}Chave`);
+  return typeof chave === "string" && chave ? { chave, nome: String(form.get(`${nome}Nome`) ?? "nota") } : null;
 };
 
 // --- Itens e empenhos do contrato (gestão de contratos) ---------------------
@@ -97,17 +107,43 @@ export async function mudarStatusAcao(_: EstadoForm, form: FormData): Promise<Es
   return { ok: true };
 }
 
-export async function importarXmlAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+export interface RetornoLeitura {
+  erro?: string;
+  destino?: string;
+  aviso?: string | null;
+}
+
+/** XML da nota (com o PDF de mesmo nome, se houver): leitura sem IA. */
+export async function lerXmlAcao(form: FormData): Promise<RetornoLeitura> {
   const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
   const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
   const xml = arquivo(form, "xml");
-  if (!xml) return { erros: { xml: "Escolha o arquivo XML da nota." } };
-  let notaId = "";
-  const erro = await tentar(async () => {
-    notaId = (await importarXml(fiscalizacaoId, xml, arquivo(form, "arquivo"), a.usuario.id)).id;
-  });
-  if (erro) return erro;
-  redirect(`${rota(a.contratoId, fiscalizacaoId)}/notas/${notaId}`);
+  if (!xml) return { erro: "Escolha o arquivo XML da nota." };
+  try {
+    const n = await importarXml(fiscalizacaoId, xml, recebido(form, "arquivo"), a.usuario.id);
+    revalidatePath(rota(a.contratoId, fiscalizacaoId));
+    return { destino: `${rota(a.contratoId, fiscalizacaoId)}/notas/${n.id}` };
+  } catch (e) {
+    if (e instanceof ErroValidacao) return { erro: Object.values(e.campos)[0] ?? "Não consegui ler o XML." };
+    throw e;
+  }
+}
+
+/** Um arquivo por chamada (PDF ou foto), para caber no tempo máximo da função e mostrar o progresso. */
+export async function lerArquivoAcao(form: FormData): Promise<RetornoLeitura> {
+  const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
+  const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
+  const r = recebido(form, "arquivo");
+  if (!r) return { erro: "Escolha o arquivo da nota." };
+  try {
+    const x = await lerNotaPorArquivo(fiscalizacaoId, r, a.usuario.id);
+    revalidatePath(rota(a.contratoId, fiscalizacaoId));
+    const base = rota(a.contratoId, fiscalizacaoId);
+    return x.tipo === "nota" ? { destino: `${base}/notas/${x.notaId}` } : { destino: `${base}/notas/nova?arquivo=${x.anexoId}`, aviso: x.aviso };
+  } catch (e) {
+    if (e instanceof ErroValidacao) return { erro: Object.values(e.campos)[0] ?? "Não consegui receber o arquivo." };
+    throw e;
+  }
 }
 
 export async function salvarNotaAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {

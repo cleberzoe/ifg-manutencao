@@ -11,10 +11,21 @@ const valor = (c: number) => (c ? formatarCentavos(c) : "");
 export async function carregarFiscalizacao(id: string, fid: string) {
   const f = await db.fiscalizacao.findFirst({
     where: { id: fid, contratoId: id },
-    include: { contrato: { select: { numero: true, fornecedor: { select: { cnpj: true } }, itens: { where: { ativo: true }, orderBy: { numero: "asc" } } } } },
+    include: {
+      contrato: {
+        select: {
+          numero: true,
+          fornecedor: { select: { cnpj: true } },
+          itens: { where: { ativo: true }, orderBy: { numero: "asc" } },
+        },
+      },
+    },
   });
   if (!f) notFound();
-  const itensContrato = f.contrato.itens.map((i) => ({ id: i.id, rotulo: `Item ${i.numero}: ${i.descricao}` }));
+  const itensContrato = f.contrato.itens.map((i) => ({
+    id: i.id,
+    rotulo: `Item ${i.numero}: ${i.descricao}`,
+  }));
   return { f, itensContrato };
 }
 
@@ -26,6 +37,7 @@ export async function dadosDaNota(fid: string, nid: string): Promise<DadosFormNo
   if (!n) notFound();
   return {
     id: n.id,
+    arquivoId: n.arquivoId ?? undefined,
     fiscalizacaoId: fid,
     tipoInstrumento: n.tipoInstrumento,
     numero: n.numero,
@@ -48,6 +60,9 @@ export async function dadosDaNota(fid: string, nid: string): Promise<DadosFormNo
       valorTotal: formatarCentavos(i.valorTotal),
       contratoItemId: i.contratoItemId ?? "",
     })),
-    retencoes: n.retencoes.map((r) => ({ tipo: r.tipo, valor: formatarCentavos(r.valor) })),
+    retencoes: n.retencoes.map((r) => ({
+      tipo: r.tipo,
+      valor: formatarCentavos(r.valor),
+    })),
   };
 }

@@ -8,18 +8,41 @@ import { Aviso } from "@/ui/components/aviso";
 import { cn } from "@/core/util";
 import { exigirFiscalizacao } from "@/modules/contratos/fiscalizacao/acesso";
 import { formatarReais, totaisDaNota } from "@/modules/contratos/fiscalizacao/calculos";
-import { ORDEM_STATUS, PROXIMO_PASSO, ROTULO_INSTRUMENTO, ROTULO_STATUS_FISC, ROTULO_STATUS_NOTA, mesPorExtenso } from "@/modules/contratos/fiscalizacao/rotulos";
+import {
+  ORDEM_STATUS,
+  PROXIMO_PASSO,
+  ROTULO_INSTRUMENTO,
+  ROTULO_STATUS_FISC,
+  ROTULO_STATUS_NOTA,
+  mesPorExtenso,
+} from "@/modules/contratos/fiscalizacao/rotulos";
 import { formatarDia } from "@/modules/contratos/datas";
-import { BotaoStatus, FormularioXml } from "../formularios";
+import { BotaoStatus } from "../formularios";
+import { EnvioNotas } from "../envio-notas";
+import { iaDisponivel } from "@/modules/contratos/fiscalizacao/ia/cliente";
+import { LIMITE_ARQUIVO_SERVIDOR, envioDiretoDisponivel } from "@/modules/contratos/fiscalizacao/servico";
 
-const fmtHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+/** Leitura com IA: até ~3 min por arquivo (o plano Hobby da Vercel permite 300 s). */
+export const maxDuration = 300;
+
+const fmtHora = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
 
 async function carregar(id: string, fid: string) {
   const f = await db.fiscalizacao.findFirst({
     where: { id: fid, contratoId: id },
     include: {
       contrato: { select: { id: true, numero: true, objeto: true } },
-      notas: { orderBy: { dataEmissao: "asc" }, include: { glosas: { select: { valor: true } }, retencoes: { select: { valor: true } } } },
+      notas: {
+        orderBy: { dataEmissao: "asc" },
+        include: {
+          glosas: { select: { valor: true } },
+          retencoes: { select: { valor: true } },
+        },
+      },
       eventos: { orderBy: { createdAt: "desc" }, take: 30 },
     },
   });
@@ -29,8 +52,13 @@ async function carregar(id: string, fid: string) {
 
 export async function generateMetadata({ params }: PageProps<"/painel/contratos/[id]/fiscalizacao/[fid]">) {
   const { id, fid } = await params;
-  const f = await db.fiscalizacao.findFirst({ where: { id: fid, contratoId: id }, select: { competencia: true, contrato: { select: { numero: true } } } });
-  return { title: f ? `Fiscalização de ${mesPorExtenso(f.competencia)}, contrato ${f.contrato.numero}` : "Fiscalização" };
+  const f = await db.fiscalizacao.findFirst({
+    where: { id: fid, contratoId: id },
+    select: { competencia: true, contrato: { select: { numero: true } } },
+  });
+  return {
+    title: f ? `Fiscalização de ${mesPorExtenso(f.competencia)}, contrato ${f.contrato.numero}` : "Fiscalização",
+  };
 }
 
 export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/contratos/[id]/fiscalizacao/[fid]">) {
@@ -45,7 +73,11 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
   const podeVoltar = acesso.editar && anterior && (f.status !== "DEFINITIVO_ASSINADO" || acesso.definitivo || acesso.geral);
   const totais = f.notas.map((n) => ({ n, t: totaisDaNota(n) }));
   const soma = totais.reduce(
-    (s, { t }) => ({ bruto: s.bruto + t.bruto + t.juros + t.multa, glosa: s.glosa + t.glosa, liquido: s.liquido + t.liquido }),
+    (s, { t }) => ({
+      bruto: s.bruto + t.bruto + t.juros + t.multa,
+      glosa: s.glosa + t.glosa,
+      liquido: s.liquido + t.liquido,
+    }),
     { bruto: 0, glosa: 0, liquido: 0 },
   );
   const base = `/painel/contratos/${id}/fiscalizacao/${fid}`;
@@ -132,12 +164,24 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
                 <caption className="sr-only">Notas de {mesPorExtenso(f.competencia)}</caption>
                 <thead className="text-left text-texto-suave">
                   <tr>
-                    <th scope="col" className="py-2 pr-3 font-medium">Nota</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">Emissão</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Valor</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Glosa</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Líquido</th>
-                    <th scope="col" className="py-2 font-medium">Situação</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Nota
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Emissão
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Valor
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Glosa
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Líquido
+                    </th>
+                    <th scope="col" className="py-2 font-medium">
+                      Situação
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-borda">
@@ -155,7 +199,12 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
                       <td className="py-2 pr-3 text-right tabular-nums">{t.glosa ? formatarReais(t.glosa) : "–"}</td>
                       <td className="py-2 pr-3 text-right tabular-nums font-medium">{formatarReais(t.liquido)}</td>
                       <td className="py-2">
-                        <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", n.status === "CONFIRMADA" ? "bg-sucesso-sutil text-sucesso" : "bg-alerta-sutil text-alerta")}>
+                        <span
+                          className={cn(
+                            "inline-flex rounded-full px-2 py-0.5 text-xs font-medium",
+                            n.status === "CONFIRMADA" ? "bg-sucesso-sutil text-sucesso" : "bg-alerta-sutil text-alerta",
+                          )}
+                        >
                           {ROTULO_STATUS_NOTA[n.status]}
                         </span>
                       </td>
@@ -182,11 +231,11 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
             <details className="group mt-5 rounded-lg border border-borda" open={f.notas.length === 0}>
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-medium text-primaria">
                 <FileUp aria-hidden className="size-4" />
-                Enviar o XML da nota
+                Enviar notas (XML, PDF ou foto)
                 <ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
               <div className="border-t border-borda p-4">
-                <FormularioXml fiscalizacaoId={f.id} />
+                <EnvioNotas fiscalizacaoId={f.id} ia={iaDisponivel()} envioDireto={envioDiretoDisponivel()} limite={LIMITE_ARQUIVO_SERVIDOR} />
               </div>
             </details>
           )}

@@ -1011,10 +1011,32 @@ model ConfiguracaoFiscalizacao {
   limitePequenosCredores   Int
   /// CNPJs do IFG aceitos como tomador nas notas (câmpus e reitoria). Vazio = não confere.
   cnpjsTomador             String[] @default([])
-  /// Limite mensal de gasto com IA, em centavos (null = sem limite).
+  /// Limite mensal de uso da IA, em tokens (entrada + saída). null = sem limite.
   iaLimiteMensal           Int?
   updatedAt                DateTime @updatedAt
   updatedById              String?
 
   @@map("ctr_configuracao")
+}
+
+/// Cada chamada à IA: para custo, limite mensal e auditoria. Não guarda a resposta (pode ter dados pessoais).
+model ExecucaoIA {
+  id            String   @id @default(cuid())
+  tarefa        String // "extracao-nota", "lista-verificacao"…
+  promptVersao  String
+  modelo        String
+  tokensEntrada Int      @default(0)
+  tokensSaida   Int      @default(0)
+  /// Custo estimado em milionésimos de dólar (tabela de preços no código).
+  custoMicroUsd Int      @default(0)
+  duracaoMs     Int
+  sucesso       Boolean
+  erro          String?
+  entidade      String?
+  entidadeId    String?
+  usuarioId     String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("ctr_execucao_ia")
 }

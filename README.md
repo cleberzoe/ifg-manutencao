@@ -305,8 +305,9 @@ Com a conta de administrador:
    (R$ 65.492,11 em 2026, muda todo ano) e cadastre os CNPJs do IFG aceitos como tomador nas
    notas. Na página de cada contrato, cadastre os **itens** e os **empenhos**.
 9. **Fiscalização do mês:** na página do contrato, gestores e fiscais designados abrem o mês de
-   referência. Envie o XML da nota (NF-e ou NFS-e do padrão nacional: os campos são lidos do
-   arquivo, sem IA) ou digite a nota. O sistema confere CNPJ do emitente e do tomador, soma dos
+   referência. Em **Enviar notas**, escolha um ou vários arquivos: o XML (NF-e ou NFS-e do padrão
+   nacional) é lido sem IA; PDF e foto são lidos pela IA, se ela estiver ligada, ou abrem ao lado
+   do formulário para digitar. Também dá para digitar a nota do zero. O sistema confere CNPJ do emitente e do tomador, soma dos
    itens, competência, chave da NF-e e nota repetida, calcula glosas (em reais ou percentual),
    o valor líquido e os prazos de liquidação e pagamento da IN 77/2022 em dias úteis. O fiscal
    confere cada nota e avança as etapas. O recebimento definitivo só pode ser registrado pelo
@@ -355,6 +356,21 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `BLOB_READ_WRITE_TOKEN` | criada pela Vercel | Fotos no Vercel Blob (privado) |
 | `DATABASE_URL_UNPOOLED` | criada pela Vercel | Conexão direta usada nas migrations |
 | `TEMPO_REAL` | não | `sse` (na hora) ou `consulta` (a cada 10 s). Padrão: `consulta` na Vercel, `sse` no resto |
+| `ANTHROPIC_API_KEY` | não | Liga a leitura de notas em PDF e foto pela IA (Claude). Sem ela, tudo funciona à mão |
+| `IA_MODELO`, `IA_MODELO_SIMPLES` | não | Modelos da IA. Padrão: `claude-sonnet-5-5` e `claude-haiku-5-5` |
+
+### Ligar a leitura de notas por IA
+
+1. Crie uma conta no [Console da Anthropic](https://platform.claude.com), cadastre a forma de
+   pagamento da instituição e gere uma chave em **API keys**.
+2. Na Vercel, em **Settings › Environment Variables**, crie `ANTHROPIC_API_KEY` com a chave
+   (no servidor próprio, ponha no `.env`). Publique de novo.
+3. Em **Contratos › Configurar fiscalização**, defina o **limite mensal da IA, em tokens**. Uma
+   nota de uma página usa cerca de 5 mil tokens; 2.000.000 por mês dão umas 400 notas. A mesma
+   tela mostra o consumo do mês e o custo estimado.
+
+A IA só transcreve os campos. Somas, glosas, líquido e prazos são sempre calculados pelo sistema,
+e a nota só vale depois que o fiscal confere e confirma.
 
 ---
 

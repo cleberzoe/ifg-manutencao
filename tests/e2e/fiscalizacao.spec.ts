@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { entrar, semViolacoes } from "./apoio";
 
+const PDF =
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+
 const xmlBase = readFileSync(fileURLToPath(new URL("../unit/fixtures/nfse-nacional.xml", import.meta.url)), "utf8");
 
 test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", async ({ page }) => {
@@ -44,8 +47,8 @@ test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", 
   // Nota pelo XML (número novo a cada execução, para não cair na conferência de duplicidade)
   const nXml = String(Math.floor(Math.random() * 900_000) + 100_000);
   const xml = xmlBase.replaceAll("<nNFSe>452</nNFSe>", `<nNFSe>${nXml}</nNFSe>`).replaceAll("<nDPS>452</nDPS>", `<nDPS>${nXml}</nDPS>`);
-  await page.getByLabel("XML da nota").setInputFiles({ name: "nota.xml", mimeType: "application/xml", buffer: Buffer.from(xml) });
-  await page.getByRole("button", { name: "Ler a nota" }).click();
+  await page.getByLabel("Arquivos das notas").setInputFiles({ name: "nota.xml", mimeType: "application/xml", buffer: Buffer.from(xml) });
+  await page.getByRole("button", { name: "Enviar notas" }).click();
   await expect(page.getByRole("heading", { name: new RegExp(`Nota nº ${nXml}`) })).toBeVisible();
   await expect(page.getByText("Lido do XML", { exact: false })).toBeVisible();
   await semViolacoes(page);
@@ -63,9 +66,13 @@ test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", 
   await expect(page.getByText(/^Nota conferida em/)).toBeVisible();
   await semViolacoes(page);
 
-  // Nota digitada
+  // Nota em PDF, sem IA configurada: abre ao lado do formulário para digitar
   await page.getByRole("link", { name: "novembro de 2026" }).click();
-  await page.getByRole("link", { name: "Digitar nota" }).click();
+  await page.locator("summary", { hasText: "Enviar notas" }).click();
+  await page.getByLabel("Arquivos das notas").setInputFiles({ name: "fatura.pdf", mimeType: "application/pdf", buffer: Buffer.from(PDF) });
+  await page.getByRole("button", { name: "Enviar notas" }).click();
+  await expect(page.getByRole("heading", { name: "Digitar nota fiscal" })).toBeVisible();
+  await expect(page.locator('iframe[title="Documento da nota: fatura.pdf"]')).toBeVisible();
   const nManual = String(Math.floor(Math.random() * 900_000) + 100_000);
   await page.getByLabel("Número", { exact: true }).fill(nManual);
   await page.getByLabel("Data de emissão").fill("2026-12-01");
@@ -77,6 +84,7 @@ test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", 
   await semViolacoes(page);
   await page.getByRole("button", { name: "Salvar nota" }).click();
   await expect(page.getByText("Nota salva.", { exact: false })).toBeVisible();
+  await expect(page.locator('iframe[title="Documento da nota: fatura.pdf"]')).toBeVisible();
   // Recebida em 18/12/2026: 10 dias úteis (valor acima do limite), sem 25/12 e fins de semana
   await expect(page.getByRole("region", { name: "Prazos de pagamento" }).getByText("05/01/2027")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar conferência" }).click();
@@ -88,6 +96,7 @@ test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", 
   await page.getByRole("button", { name: "Avançar para “Notas conferidas”" }).click();
   await expect(page.getByText("Fiscais: gerar e revisar a Lista de Verificação")).toBeVisible();
   await expect(page.getByRole("link", { name: "Digitar nota" })).toHaveCount(0);
+  await expect(page.getByLabel("Arquivos das notas")).toHaveCount(0);
   await semViolacoes(page);
 });
 

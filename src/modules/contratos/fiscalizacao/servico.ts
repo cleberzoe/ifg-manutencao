@@ -15,6 +15,9 @@ import { conferirNota, type Divergencia } from "./validacoes";
 import { LIMITE_PEQUENOS_CREDORES_2026 } from "./prazos";
 import { ORDEM_STATUS, ROTULO_STATUS_FISC, mesCurto } from "./rotulos";
 import type { AcessoContrato } from "./acesso";
+import { ErroIA, iaDisponivel } from "./ia/cliente";
+import { lerNotaComIA, type NotaLidaIA } from "./ia/extracao";
+import { sugerirItemContrato, type ItemContratoSugestao } from "./sugestoes";
 
 type Tx = Prisma.TransactionClient;
 
@@ -45,6 +48,15 @@ export const schemaConfiguracao = z.object({
     .string()
     .optional()
     .transform((v) => (v ?? "").split(/[\s,;]+/).map(soDigitos).filter((x) => x.length === 14)),
+  iaLimiteMensal: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      const t = (v ?? "").replace(/[.\s]/g, "");
+      if (!t) return null;
+      if (!/^\d{1,10}$/.test(t)) ctx.addIssue({ code: "custom", message: "Informe só números, como 2.000.000." });
+      return Number(t) || null;
+    }),
 });
 
 export async function salvarConfiguracao(d: z.infer<typeof schemaConfiguracao>, usuarioId: string) {
@@ -142,22 +154,55 @@ async function exigirNotaEmRascunho(notaId: string) {
   if (n.fiscalizacao.status !== "RASCUNHO") throw new ErroValidacao({ nota: MSG_FECHADA });
 }
 
-const LIMITE_ARQUIVO = 4 * 1024 * 1024; // a Vercel limita o corpo da requisição a 4,5 MB
-const MIMES_ARQUIVO = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+/** Sem envio direto ao Blob, o arquivo passa pela função: na Vercel o corpo é limitado a 4,5 MB. */
+export const LIMITE_ARQUIVO_SERVIDOR = process.env.VERCEL ? 4 * 1024 * 1024 : 10 * 1024 * 1024;
+/** Com envio direto do navegador ao Vercel Blob. */
+export const LIMITE_ARQUIVO_DIRETO = 20 * 1024 * 1024;
+export const MIMES_ARQUIVO = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+export const PREFIXO_NOTAS = "contratos/notas/";
 
-async function guardarArquivo(arquivo: File, notaEntidadeId: string, usuarioId: string, tx: Tx = db as unknown as Tx) {
-  if (arquivo.size > LIMITE_ARQUIVO) throw new ErroValidacao({ arquivo: "O arquivo passa de 4 MB. Envie um PDF menor (por exemplo, só as páginas da nota)." });
+/** O envio direto ao Blob só existe quando o sistema usa o Vercel Blob. */
+export const envioDiretoDisponivel = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+
+const mb = (n: number) => `${Math.round(n / 1024 / 1024)} MB`;
+
+async function guardarArquivo(arquivo: File, notaEntidadeId: string, usuarioId: string, tx: Tx = db as unknown as Tx, entidade = "contratos.nota") {
+  if (arquivo.size > LIMITE_ARQUIVO_SERVIDOR)
+    throw new ErroValidacao({ arquivo: `O arquivo passa de ${mb(LIMITE_ARQUIVO_SERVIDOR)}. Envie um PDF menor (por exemplo, só as páginas da nota).` });
   const ext = arquivo.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
-  const chave = `contratos/notas/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
+  const chave = `${PREFIXO_NOTAS}${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
   const mime = arquivo.type || (ext === "xml" ? "application/xml" : "application/octet-stream");
   await armazenamento().gravar(chave, Buffer.from(await arquivo.arrayBuffer()), mime);
   return tx.anexo.create({
-    data: { chave, nomeOriginal: arquivo.name.slice(0, 200), mime, tamanho: arquivo.size, entidade: "contratos.nota", entidadeId: notaEntidadeId, createdById: usuarioId },
+    data: { chave, nomeOriginal: arquivo.name.slice(0, 200), mime, tamanho: arquivo.size, entidade, entidadeId: notaEntidadeId, createdById: usuarioId },
   });
 }
 
+/** Arquivo que chegou pelo formulário ou que o navegador já gravou direto no Blob. */
+export type ArquivoRecebido = { arquivo: File } | { chave: string; nome: string };
+
+/** Registra um arquivo enviado direto ao Blob, conferindo pasta, tamanho e tipo no próprio Blob. */
+async function registrarEnviado(chave: string, nome: string, entidade: string, entidadeId: string, usuarioId: string) {
+  if (!envioDiretoDisponivel() || !chave.startsWith(PREFIXO_NOTAS) || chave.includes("..")) throw new ErroValidacao({ arquivo: "Arquivo inválido. Envie de novo." });
+  if (await db.anexo.findUnique({ where: { chave } })) throw new ErroValidacao({ arquivo: "Este arquivo já foi usado. Envie de novo." });
+  const { head } = await import("@vercel/blob");
+  const info = await head(chave).catch(() => null);
+  if (!info) throw new ErroValidacao({ arquivo: "O arquivo não chegou ao armazenamento. Envie de novo." });
+  if (!MIMES_ARQUIVO.includes(info.contentType)) throw new ErroValidacao({ arquivo: "Envie a nota em PDF ou imagem (JPG, PNG)." });
+  if (info.size > LIMITE_ARQUIVO_DIRETO) throw new ErroValidacao({ arquivo: `O arquivo passa de ${mb(LIMITE_ARQUIVO_DIRETO)}.` });
+  return db.anexo.create({
+    data: { chave, nomeOriginal: nome.slice(0, 200), mime: info.contentType, tamanho: info.size, entidade, entidadeId, createdById: usuarioId },
+  });
+}
+
+async function receberArquivo(r: ArquivoRecebido, entidade: string, entidadeId: string, usuarioId: string) {
+  if ("chave" in r) return registrarEnviado(r.chave, r.nome, entidade, entidadeId, usuarioId);
+  if (!MIMES_ARQUIVO.includes(r.arquivo.type)) throw new ErroValidacao({ arquivo: "Envie a nota em PDF ou imagem (JPG, PNG)." });
+  return guardarArquivo(r.arquivo, entidadeId, usuarioId, undefined, entidade);
+}
+
 /** Envia o XML (e, se houver, o PDF) e cria a nota já preenchida, para conferência. */
-export async function importarXml(fiscalizacaoId: string, xml: File, pdf: File | null, usuarioId: string) {
+export async function importarXml(fiscalizacaoId: string, xml: File, pdf: ArquivoRecebido | null, usuarioId: string) {
   await exigirEmRascunho(fiscalizacaoId);
   if (xml.size > 1024 * 1024) throw new ErroValidacao({ xml: "O XML passa de 1 MB. Confira se é o arquivo da nota." });
   let extraida: NotaExtraida;
@@ -166,10 +211,10 @@ export async function importarXml(fiscalizacaoId: string, xml: File, pdf: File |
   } catch (e) {
     throw new ErroValidacao({ xml: e instanceof Error ? e.message : "Não consegui ler o XML." });
   }
-  if (pdf && pdf.size && !MIMES_ARQUIVO.includes(pdf.type)) throw new ErroValidacao({ arquivo: "Envie a nota em PDF ou imagem (JPG, PNG)." });
   const notaId = randomUUID();
+  const anexoPdf = pdf ? await receberArquivo(pdf, "contratos.nota", notaId, usuarioId) : null;
   const anexoXml = await guardarArquivo(xml, notaId, usuarioId);
-  const anexoPdf = pdf && pdf.size ? await guardarArquivo(pdf, notaId, usuarioId) : null;
+  const itensContrato = await itensParaSugestao(fiscalizacaoId);
   return db.$transaction(async (tx) => {
     const n = await tx.notaFiscal.create({
       data: {
@@ -189,7 +234,7 @@ export async function importarXml(fiscalizacaoId: string, xml: File, pdf: File |
         valorBruto: extraida.valorBruto,
         dadosOrigem: extraida as unknown as Prisma.InputJsonValue,
         createdById: usuarioId,
-        itens: { create: extraida.itens.map((i, ordem) => ({ ...i, ordem })) },
+        itens: { create: extraida.itens.map((i, ordem) => ({ ...i, ordem, contratoItemId: sugerirItemContrato(i, itensContrato) })) },
         retencoes: { create: extraida.retencoes },
       },
     });
@@ -197,6 +242,87 @@ export async function importarXml(fiscalizacaoId: string, xml: File, pdf: File |
     await auditar({ usuarioId, acao: "importar-xml", entidade: "contratos.nota", entidadeId: n.id, dados: { numero: n.numero } }, tx);
     return n;
   });
+}
+
+async function itensParaSugestao(fiscalizacaoId: string): Promise<ItemContratoSugestao[]> {
+  const f = await db.fiscalizacao.findUniqueOrThrow({
+    where: { id: fiscalizacaoId },
+    select: { contrato: { select: { itens: { where: { ativo: true }, select: { id: true, descricao: true, valorUnitario: true } } } } },
+  });
+  return f.contrato.itens.map((i) => ({ ...i, valorUnitario: i.valorUnitario.toString() }));
+}
+
+/** Foto grande é reduzida antes de ir para a IA (menos tokens, dentro do limite de imagem da API). */
+async function prepararParaIA(dados: Buffer, mime: string) {
+  if (!mime.startsWith("image/")) return { dados, mime };
+  const sharp = (await import("sharp")).default;
+  const reduzida = await sharp(dados).rotate().resize(2000, 2000, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+  return { dados: reduzida, mime: "image/jpeg" };
+}
+
+export type ResultadoLeitura =
+  | { tipo: "nota"; notaId: string }
+  | { tipo: "manual"; anexoId: string; aviso: string | null };
+
+/**
+ * PDF ou foto da nota: guarda o arquivo e, se a IA estiver configurada, lê os campos e cria a nota
+ * "a conferir". Sem IA (ou se a leitura falhar), devolve o arquivo para o fiscal digitar ao lado dele.
+ */
+export async function lerNotaPorArquivo(
+  fiscalizacaoId: string,
+  recebido: ArquivoRecebido,
+  usuarioId: string,
+  ler: (a: { dados: Buffer; mime: string }, ctx: { usuarioId: string; entidadeId?: string }) => Promise<NotaLidaIA> = lerNotaComIA,
+): Promise<ResultadoLeitura> {
+  await exigirEmRascunho(fiscalizacaoId);
+  const anexo = await receberArquivo(recebido, "contratos.fiscalizacao", fiscalizacaoId, usuarioId);
+  if (!iaDisponivel() && ler === lerNotaComIA) return { tipo: "manual", anexoId: anexo.id, aviso: null };
+
+  let lida: NotaLidaIA;
+  try {
+    const bruto = "arquivo" in recebido ? Buffer.from(await recebido.arquivo.arrayBuffer()) : await armazenamento().ler(anexo.chave);
+    if (!bruto) throw new ErroIA("Não consegui abrir o arquivo enviado.");
+    lida = await ler(await prepararParaIA(bruto, anexo.mime), { usuarioId, entidadeId: anexo.id });
+  } catch (e) {
+    if (e instanceof ErroIA) return { tipo: "manual", anexoId: anexo.id, aviso: e.message };
+    throw e;
+  }
+  if (!lida.numero || !lida.dataEmissao)
+    return { tipo: "manual", anexoId: anexo.id, aviso: "A IA não encontrou o número ou a data de emissão. Preencha os campos ao lado do documento." };
+
+  const itensContrato = await itensParaSugestao(fiscalizacaoId);
+  const fornecedor = await db.fiscalizacao.findUniqueOrThrow({ where: { id: fiscalizacaoId }, select: { contrato: { select: { fornecedor: { select: { cnpj: true } } } } } });
+  const notaId = randomUUID();
+  const tipo = lida.tipoInstrumento;
+  const n = await db.$transaction(async (tx) => {
+    await tx.anexo.update({ where: { id: anexo.id }, data: { entidade: "contratos.nota", entidadeId: notaId } });
+    const nota = await tx.notaFiscal.create({
+      data: {
+        id: notaId,
+        fiscalizacaoId,
+        origem: "IA",
+        arquivoId: anexo.id,
+        tipoInstrumento: tipo,
+        numero: lida.numero!,
+        serie: lida.serie,
+        chave: lida.chave,
+        dataEmissao: lerDia(lida.dataEmissao)!,
+        // Sem CNPJ legível: fica o da contratada, marcado como baixa confiança para o fiscal conferir
+        cnpjEmitente: lida.cnpjEmitente ?? fornecedor.contrato.fornecedor?.cnpj ?? "",
+        cnpjTomador: lida.cnpjTomador,
+        competencia: lida.competencia,
+        valorBruto: lida.valorBruto ?? lida.itens.reduce((s, i) => s + i.valorTotal, 0),
+        dadosOrigem: { ...lida, confianca: { ...lida.confianca, ...(lida.cnpjEmitente ? {} : { cnpjEmitente: "baixa" }), ...(lida.valorBruto === null ? { valorBruto: "baixa" } : {}) } } as unknown as Prisma.InputJsonValue,
+        createdById: usuarioId,
+        itens: { create: lida.itens.map((i, ordem) => ({ ...i, ordem, contratoItemId: sugerirItemContrato(i, itensContrato) })) },
+        retencoes: { create: lida.retencoes },
+      },
+    });
+    await evento(tx, fiscalizacaoId, "nota", `Nota nº ${nota.numero} lida pela IA (a conferir).`, usuarioId);
+    await auditar({ usuarioId, acao: "ler-ia", entidade: "contratos.nota", entidadeId: nota.id, dados: { numero: nota.numero } }, tx);
+    return nota;
+  });
+  return { tipo: "nota", notaId: n.id };
 }
 
 const decimal4 = (msg: string) =>
@@ -247,6 +373,8 @@ export const schemaItemNota = z.object({
 
 export const schemaNota = z.object({
   id: z.string().optional(),
+  /** Arquivo já enviado (PDF ou foto lido antes de digitar a nota). */
+  arquivoId: z.string().optional().transform((v) => v || null),
   fiscalizacaoId: z.string().min(1),
   tipoInstrumento: z.enum(TipoInstrumentoCobranca, { message: "Escolha o tipo de documento." }),
   numero: z.string().trim().min(1, "Informe o número."),
@@ -307,9 +435,16 @@ export async function salvarNota(d: z.infer<typeof schemaNota>, arquivo: File | 
   await exigirEmRascunho(d.fiscalizacaoId);
   if (arquivo && arquivo.size && !MIMES_ARQUIVO.includes(arquivo.type)) throw new ErroValidacao({ arquivo: "Envie a nota em PDF ou imagem (JPG, PNG)." });
   const id = d.id ?? randomUUID();
-  const anexo = arquivo && arquivo.size ? await guardarArquivo(arquivo, id, usuarioId) : null;
-  const { itens, retencoes, ...campos } = d;
+  let anexo = arquivo && arquivo.size ? await guardarArquivo(arquivo, id, usuarioId) : null;
+  const { itens, retencoes, arquivoId, ...campos } = d;
+  if (!anexo && arquivoId) {
+    // Arquivo enviado antes de digitar: precisa ser desta fiscalização e ainda sem nota
+    const a = await db.anexo.findUnique({ where: { id: arquivoId } });
+    if (!a || a.entidade !== "contratos.fiscalizacao" || a.entidadeId !== d.fiscalizacaoId) throw new ErroValidacao({ arquivo: "Arquivo inválido. Envie de novo." });
+    anexo = a;
+  }
   return db.$transaction(async (tx) => {
+    if (anexo && anexo.entidade !== "contratos.nota") await tx.anexo.update({ where: { id: anexo.id }, data: { entidade: "contratos.nota", entidadeId: id } });
     const dados = { ...campos, dataEmissao: campos.dataEmissao!, status: "RASCUNHO" as const, confirmadaEm: null, confirmadaPorId: null };
     let nota;
     if (d.id) {

@@ -26,6 +26,7 @@
     "criar-admin": "tsx scripts/criar-admin.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@aws-sdk/client-s3": "^3.1194.0",
     "@fontsource/open-sans": "^5.3.1",
     "@pdf-lib/fontkit": "^1.1.1",
