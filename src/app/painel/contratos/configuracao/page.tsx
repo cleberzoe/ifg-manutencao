@@ -23,6 +23,7 @@ export default async function Configuracao() {
           limite={formatarCentavos(cfg.limitePequenosCredores)}
           cnpjs={cfg.cnpjsTomador.map(formatarCnpj).join("\n")}
           limiteIA={cfg.iaLimiteMensal ? n(cfg.iaLimiteMensal) : ""}
+          ia={iaDisponivel()}
         />
       </div>
       <section aria-labelledby="uso-ia" className="mt-6 rounded-xl border border-borda bg-superficie p-5 sm:p-6">
@@ -36,7 +37,7 @@ export default async function Configuracao() {
           </p>
         ) : (
           <p className="mt-2">
-            Desligada. Sem a variável <code>ANTHROPIC_API_KEY</code>, os fiscais digitam os campos ao lado do PDF. Veja no README como configurar.
+            Desligada. Notas em XML entram sozinhas, e PDFs e fotos abrem ao lado do formulário para o fiscal digitar. Para ligar depois, veja “Ligar a leitura de notas por IA” no README.
           </p>
         )}
         {detalhe.porTarefa.length > 0 && (

@@ -47,7 +47,7 @@ export default async function PaginaVerificacao({ params }: PageProps<"/painel/c
       </p>
       <TituloPagina
         titulo="Lista de Verificação"
-        descricao={`${respondidos} de ${itens.length} itens respondidos. A IA sugere a partir dos documentos enviados, sempre com a página de origem; quem decide é o fiscal.`}
+        descricao={`${respondidos} de ${itens.length} itens respondidos.${ia ? " A IA sugere a partir dos documentos enviados, sempre com a página de origem; quem decide é o fiscal." : ""}`}
       />
       <div className="flex flex-col gap-6">
         {!aberta && acesso.editar && <Aviso tipo="info">O recebimento provisório já foi registrado: a lista está fechada.</Aviso>}

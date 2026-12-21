@@ -480,7 +480,7 @@ export function FormularioLancamento({ notaId, hoje }: { notaId: string; hoje: s
 
 // --- Configuração -------------------------------------------------------------------
 
-export function FormularioConfiguracao({ limite, cnpjs, limiteIA }: { limite: string; cnpjs: string; limiteIA: string }) {
+export function FormularioConfiguracao({ limite, cnpjs, limiteIA, ia }: { limite: string; cnpjs: string; limiteIA: string; ia: boolean }) {
   const [estado, acao, pendente] = useAcao<EstadoForm>(salvarConfiguracaoAcao, {});
   const e = estado.erros ?? {};
   return (
@@ -502,15 +502,20 @@ export function FormularioConfiguracao({ limite, cnpjs, limiteIA }: { limite: st
         rows={3}
         ajuda="Um por linha. Notas com outro tomador recebem um alerta. Deixe vazio para não conferir."
       />
-      <Campo
-        rotulo="Limite mensal da IA, em tokens"
-        name="iaLimiteMensal"
-        defaultValue={limiteIA}
-        erro={e.iaLimiteMensal}
-        inputMode="numeric"
-        opcional
-        ajuda="Soma de entrada e saída no mês. Ao chegar nele, a leitura por IA para e o fiscal digita à mão. Uma nota de uma página usa cerca de 5 mil tokens. Vazio: sem limite."
-      />
+      {ia ? (
+        <Campo
+          rotulo="Limite mensal da IA, em tokens"
+          name="iaLimiteMensal"
+          defaultValue={limiteIA}
+          erro={e.iaLimiteMensal}
+          inputMode="numeric"
+          opcional
+          ajuda="Soma de entrada e saída no mês. Ao chegar nele, a leitura por IA para e o fiscal digita à mão. Uma nota de uma página usa cerca de 5 mil tokens. Vazio: sem limite."
+        />
+      ) : (
+        // Sem a IA ligada, o limite fica guardado como está e não aparece.
+        <input type="hidden" name="iaLimiteMensal" value={limiteIA} />
+      )}
       <div>
         <Botao type="submit" disabled={pendente}>
           {pendente ? "Salvando…" : "Salvar configuração"}
