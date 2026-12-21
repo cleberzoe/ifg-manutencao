@@ -282,7 +282,9 @@ Com a conta de administrador:
 2. **Administração › Locais:** cadastre os blocos, pavimentos e ambientes. Cada ambiente ganha
    um código curto (ex.: `B-T-LAB1`), que vai no QR code. Para blocos ou pavimentos parecidos,
    use **Duplicar** na linha do local: a cópia pode levar junto tudo que fica dentro, com códigos
-   novos (copiar `B-T` como `B-1` transforma `B-T-LAB1` em `B-1-LAB1`).
+   novos (copiar `B-T` como `B-1` transforma `B-T-LAB1` em `B-1-LAB1`). A lista começa só com os
+   blocos: clique na seta ao lado do nome para ver o que fica dentro, ou use **Expandir tudo** e
+   **Recolher tudo**. O navegador lembra o que ficou aberto.
 3. **Administração › Pessoas e papéis:** cadastre os servidores que vão usar o sistema e
    marque os papéis (Técnico de manutenção, Gestor da GEAD, Leitor). O sistema gera uma senha
    provisória para entregar à pessoa.

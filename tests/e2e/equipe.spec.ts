@@ -78,6 +78,7 @@ test("duplica um pavimento com os ambientes de dentro", async ({ page }) => {
   await entrar(page, "admin@ifg.edu.br");
   const { id } = await (async () => {
     await page.goto("/painel/admin/locais");
+    await page.getByRole("button", { name: "Expandir tudo" }).click();
     const href = await page.locator("tr", { has: page.getByText("B-T", { exact: true }) }).getByRole("link", { name: /^Duplicar/ }).getAttribute("href");
     return { id: href!.split("/")[4] };
   })();
@@ -100,3 +101,27 @@ test("duplica um pavimento com os ambientes de dentro", async ({ page }) => {
   await expect(page.getByText(/já é usado/)).toBeVisible();
   await expect(page.getByLabel("Nome da cópia")).toHaveValue("Outro nome");
 });
+
+test("lista de locais expande e recolhe os sublocais", async ({ page }) => {
+  await entrar(page, "admin@ifg.edu.br");
+  await page.goto("/painel/admin/locais");
+  const recolher = page.getByRole("button", { name: "Recolher tudo" });
+  if (await recolher.isEnabled()) await recolher.click();
+  const lab = page.getByRole("cell", { name: "B-T-LAB1", exact: true });
+  await expect(lab).toBeHidden();
+  const bloco = page.getByRole("button", { name: /^Bloco B/ });
+  await expect(bloco).toHaveAttribute("aria-expanded", "false");
+  await bloco.click();
+  await expect(bloco).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: /^Térreo/ }).first().click();
+  await expect(lab).toBeVisible();
+  await semViolacoes(page);
+  // O navegador lembra o que ficou aberto
+  await page.reload();
+  await expect(lab).toBeVisible();
+  await page.getByRole("button", { name: "Recolher tudo" }).click();
+  await expect(lab).toBeHidden();
+  await page.getByRole("button", { name: "Expandir tudo" }).click();
+  await expect(lab).toBeVisible();
+});
+

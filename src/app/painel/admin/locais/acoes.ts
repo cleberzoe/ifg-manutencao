@@ -11,27 +11,30 @@ export async function salvarLocalAcao(_: EstadoForm, form: FormData): Promise<Es
   const u = await exigirPermissao("core.local.gerenciar");
   const d = schemaLocal.safeParse(formParaObjeto(form));
   if (!d.success) return { erros: errosDoZod(d.error) };
+  let id: string;
   try {
-    await salvarLocal(d.data, u.id);
+    ({ id } = await salvarLocal(d.data, u.id));
   } catch (e) {
     if (e instanceof ErroValidacao) return { erros: e.campos };
     throw e;
   }
   revalidatePath("/painel/admin/locais");
-  redirect("/painel/admin/locais?salvo=1");
+  redirect(`/painel/admin/locais?salvo=1&local=${id}`);
 }
 
 export async function duplicarLocalAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const u = await exigirPermissao("core.local.gerenciar");
   const d = schemaDuplicar.safeParse(formParaObjeto(form));
   if (!d.success) return { erros: errosDoZod(d.error) };
-  let total: number;
+  let total: number, id: string;
   try {
-    ({ total } = await duplicarLocal(d.data, u.id));
+    const r = await duplicarLocal(d.data, u.id);
+    total = r.total;
+    id = r.local.id;
   } catch (e) {
     if (e instanceof ErroValidacao) return { erros: e.campos };
     throw e;
   }
   revalidatePath("/painel/admin/locais");
-  redirect(`/painel/admin/locais?duplicado=${total}`);
+  redirect(`/painel/admin/locais?duplicado=${total}&local=${id}`);
 }
