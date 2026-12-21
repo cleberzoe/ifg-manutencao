@@ -2,7 +2,7 @@ import { z } from "zod";
 import { db } from "@/core/db";
 import { auditar } from "@/core/auditoria";
 import { ErroValidacao } from "@/core/erros";
-import { FuncaoContrato, SituacaoContrato, SituacaoMarco, TipoContrato, TipoMarco } from "@/generated/prisma/enums";
+import { FuncaoContrato, SituacaoContrato, SituacaoMarco, TipoContrato, TipoListaContratosGov, TipoMarco } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { hoje, lerDia, lerMoeda, lerPercentual } from "./datas";
 import { marcosIniciais, proximaProrrogacao, proximaRevisao } from "./regras";
@@ -61,6 +61,20 @@ export const schemaContrato = z
     dataBase: diaOpcional("Data inválida."),
     indiceReajuste: texto,
     situacao: z.enum(SituacaoContrato).default("VIGENTE"),
+    tipoLista: z
+      .string()
+      .optional()
+      .transform((v) => v || null)
+      .pipe(z.enum(TipoListaContratosGov).nullable()),
+    prazoPagamentoDias: z
+      .string()
+      .optional()
+      .transform((v, ctx) => {
+        if (!v?.trim()) return null;
+        const n = Number(v);
+        if (!Number.isInteger(n) || n < 1 || n > 90) ctx.addIssue({ code: "custom", message: "Informe um número de dias entre 1 e 90." });
+        return n;
+      }),
     observacoes: texto,
     criarMarcos: z
       .string()
@@ -232,3 +246,61 @@ export const incluirResumo = {
 export const ondeSouResponsavel = (usuarioId: string): Prisma.ContratoWhereInput => ({
   responsaveis: { some: { ativo: true, servidor: { usuario: { id: usuarioId } } } },
 });
+
+// --- Itens e empenhos ----------------------------------------------------------
+
+const decimal = (msg: string) =>
+  z.string().transform((v, ctx) => {
+    let t = v.trim();
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    if (!/^\d+(\.\d{1,4})?$/.test(t)) ctx.addIssue({ code: "custom", message: msg });
+    return t;
+  });
+
+export const schemaItemContrato = z.object({
+  contratoId: z.string().min(1),
+  numero: z.coerce.number({ message: "Informe o número do item." }).int().min(1, "Informe o número do item."),
+  descricao: z.string().trim().min(3, "Descreva o item."),
+  unidade: texto,
+  quantidade: decimal("Quantidade inválida."),
+  valorUnitario: decimal("Valor unitário inválido. Use, por exemplo, 1.234,56."),
+});
+
+export async function salvarItemContrato(d: z.infer<typeof schemaItemContrato>, usuarioId: string) {
+  return db.$transaction(async (tx) => {
+    const i = await tx.contratoItem.create({ data: { ...d, createdById: usuarioId } });
+    await auditar({ usuarioId, acao: "criar", entidade: "contratos.item", entidadeId: i.id, dados: { contratoId: d.contratoId, numero: d.numero } }, tx);
+    return i;
+  });
+}
+
+export const schemaEmpenho = z.object({
+  contratoId: z.string().min(1),
+  numero: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^\d{4}NE\d{6}$/, "Use o formato 2026NE000123."),
+  subelemento: texto,
+  valor: moeda.refine((v) => v !== null, "Informe o valor do empenho."),
+  saldo: moeda,
+});
+
+export async function salvarEmpenho(d: z.infer<typeof schemaEmpenho>, usuarioId: string) {
+  return db.$transaction(async (tx) => {
+    const e = await tx.contratoEmpenho.create({ data: { ...d, valor: d.valor!, createdById: usuarioId } });
+    await auditar({ usuarioId, acao: "criar", entidade: "contratos.empenho", entidadeId: e.id, dados: { contratoId: d.contratoId, numero: d.numero } }, tx);
+    return e;
+  });
+}
+
+export async function desativarItemOuEmpenho(tipo: "item" | "empenho", id: string, usuarioId: string) {
+  return db.$transaction(async (tx) => {
+    const r =
+      tipo === "item"
+        ? await tx.contratoItem.update({ where: { id }, data: { ativo: false } })
+        : await tx.contratoEmpenho.update({ where: { id }, data: { ativo: false } });
+    await auditar({ usuarioId, acao: "desativar", entidade: `contratos.${tipo}`, entidadeId: id, dados: {} }, tx);
+    return r;
+  });
+}

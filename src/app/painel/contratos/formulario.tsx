@@ -7,6 +7,7 @@ import { AreaTexto, Campo, Selecao } from "@/ui/components/campo";
 import { Aviso } from "@/ui/components/aviso";
 import type { EstadoForm } from "@/core/acoes";
 import { ROTULO_SITUACAO, ROTULO_TIPO } from "@/modules/contratos/rotulos";
+import { ROTULO_TIPO_LISTA } from "@/modules/contratos/fiscalizacao/rotulos";
 import { salvarContratoAcao } from "./acoes";
 
 export interface DadosFormContrato {
@@ -26,6 +27,8 @@ export interface DadosFormContrato {
   dataBase: string;
   indiceReajuste: string;
   situacao: string;
+  tipoLista: string;
+  prazoPagamentoDias: string;
   observacoes: string;
 }
 
@@ -138,6 +141,28 @@ export function FormularioContrato({ inicial, fornecedores }: { inicial: DadosFo
           ajuda={repactua ? "Data-base da convenção ou do acordo coletivo da categoria." : "Se ficar em branco, conta do início da vigência."}
         />
         {!repactua && <Campo rotulo="Índice de reajuste" name="indiceReajuste" defaultValue={inicial.indiceReajuste} erro={e.indiceReajuste} opcional placeholder="Ex.: IPCA" />}
+      </Grupo>
+
+      <Grupo titulo="Pagamento e Contratos.gov.br" descricao="Usados na fiscalização mensal e no guia do Instrumento de Cobrança.">
+        <Selecao rotulo="Tipo de lista no Contratos.gov.br" name="tipoLista" defaultValue={inicial.tipoLista} erro={e.tipoLista} opcional>
+          <option value="">Não informado</option>
+          {Object.entries(ROTULO_TIPO_LISTA).map(([v, r]) => (
+            <option key={v} value={v}>
+              {r}
+            </option>
+          ))}
+        </Selecao>
+        <Campo
+          rotulo="Prazo de pagamento no Termo de Referência"
+          name="prazoPagamentoDias"
+          type="number"
+          min={1}
+          max={90}
+          defaultValue={inicial.prazoPagamentoDias}
+          erro={e.prazoPagamentoDias}
+          opcional
+          ajuda="Em dias, contados do ateste. Serve para conferir com o prazo da IN 77/2022."
+        />
       </Grupo>
 
       <Grupo titulo="Observações">

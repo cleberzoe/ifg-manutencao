@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarPlus, ChevronDown, Pencil, UserPlus, UserRound } from "lucide-react";
+import { CalendarPlus, ChevronDown, ClipboardCheck, ListPlus, Pencil, Receipt, UserPlus, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { db } from "@/core/db";
 import { exigirPermissao } from "@/core/auth/sessao";
@@ -18,11 +18,16 @@ import {
   ROTULO_SITUACAO_MARCO,
   ROTULO_TIPO,
 } from "@/modules/contratos/rotulos";
-import { formatarDia, formatarMoeda } from "@/modules/contratos/datas";
+import { formatarDia, formatarMoeda, hoje } from "@/modules/contratos/datas";
 import { usaRepactuacao } from "@/modules/contratos/regras";
 import { SeloPrazo, VERBO_VIGENCIA } from "@/modules/contratos/ui/prazo";
 import { dispensarAcao } from "../acoes";
 import { FormularioAndamento, FormularioDesignar, FormularioNovoMarco } from "./formularios";
+import { FormularioEmpenho, FormularioItemContrato, FormularioNovaFiscalizacao } from "./fiscalizacao/formularios";
+import { desativarAcao } from "../acoes-fiscalizacao";
+import { acessoContrato } from "@/modules/contratos/fiscalizacao/acesso";
+import { ROTULO_STATUS_FISC, ROTULO_TIPO_LISTA, mesPorExtenso } from "@/modules/contratos/fiscalizacao/rotulos";
+import { formatarReais, totaisDaNota } from "@/modules/contratos/fiscalizacao/calculos";
 
 export async function generateMetadata({ params }: PageProps<"/painel/contratos/[id]">) {
   const { id } = await params;
@@ -78,9 +83,21 @@ export default async function Contrato({ params, searchParams }: PageProps<"/pai
         include: { servidor: { select: { nome: true, cargo: true, siape: true, setor: { select: { sigla: true } } } } },
       },
       marcos: { orderBy: { dataPrevista: "asc" } },
+      itens: { where: { ativo: true }, orderBy: { numero: "asc" } },
+      empenhos: { where: { ativo: true }, orderBy: { numero: "asc" } },
     },
   });
   if (!c) notFound();
+  const acesso = await acessoContrato(c.id, u);
+  const fiscalizacoes = acesso.ver
+    ? await db.fiscalizacao.findMany({
+        where: { contratoId: c.id },
+        orderBy: { competencia: "desc" },
+        include: { notas: { select: { valorBruto: true, juros: true, multa: true, glosas: { select: { valor: true } } } } },
+      })
+    : [];
+  const h = hoje();
+  const mesAnterior = new Date(Date.UTC(h.getUTCFullYear(), h.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
   const pode = u.pode(P.gerenciar);
   const abertos = c.marcos.filter((m) => m.situacao === "PREVISTO" || m.situacao === "EM_ANDAMENTO");
   const fechados = c.marcos.filter((m) => !abertos.includes(m)).reverse();
@@ -151,6 +168,8 @@ export default async function Contrato({ params, searchParams }: PageProps<"/pai
               {!usaRepactuacao(c.tipo) && c.indiceReajuste && <span className="block text-sm font-normal text-texto-suave">Índice: {c.indiceReajuste}</span>}
             </Item>
             {c.assinadoEm && <Item rotulo="Assinado em">{formatarDia(c.assinadoEm)}</Item>}
+            <Item rotulo="Prazo de pagamento no Termo de Referência">{c.prazoPagamentoDias ? `${c.prazoPagamentoDias} dias` : "–"}</Item>
+            <Item rotulo="Lista de verificação (Contratos.gov.br)">{c.tipoLista ? ROTULO_TIPO_LISTA[c.tipoLista] : "–"}</Item>
           </dl>
           {c.observacoes && <p className="mt-5 border-t border-borda pt-4 text-sm whitespace-pre-line">{c.observacoes}</p>}
         </Secao>
@@ -198,6 +217,122 @@ export default async function Contrato({ params, searchParams }: PageProps<"/pai
           {pode && (
             <Expansivel rotulo="Designar gestor ou fiscal" icone={<UserPlus aria-hidden className="size-4" />}>
               <FormularioDesignar contratoId={c.id} servidores={servidores} />
+            </Expansivel>
+          )}
+        </Secao>
+
+        {acesso.ver && (
+          <Secao id="fiscalizacao" titulo="Fiscalização mensal" descricao="Notas, glosas e recebimentos de cada mês de referência.">
+            {fiscalizacoes.length === 0 ? (
+              <p className="text-texto-suave">Nenhum mês aberto ainda.</p>
+            ) : (
+              <ul className="divide-y divide-borda">
+                {fiscalizacoes.map((f) => {
+                  const liquido = f.notas.reduce((s, n) => s + totaisDaNota(n).liquido, 0);
+                  return (
+                    <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <div>
+                        <Link href={`/painel/contratos/${c.id}/fiscalizacao/${f.id}`} className="font-medium">
+                          {mesPorExtenso(f.competencia)}
+                        </Link>
+                        <p className="text-sm text-texto-suave">
+                          {ROTULO_STATUS_FISC[f.status]} · {f.notas.length} {f.notas.length === 1 ? "nota" : "notas"}
+                        </p>
+                      </div>
+                      <span className="tabular-nums text-sm">{f.notas.length ? `${formatarReais(liquido)} líquido` : ""}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {acesso.editar && c.situacao === "VIGENTE" && (
+              <Expansivel rotulo="Abrir fiscalização de um mês" icone={<ClipboardCheck aria-hidden className="size-4" />}>
+                <FormularioNovaFiscalizacao contratoId={c.id} sugestao={mesAnterior} />
+              </Expansivel>
+            )}
+          </Secao>
+        )}
+
+        <Secao id="itens" titulo="Itens e empenhos" descricao="Itens da planilha do contrato e notas de empenho que pagam as notas fiscais.">
+          <h3 className="mb-2 text-sm font-medium text-texto-suave">Itens</h3>
+          {c.itens.length === 0 ? (
+            <p className="text-texto-suave">Nenhum item cadastrado.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <caption className="sr-only">Itens do contrato</caption>
+                <thead className="text-left text-texto-suave">
+                  <tr>
+                    <th scope="col" className="py-2 pr-3 font-medium">Item</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">Descrição</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Quantidade</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">Valor unitário</th>
+                    {pode && <th scope="col" className="py-2 font-medium"><span className="sr-only">Ações</span></th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borda">
+                  {c.itens.map((i) => (
+                    <tr key={i.id}>
+                      <td className="py-2 pr-3 tabular-nums">{i.numero}</td>
+                      <td className="py-2 pr-3">{i.descricao}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">
+                        {Number(i.quantidade.toString()).toLocaleString("pt-BR")} {i.unidade}
+                      </td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{formatarMoeda(i.valorUnitario)}</td>
+                      {pode && (
+                        <td className="py-1 text-right">
+                          <form action={desativarAcao}>
+                            <input type="hidden" name="tipo" value="item" />
+                            <input type="hidden" name="id" value={i.id} />
+                            <button type="submit" className="min-h-11 rounded-md px-2 text-perigo hover:bg-perigo-sutil">
+                              Remover<span className="sr-only"> item {i.numero}</span>
+                            </button>
+                          </form>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {pode && (
+            <Expansivel rotulo="Incluir item" icone={<ListPlus aria-hidden className="size-4" />}>
+              <FormularioItemContrato contratoId={c.id} proximo={(c.itens.at(-1)?.numero ?? 0) + 1} />
+            </Expansivel>
+          )}
+
+          <h3 className="mt-8 mb-2 text-sm font-medium text-texto-suave">Empenhos</h3>
+          {c.empenhos.length === 0 ? (
+            <p className="text-texto-suave">Nenhum empenho cadastrado.</p>
+          ) : (
+            <ul className="divide-y divide-borda text-sm">
+              {c.empenhos.map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                  <span>
+                    <span className="font-medium tabular-nums">{e.numero}</span>
+                    {e.subelemento && <span className="text-texto-suave"> · subelemento {e.subelemento}</span>}
+                  </span>
+                  <span className="flex items-center gap-3 tabular-nums">
+                    {formatarMoeda(e.valor)}
+                    {e.saldo && <span className="text-texto-suave">saldo {formatarMoeda(e.saldo)}</span>}
+                    {pode && (
+                      <form action={desativarAcao}>
+                        <input type="hidden" name="tipo" value="empenho" />
+                        <input type="hidden" name="id" value={e.id} />
+                        <button type="submit" className="min-h-11 rounded-md px-2 text-perigo hover:bg-perigo-sutil">
+                          Remover<span className="sr-only"> empenho {e.numero}</span>
+                        </button>
+                      </form>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {pode && (
+            <Expansivel rotulo="Incluir empenho" icone={<Receipt aria-hidden className="size-4" />}>
+              <FormularioEmpenho contratoId={c.id} />
             </Expansivel>
           )}
         </Secao>

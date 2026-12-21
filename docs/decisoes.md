@@ -216,3 +216,45 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
     por função) para os documentos de fiscalização com IA, tratados em outra frente.
 - Módulos ganharam `ordem` no manifesto: Manutenções aparece antes de Contratos no menu e na
   visão geral.
+
+## Fiscalização de contratos – etapa 1: base (dez/2026)
+
+- **Regra de ouro:** nenhum valor calculado vem de IA. Glosa, líquido, somas e prazos são
+  calculados no código, em **centavos inteiros**, com arredondamento meio para cima (BigInt para
+  percentuais). Exemplo do critério de aceite: 3,5% de R$ 12.345,67 = R$ 432,10 de glosa e
+  R$ 11.913,57 líquido.
+- **Valor líquido** como o Contratos.gov.br: faturado + juros + multa − glosas. As retenções
+  (INSS, IR, CSLL, PIS, COFINS, ISS) ficam registradas, mas quem retém é o setor financeiro;
+  não entram no líquido do Instrumento de Cobrança.
+- **Prazos (IN SEGES/ME 77/2022, art. 7º):** 10 dias úteis para liquidar, contados do recebimento
+  da nota, e 10 dias úteis para pagar, contados da liquidação; metade (5 e 5) quando o valor da
+  contratação não passa do limite do art. 75, II, da Lei 14.133. **Interpretação adotada:** o
+  "valor da contratação" é o **valor global do contrato**. Sem valor global, usa o prazo cheio.
+  Sem data de ateste, o prazo de pagamento é contado do último dia para liquidar. O limite fica
+  na configuração (R$ 65.492,11 em 2026, Decreto 12.807/2025) porque muda todo ano.
+- **Dias úteis:** segunda a sexta, sem os feriados nacionais (datas fixas e Paixão de Cristo).
+  Carnaval e Corpus Christi são pontos facultativos e contam como dias úteis. Feriados locais
+  não entram.
+- **Prazo do Termo de Referência:** campo opcional no contrato (dias corridos). Se der uma data
+  diferente da IN 77, a nota mostra um alerta para o fiscal decidir.
+- **XML:** leitura determinística com `fast-xml-parser`, sem IA: NF-e (`nfeProc/NFe/infNFe`) e
+  NFS-e do padrão nacional (`NFSe/infNFSe` com a DPS). PIS e COFINS só contam como retidos quando
+  `tpRetPisCofins = 1`; ISS quando `tpRetISSQN` é 2 ou 3. Os dados lidos ficam em `dadosOrigem`
+  para comparar com o que o fiscal confirmou.
+- **Conferência:** erros bloqueiam a confirmação (CNPJ do emitente diferente da contratada,
+  soma dos itens diferente do bruto, chave da NF-e inválida, competência fora da vigência, nota
+  repetida). Alertas só avisam (tomador fora da lista, item sem associação, competência de
+  outro mês). Qualquer edição ou glosa volta a nota para "a conferir".
+- **Etapas:** rascunho → notas conferidas → documentos em revisão → provisório assinado →
+  definitivo assinado → lançado no Contratos.gov.br → concluída, um passo por vez, com controle
+  de versão (duas pessoas não avançam ao mesmo tempo). Notas e glosas só mudam em "rascunho".
+- **Acesso:** permissão **e** designação no contrato. O papel de fiscal ganhou ver, editar,
+  receber definitivo e usar IA, mas só vale nos contratos em que a pessoa está designada. Quem
+  tem "Gestão de contratos" vê e edita todos. O **recebimento definitivo** exige designação como
+  **gestor** do contrato (resposta da GEAD: cada fiscal tem seu próprio Termo de Recebimento
+  Provisório; o definitivo é gerado e assinado pelo gestor). Os arquivos das notas só são
+  servidos a quem pode ver a fiscalização daquele contrato; XML sempre como download.
+- **Arquivos:** até 4 MB por arquivo, porque a Vercel limita o corpo da requisição a 4,5 MB. O
+  envio direto para o Blob (para PDFs maiores) fica para a etapa da IA.
+- **Processo eletrônico:** o câmpus usa o **SUAP**. Os textos para colar no processo (etapa 3)
+  serão formatados para o editor do SUAP.

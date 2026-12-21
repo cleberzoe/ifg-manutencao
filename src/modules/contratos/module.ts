@@ -1,4 +1,4 @@
-import { CalendarClock, Handshake } from "lucide-react";
+import { CalendarClock, Handshake, SlidersHorizontal } from "lucide-react";
 import { definirModulo } from "@/core/modules/types";
 import { P } from "./permissoes";
 
@@ -16,10 +16,16 @@ export default definirModulo({
   menu: [
     { rotulo: "Contratos", href: "/painel/contratos", icone: Handshake, permissao: P.ver },
     { rotulo: "Prazos", href: "/painel/contratos/prazos", icone: CalendarClock, permissao: P.ver },
+    { rotulo: "Configurar fiscalização", href: "/painel/contratos/configuracao", icone: SlidersHorizontal, permissao: P.gerenciar },
   ],
   permissoes: [
     { codigo: P.ver, descricao: "Consultar contratos, prazos e equipe de fiscalização" },
-    { codigo: P.gerenciar, descricao: "Cadastrar contratos, designar gestores e fiscais e registrar prazos" },
+    { codigo: P.gerenciar, descricao: "Cadastrar contratos, designar gestores e fiscais e registrar prazos (vê a fiscalização de todos)" },
+    { codigo: P.fiscalizacaoVer, descricao: "Ver a fiscalização dos contratos em que está designado" },
+    { codigo: P.fiscalizacaoEditar, descricao: "Registrar notas, glosas e documentos da fiscalização" },
+    { codigo: P.receberDefinitivo, descricao: "Fazer o recebimento definitivo (só quem é gestor designado no contrato)" },
+    { codigo: P.modeloGerenciar, descricao: "Cadastrar modelos de documentos e o guia do Contratos.gov.br" },
+    { codigo: P.iaUsar, descricao: "Usar a IA na leitura de notas e na geração de documentos" },
   ],
   cartoesPainel: async (ctx) => (await import("./servicos/cartoes")).cartoesContratos(ctx),
   papeis: [
@@ -33,8 +39,8 @@ export default definirModulo({
     {
       codigo: "fiscal",
       nome: "Fiscal ou gestor de contrato",
-      descricao: "Consulta os contratos, a equipe de fiscalização e os prazos.",
-      permissoes: [P.ver],
+      descricao: "Consulta os contratos e faz a fiscalização mensal dos contratos em que está designado.",
+      permissoes: [P.ver, P.fiscalizacaoVer, P.fiscalizacaoEditar, P.receberDefinitivo, P.iaUsar],
     },
   ],
 });

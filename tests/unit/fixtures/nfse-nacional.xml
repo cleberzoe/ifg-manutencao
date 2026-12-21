@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+  <infNFSe Id="NFS52187002299988877000108000000000004526110000000001">
+    <xLocEmi>Senador Canedo</xLocEmi>
+    <nNFSe>452</nNFSe>
+    <dhProc>2026-12-02T10:15:00-03:00</dhProc>
+    <emit><CNPJ>99988877000108</CNPJ><xNome>Limpeza Exemplo Servicos Ltda.</xNome></emit>
+    <valores><vISSQN>617.28</vISSQN><vLiq>11211.73</vLiq></valores>
+    <DPS versao="1.00">
+      <infDPS Id="DPS000">
+        <dhEmi>2026-12-01T09:00:00-03:00</dhEmi>
+        <serie>1</serie>
+        <nDPS>452</nDPS>
+        <dCompet>2026-11-30</dCompet>
+        <prest><CNPJ>99988877000108</CNPJ></prest>
+        <toma><CNPJ>99966655000186</CNPJ><xNome>INSTITUTO FEDERAL DE GOIAS</xNome></toma>
+        <serv><cServ><cTribNac>070101</cTribNac><xDescServ>Servicos de limpeza e conservacao - novembro/2026</xDescServ></cServ></serv>
+        <valores>
+          <vServPrest><vServ>12345.67</vServ></vServPrest>
+          <trib>
+            <tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>2</tpRetISSQN></tribMun>
+            <tribFed>
+              <piscofins><CST>01</CST><vPis>0</vPis><vCofins>0</vCofins><tpRetPisCofins>2</tpRetPisCofins></piscofins>
+              <vRetCP>358.02</vRetCP>
+              <vRetIRRF>158.64</vRetIRRF>
+            </tribFed>
+          </trib>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

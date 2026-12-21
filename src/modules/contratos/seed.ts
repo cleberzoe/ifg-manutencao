@@ -1,6 +1,8 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { hoje, somarDiasCal, somarMesesCal } from "./datas";
 import { marcosIniciais } from "./regras";
+import { glosaPercentual } from "./fiscalizacao/calculos";
+import { LIMITE_PEQUENOS_CREDORES_2026 } from "./fiscalizacao/prazos";
 
 /** Contratos de demonstração (só no seed de desenvolvimento). Fornecedores e CNPJs fictícios. */
 export async function seedContratos(db: PrismaClient) {
@@ -79,4 +81,73 @@ export async function seedContratos(db: PrismaClient) {
       if (servidorId) await db.contratoResponsavel.create({ data: { contratoId: criado.id, servidorId, funcao, substituto, portaria: "Portaria nº 100/2025" } });
     }
   }
+}
+
+/** CNPJ fictício usado como tomador (o IFG) nas notas de demonstração. */
+export const CNPJ_TOMADOR_DEMO = "12345678000195";
+
+/**
+ * Fiscalização de demonstração no contrato de limpeza: itens, empenho e o mês anterior
+ * com duas notas (uma conferida e outra com glosa de 3,5%, ainda a conferir).
+ */
+export async function seedFiscalizacao(db: PrismaClient) {
+  await db.configuracaoFiscalizacao.upsert({
+    where: { id: "geral" },
+    create: { id: "geral", limitePequenosCredores: LIMITE_PEQUENOS_CREDORES_2026, cnpjsTomador: [CNPJ_TOMADOR_DEMO] },
+    update: {},
+  });
+  const c = await db.contrato.findFirst({ where: { numero: "08/2024" }, include: { fornecedor: true } });
+  if (!c?.fornecedor || (await db.fiscalizacao.count({ where: { contratoId: c.id } }))) return;
+  const usuario = (await db.usuario.findFirst({ where: { servidor: { siape: "1000003" } }, select: { id: true } }))?.id ?? null;
+
+  await db.contrato.update({ where: { id: c.id }, data: { tipoLista: "PRESTACAO_SERVICOS" } });
+  const postos = await db.contratoItem.create({
+    data: { contratoId: c.id, numero: 1, descricao: "Postos de servente de limpeza, 44 horas semanais (6 postos)", unidade: "mês", quantidade: "12", valorUnitario: "26104.33" },
+  });
+  const encarregado = await db.contratoItem.create({
+    data: { contratoId: c.id, numero: 2, descricao: "Posto de encarregado e materiais de limpeza", unidade: "mês", quantidade: "12", valorUnitario: "12345.67" },
+  });
+  await db.contratoEmpenho.create({ data: { contratoId: c.id, numero: "2026NE000123", subelemento: "37", valor: "461400.00", saldo: "230700.00" } });
+
+  const dia = hoje();
+  const inicioMes = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), 1));
+  const competencia = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+  const f = await db.fiscalizacao.create({ data: { contratoId: c.id, competencia, createdById: usuario } });
+  await db.fiscalizacaoEvento.create({ data: { fiscalizacaoId: f.id, tipo: "criada", descricao: "Fiscalização aberta.", usuarioId: usuario } });
+
+  const nota = (numero: string, item: { id: string; descricao: string; valorUnitario: { toString(): string } }, valor: number, status: "RASCUNHO" | "CONFIRMADA") =>
+    db.notaFiscal.create({
+      data: {
+        fiscalizacaoId: f.id,
+        origem: "MANUAL",
+        tipoInstrumento: "NFSE",
+        numero,
+        dataEmissao: inicioMes,
+        dataRecebimento: somarDiasCal(inicioMes, 1),
+        cnpjEmitente: c.fornecedor!.cnpj,
+        cnpjTomador: CNPJ_TOMADOR_DEMO,
+        competencia,
+        valorBruto: valor,
+        status,
+        confirmadaEm: status === "CONFIRMADA" ? new Date() : null,
+        confirmadaPorId: status === "CONFIRMADA" ? usuario : null,
+        createdById: usuario,
+        itens: { create: [{ ordem: 1, descricao: item.descricao, unidade: "mês", quantidade: "1", valorUnitario: item.valorUnitario.toString(), valorTotal: valor, contratoItemId: item.id }] },
+        retencoes: { create: [{ tipo: "INSS", valor: Math.round(valor * 0.11) }] },
+      },
+    });
+  await nota("1201", postos, 2_610_433, "CONFIRMADA");
+  const comGlosa = await nota("1202", encarregado, 1_234_567, "RASCUNHO");
+  await db.glosa.create({
+    data: {
+      notaId: comGlosa.id,
+      modo: "PERCENTUAL",
+      percentual: "3.5",
+      valor: glosaPercentual(1_234_567, "3.5"),
+      motivo: "Posto de encarregado descoberto em parte do mês, conforme o Instrumento de Medição de Resultado.",
+      fundamento: "Cláusula 12 do contrato; item 3 do IMR",
+      createdById: usuario,
+    },
+  });
+  await db.fiscalizacaoEvento.create({ data: { fiscalizacaoId: f.id, tipo: "nota", descricao: "Notas nº 1201 e 1202 registradas.", usuarioId: usuario } });
 }

@@ -301,6 +301,17 @@ Com a conta de administrador:
    conta no sistema passa a ver os contratos e recebe os avisos de prazo. Ao registrar uma
    prorrogação como concluída, informe a nova data: a vigência é atualizada e a próxima
    prorrogação já fica prevista.
+8. **Contratos › Configurar fiscalização:** confira o limite do art. 75, II, da Lei 14.133
+   (R$ 65.492,11 em 2026, muda todo ano) e cadastre os CNPJs do IFG aceitos como tomador nas
+   notas. Na página de cada contrato, cadastre os **itens** e os **empenhos**.
+9. **Fiscalização do mês:** na página do contrato, gestores e fiscais designados abrem o mês de
+   referência. Envie o XML da nota (NF-e ou NFS-e do padrão nacional: os campos são lidos do
+   arquivo, sem IA) ou digite a nota. O sistema confere CNPJ do emitente e do tomador, soma dos
+   itens, competência, chave da NF-e e nota repetida, calcula glosas (em reais ou percentual),
+   o valor líquido e os prazos de liquidação e pagamento da IN 77/2022 em dias úteis. O fiscal
+   confere cada nota e avança as etapas. O recebimento definitivo só pode ser registrado pelo
+   gestor designado no contrato. Quem não está designado só vê a fiscalização se tiver o papel
+   **Gestão de contratos**.
 
 Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
 “Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).

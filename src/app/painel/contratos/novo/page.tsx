@@ -29,6 +29,8 @@ export default async function NovoContrato() {
           dataBase: "",
           indiceReajuste: "",
           situacao: "VIGENTE",
+          tipoLista: "",
+          prazoPagamentoDias: "",
           observacoes: "",
         }}
       />

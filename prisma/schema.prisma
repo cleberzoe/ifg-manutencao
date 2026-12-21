@@ -724,8 +724,15 @@ model Contrato {
   indiceReajuste      String? // ex.: IPCA, IST
   situacao            SituacaoContrato @default(VIGENTE)
   observacoes         String?
+  /// Tipo de lista no Contratos.gov.br (aba 1 do Instrumento de Cobrança).
+  tipoLista           TipoListaContratosGov?
+  /// Prazo de pagamento previsto no Termo de Referência, em dias (para conferir com a IN 77/2022).
+  prazoPagamentoDias  Int?
   responsaveis        ContratoResponsavel[]
   marcos              ContratoMarco[]
+  itens               ContratoItem[]
+  empenhos            ContratoEmpenho[]
+  fiscalizacoes       Fiscalizacao[]
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
   createdById         String?
@@ -778,4 +785,236 @@ model ContratoMarco {
   @@index([contratoId, dataPrevista])
   @@index([situacao, dataPrevista])
   @@map("ctr_marco")
+}
+
+enum TipoListaContratosGov {
+  FORNECIMENTO_BENS
+  LOCACOES
+  PEQUENOS_CREDORES
+  PRESTACAO_SERVICOS
+  REALIZACAO_OBRAS
+}
+
+/// Itens do contrato (os mesmos escolhidos na aba Itens do Instrumento de Cobrança).
+model ContratoItem {
+  id            String   @id @default(cuid())
+  contratoId    String
+  contrato      Contrato @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  numero        Int // nº do item no contrato
+  descricao     String
+  unidade       String?
+  quantidade    Decimal  @db.Decimal(14, 4)
+  valorUnitario Decimal  @db.Decimal(14, 4)
+  ativo         Boolean  @default(true)
+  itensNota     ItemNotaFiscal[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  createdById   String?
+
+  @@index([contratoId])
+  @@map("ctr_item")
+}
+
+model ContratoEmpenho {
+  id          String   @id @default(cuid())
+  contratoId  String
+  contrato    Contrato @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  numero      String // ex.: 2026NE000123
+  subelemento String?
+  valor       Decimal  @db.Decimal(14, 2)
+  /// Saldo informado à mão (conferido em Ações › Empenhos no Contratos.gov.br).
+  saldo       Decimal? @db.Decimal(14, 2)
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@index([contratoId])
+  @@map("ctr_empenho")
+}
+
+enum StatusFiscalizacao {
+  RASCUNHO
+  NOTAS_CONFERIDAS
+  DOCUMENTOS_EM_REVISAO
+  PROVISORIO_ASSINADO
+  DEFINITIVO_ASSINADO
+  LANCADO_CONTRATOSGOV
+  CONCLUIDA
+}
+
+/// Fiscalização de um mês de referência (competência) de um contrato.
+model Fiscalizacao {
+  id                 String             @id @default(cuid())
+  contratoId         String
+  contrato           Contrato           @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  /// Mês principal, "2026-11".
+  competencia        String
+  /// Outros meses cobertos pelas mesmas notas (o Contratos.gov.br aceita mais de um).
+  competenciasExtras String[]           @default([])
+  status             StatusFiscalizacao @default(RASCUNHO)
+  processoPagamento  String?
+  observacoes        String?
+  version            Int                @default(1)
+  notas              NotaFiscal[]
+  eventos            FiscalizacaoEvento[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  createdById        String?
+
+  @@unique([contratoId, competencia])
+  @@map("ctr_fiscalizacao")
+}
+
+model FiscalizacaoEvento {
+  id             String       @id @default(cuid())
+  fiscalizacaoId String
+  fiscalizacao   Fiscalizacao @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  tipo           String // criada, status, nota, glosa…
+  descricao      String
+  usuarioId      String?
+  createdAt      DateTime     @default(now())
+
+  @@index([fiscalizacaoId, createdAt])
+  @@map("ctr_fiscalizacao_evento")
+}
+
+enum TipoInstrumentoCobranca {
+  NFE // Nota Fiscal Eletrônica (material)
+  NFSE // Nota Fiscal de Serviço Eletrônica
+  FATURA
+  RECIBO
+  BOLETO
+  OUTRO
+}
+
+enum OrigemDadosNota {
+  XML
+  IA
+  MANUAL
+}
+
+enum StatusNota {
+  RASCUNHO
+  CONFIRMADA
+}
+
+/// Nota fiscal (ou outro documento de cobrança). Valores em centavos.
+model NotaFiscal {
+  id                  String                  @id @default(cuid())
+  fiscalizacaoId      String
+  fiscalizacao        Fiscalizacao            @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  arquivoId           String? // PDF ou imagem (Anexo)
+  xmlId               String? // XML (Anexo)
+  origem              OrigemDadosNota         @default(MANUAL)
+  tipoInstrumento     TipoInstrumentoCobranca
+  numero              String
+  serie               String?
+  chave               String? // 44 dígitos (NF-e) ou 50 (NFS-e nacional)
+  dataEmissao         DateTime                @db.Date
+  dataRecebimento     DateTime?               @db.Date
+  dataAteste          DateTime?               @db.Date
+  cnpjEmitente        String
+  cnpjTomador         String?
+  competencia         String? // "2026-11"
+  valorBruto          Int
+  juros               Int                     @default(0)
+  multa               Int                     @default(0)
+  status              StatusNota              @default(RASCUNHO)
+  confirmadaEm        DateTime?
+  confirmadaPorId     String?
+  lancadaContratosGov DateTime?               @db.Date
+  /// Dados como vieram do XML ou da IA, para comparar com o que o fiscal confirmou.
+  dadosOrigem         Json?
+  itens               ItemNotaFiscal[]
+  retencoes           RetencaoNota[]
+  glosas              Glosa[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  createdById         String?
+
+  @@index([fiscalizacaoId])
+  @@index([cnpjEmitente, numero])
+  @@map("ctr_nota")
+}
+
+model ItemNotaFiscal {
+  id             String         @id @default(cuid())
+  notaId         String
+  nota           NotaFiscal     @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  ordem          Int
+  descricao      String
+  unidade        String?
+  quantidade     Decimal        @db.Decimal(14, 4)
+  valorUnitario  Decimal        @db.Decimal(14, 4)
+  valorTotal     Int // centavos
+  contratoItemId String?
+  contratoItem   ContratoItem?  @relation(fields: [contratoItemId], references: [id])
+  glosas         Glosa[]
+
+  @@index([notaId])
+  @@map("ctr_nota_item")
+}
+
+enum TipoRetencao {
+  INSS
+  IR
+  CSLL
+  PIS
+  COFINS
+  ISS
+  OUTRA
+}
+
+model RetencaoNota {
+  id     String       @id @default(cuid())
+  notaId String
+  nota   NotaFiscal   @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  tipo   TipoRetencao
+  valor  Int // centavos
+
+  @@index([notaId])
+  @@map("ctr_nota_retencao")
+}
+
+enum ModoGlosa {
+  VALOR
+  PERCENTUAL
+}
+
+/// Glosa sobre a nota ou sobre um item. O valor em centavos é sempre calculado no código.
+model Glosa {
+  id              String          @id @default(cuid())
+  notaId          String
+  nota            NotaFiscal      @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  itemId          String?
+  item            ItemNotaFiscal? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  modo            ModoGlosa
+  valorInformado  Int? // centavos, quando modo = VALOR
+  percentual      Decimal?        @db.Decimal(7, 4)
+  valor           Int // centavos, resultado
+  motivo          String
+  fundamento      String? // cláusula, item do IMR, ocorrência
+  chamadoIds      String[]        @default([])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  createdById     String?
+
+  @@index([notaId])
+  @@map("ctr_glosa")
+}
+
+/// Configurações da fiscalização (uma linha, id "geral").
+model ConfiguracaoFiscalizacao {
+  id                       String   @id @default("geral")
+  /// Limite do art. 75, II, da Lei 14.133 (atualizado todo ano por decreto). Em centavos.
+  limitePequenosCredores   Int
+  /// CNPJs do IFG aceitos como tomador nas notas (câmpus e reitoria). Vazio = não confere.
+  cnpjsTomador             String[] @default([])
+  /// Limite mensal de gasto com IA, em centavos (null = sem limite).
+  iaLimiteMensal           Int?
+  updatedAt                DateTime @updatedAt
+  updatedById              String?
+
+  @@map("ctr_configuracao")
 }

@@ -38,6 +38,8 @@ export default async function EditarContrato({ params }: PageProps<"/painel/cont
           dataBase: paraInput(c.dataBase),
           indiceReajuste: c.indiceReajuste ?? "",
           situacao: c.situacao,
+          tipoLista: c.tipoLista ?? "",
+          prazoPagamentoDias: c.prazoPagamentoDias ? String(c.prazoPagamentoDias) : "",
           observacoes: c.observacoes ?? "",
         }}
       />
