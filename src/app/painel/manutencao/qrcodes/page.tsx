@@ -1,3 +1,4 @@
+import { DESCRICAO_TAMANHO, TAMANHOS_PLACA } from "@/core/pdf/placas";
 import QRCode from "qrcode";
 import { Printer, QrCode as IconeQr } from "lucide-react";
 import { db } from "@/core/db";
@@ -31,24 +32,23 @@ export default async function QrCodes() {
           <p className="text-sm text-texto-suave">Para murais, site e redes sociais. A pessoa escolhe o local no formulário.</p>
           <p className="mt-1 text-sm font-semibold">{base}/avisar</p>
         </div>
-        <div className="flex gap-2">
-          <a href="/api/manutencao/placas?generico=1&tamanho=A5" target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-primaria px-4 font-semibold text-primaria no-underline">
-            <Printer aria-hidden className="size-5" /> Placa A5
-          </a>
-          <a href="/api/manutencao/placas?generico=1&tamanho=A6" target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-primaria px-4 font-semibold text-primaria no-underline">
-            <Printer aria-hidden className="size-5" /> Placa A6
-          </a>
+        <div className="flex flex-wrap gap-2">
+          {(["A4", "A5", "A6"] as const).map((t) => (
+            <a key={t} href={`/api/manutencao/placas?generico=1&tamanho=${t}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-primaria px-4 font-semibold text-primaria no-underline">
+              <Printer aria-hidden className="size-5" /> Placa {t}
+            </a>
+          ))}
         </div>
       </section>
 
       <form action="/api/manutencao/placas" method="get" target="_blank" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end gap-3">
-          <fieldset className="flex gap-2">
+          <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1 font-semibold">Tamanho da placa</legend>
-            {(["A6", "A5"] as const).map((t) => (
+            {TAMANHOS_PLACA.map((t) => (
               <label key={t} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 border-borda px-3 has-checked:border-primaria has-checked:bg-primaria-sutil">
                 <input type="radio" name="tamanho" value={t} defaultChecked={t === "A6"} className="size-4 accent-[var(--primaria)]" />
-                {t} {t === "A6" ? "(10,5 × 14,8 cm)" : "(14,8 × 21 cm)"}
+                {t} ({DESCRICAO_TAMANHO[t]})
               </label>
             ))}
           </fieldset>

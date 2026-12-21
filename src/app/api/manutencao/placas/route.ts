@@ -1,16 +1,17 @@
 import { db } from "@/core/db";
 import { env } from "@/core/env";
 import { usuarioAtual } from "@/core/auth/sessao";
-import { gerarPlacasPdf, type Placa, type TamanhoPlaca } from "@/core/pdf/placas";
+import { gerarPlacasPdf, TAMANHOS_PLACA, type Placa, type TamanhoPlaca } from "@/core/pdf/placas";
 import { achatarArvore, arvoreDeLocais } from "@/core/locais/servico";
 import { P } from "@/modules/manutencao/permissoes";
 
-/** PDF de placas: ?ids=a,b,c&tamanho=A6  ou  ?generico=1 */
+/** PDF de placas: ?ids=a,b,c&tamanho=A6|A5|A4  ou  ?generico=1 */
 export async function GET(req: Request) {
   const u = await usuarioAtual();
   if (!u?.pode(P.configurar)) return new Response("Sem acesso", { status: 403 });
   const sp = new URL(req.url).searchParams;
-  const tamanho: TamanhoPlaca = sp.get("tamanho") === "A5" ? "A5" : "A6";
+  const pedido = sp.get("tamanho") as TamanhoPlaca;
+  const tamanho: TamanhoPlaca = TAMANHOS_PLACA.includes(pedido) ? pedido : "A6";
   const base = env().APP_URL.replace(/\/$/, "");
   const semProtocolo = base.replace(/^https?:\/\//, "");
   let placas: Placa[];
