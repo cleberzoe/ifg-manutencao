@@ -298,3 +298,42 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   resposta só pode sair no formato do esquema. Mesmo assim, nada que a IA devolve é usado sem a
   conferência do código e a confirmação do fiscal.
 - **Testes:** a leitura é testada com respostas simuladas (nenhuma chamada real à API nos testes).
+
+## Fiscalização de contratos – etapa 3: modelos e documentos (dez/2026)
+
+- **SUAP** é o sistema de processo eletrônico do câmpus (resposta da GEAD). O botão “Copiar para
+  o SUAP” copia o documento como HTML (com texto simples de reserva), que o editor do SUAP aceita
+  ao colar. Não há integração direta com o SUAP.
+- **Quem assina cada termo** (resposta da GEAD): cada fiscal tem o seu Termo de Recebimento
+  Provisório; o Definitivo é gerado e aprovado pelo gestor do contrato. Regras no código:
+  o provisório só pode ser gerado por quem está designado como fiscal (técnico, administrativo ou
+  setorial) e é dele; para avançar a “Recebimento provisório assinado” precisa existir ao menos um
+  provisório e todos os gerados precisam estar aprovados (um fiscal ausente não trava o mês); o
+  definitivo só pode ser gerado nessa etapa, com todos os provisórios aprovados, por quem tem a
+  permissão `contratos.fiscalizacao.receber-definitivo` e está designado como gestor
+  (Decreto nº 11.246/2022, alterado pelo Decreto nº 13.031/2026). Depois do recebimento
+  definitivo, nenhum documento é gerado de novo sem voltar a etapa.
+- **Modelos em .docx com docxtemplater** (marcadores `{{campo}}`, listas `{{#notas}}…{{/notas}}`).
+  O preenchimento é só do código: a IA nunca escreve valores. Cabeçalho, rodapé e tabelas são
+  preservados (testado). Versões: cada documento gerado guarda a versão do modelo e os dados de
+  entrada.
+- **Marcação de documento real:** a IA (prompt `marcacao-modelo/1`) recebe só o texto e a lista de
+  campos e devolve trecho → campo. O código descarta trecho que não existe no texto e campo fora do
+  catálogo, e nada é aplicado sem a pessoa marcar a linha. Sem IA, a pessoa indica os trechos à mão.
+  Os trechos originais ficam guardados para a conferência de “valor herdado”.
+- **Conferências antes de aprovar:** marcador sem valor, sobra de `{{`, valor líquido das notas e
+  mês de referência ausentes, texto do modelo original no resultado são **erros** (bloqueiam a
+  aprovação); número de outro contrato e textos livres em branco são **alertas**.
+- **Textos livres com IA** (prompt `textos-documento/1`): vai à IA só contrato, objeto, empresa,
+  mês, números e valores das notas e glosas, já calculados. Sem CPF, SIAPE, nomes de fiscais ou
+  arquivos. Se o texto citar alguma quantia que não esteja nos dados enviados, ele é descartado.
+  A IA só preenche campos em branco; o trecho sugerido aparece destacado até ser editado.
+- **PDF pelo navegador:** a página de impressão (`/api/contratos/documentos/[id]/imprimir`)
+  abre o diálogo de impressão em A4; “Salvar como PDF” gera o arquivo. Converter .docx em PDF no
+  servidor exigiria LibreOffice, que não roda na Vercel Hobby.
+- Modelos e documentos gerados são privados, servidos por `/api/arquivos/[id]` com a mesma
+  conferência de acesso da fiscalização (modelos: quem consulta contratos ou gerencia modelos).
+- O seed (demonstração e dados iniciais de produção) cria os quatro tipos de documento e um
+  modelo padrão de cada, sem mexer em modelos que já existam.
+- O uso de IA em leitura de notas, marcação e textos agora exige também a permissão
+  `contratos.ia.usar`; sem ela, tudo segue no modo manual.

@@ -15,6 +15,7 @@ import { conferirNota, type Divergencia } from "./validacoes";
 import { LIMITE_PEQUENOS_CREDORES_2026 } from "./prazos";
 import { ORDEM_STATUS, ROTULO_STATUS_FISC, mesCurto } from "./rotulos";
 import type { AcessoContrato } from "./acesso";
+import { pendenciasDocumentos } from "./documentos/servico";
 import { ErroIA, iaDisponivel } from "./ia/cliente";
 import { lerNotaComIA, type NotaLidaIA } from "./ia/extracao";
 import { sugerirItemContrato, type ItemContratoSugestao } from "./sugestoes";
@@ -117,6 +118,8 @@ export async function mudarStatus(d: z.infer<typeof schemaStatus>, acesso: Acess
     }
     if (d.para === "DEFINITIVO_ASSINADO" && !acesso.definitivo)
       throw new ErroValidacao({ para: "O recebimento definitivo é feito pelo gestor designado no contrato." });
+    const pendencia = await pendenciasDocumentos(f.id, d.para);
+    if (pendencia) throw new ErroValidacao({ para: pendencia });
   } else if (f.status === "DEFINITIVO_ASSINADO" && !acesso.definitivo && !acesso.geral) {
     throw new ErroValidacao({ para: "Só o gestor do contrato pode desfazer o recebimento definitivo." });
   }
@@ -272,11 +275,12 @@ export async function lerNotaPorArquivo(
   fiscalizacaoId: string,
   recebido: ArquivoRecebido,
   usuarioId: string,
-  ler: (a: { dados: Buffer; mime: string }, ctx: { usuarioId: string; entidadeId?: string }) => Promise<NotaLidaIA> = lerNotaComIA,
+  /** null: o usuário não tem permissão de usar a IA, e a nota vai direto para o modo manual. */
+  ler: ((a: { dados: Buffer; mime: string }, ctx: { usuarioId: string; entidadeId?: string }) => Promise<NotaLidaIA>) | null = lerNotaComIA,
 ): Promise<ResultadoLeitura> {
   await exigirEmRascunho(fiscalizacaoId);
   const anexo = await receberArquivo(recebido, "contratos.fiscalizacao", fiscalizacaoId, usuarioId);
-  if (!iaDisponivel() && ler === lerNotaComIA) return { tipo: "manual", anexoId: anexo.id, aviso: null };
+  if (!ler || (!iaDisponivel() && ler === lerNotaComIA)) return { tipo: "manual", anexoId: anexo.id, aviso: null };
 
   let lida: NotaLidaIA;
   try {

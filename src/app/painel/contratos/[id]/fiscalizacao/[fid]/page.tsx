@@ -21,6 +21,8 @@ import { BotaoStatus } from "../formularios";
 import { EnvioNotas } from "../envio-notas";
 import { iaDisponivel } from "@/modules/contratos/fiscalizacao/ia/cliente";
 import { LIMITE_ARQUIVO_SERVIDOR, envioDiretoDisponivel } from "@/modules/contratos/fiscalizacao/servico";
+import { ROTULO_FUNCAO } from "@/modules/contratos/rotulos";
+import { BotaoGerar, GerarDocumentosDoMes } from "../documentos";
 
 /** Leitura com IA: até ~3 min por arquivo (o plano Hobby da Vercel permite 300 s). */
 export const maxDuration = 300;
@@ -44,6 +46,7 @@ async function carregar(id: string, fid: string) {
         },
       },
       eventos: { orderBy: { createdAt: "desc" }, take: 30 },
+      documentos: { orderBy: { createdAt: "asc" }, include: { tipoDocumento: true, responsavel: { select: { nome: true } } } },
     },
   });
   if (!f) notFound();
@@ -81,6 +84,18 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
     { bruto: 0, glosa: 0, liquido: 0 },
   );
   const base = `/painel/contratos/${id}/fiscalizacao/${fid}`;
+  const docsLiberados = etapa >= ORDEM_STATUS.indexOf("NOTAS_CONFERIDAS");
+  const [tipos, fiscais] = await Promise.all([
+    db.tipoDocumento.findMany({ where: { ativo: true, modelos: { some: { ativo: true } } }, orderBy: { createdAt: "asc" } }),
+    db.contratoResponsavel.findMany({
+      where: { contratoId: id, ativo: true, funcao: { in: ["FISCAL_TECNICO", "FISCAL_ADMINISTRATIVO", "FISCAL_SETORIAL"] } },
+      include: { servidor: { select: { id: true, nome: true } } },
+      orderBy: [{ funcao: "asc" }, { substituto: "asc" }],
+    }),
+  ]);
+  const souFiscal = acesso.funcoes.some((x) => x.startsWith("FISCAL_")) && etapa < ORDEM_STATUS.indexOf("PROVISORIO_ASSINADO");
+  const geracaoAberta = etapa < ORDEM_STATUS.indexOf("DEFINITIVO_ASSINADO");
+  const meuTrp = f.documentos.find((d) => d.tipoDocumento.codigo === "TRP" && d.responsavelId === acesso.usuario.servidorId);
 
   return (
     <>
@@ -238,6 +253,87 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
                 <EnvioNotas fiscalizacaoId={f.id} ia={iaDisponivel()} envioDireto={envioDiretoDisponivel()} limite={LIMITE_ARQUIVO_SERVIDOR} />
               </div>
             </details>
+          )}
+        </section>
+
+        <section aria-labelledby="documentos" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <h2 id="documentos" className="text-lg font-semibold tracking-tight">
+            Documentos do mês
+          </h2>
+          <p className="mt-1 text-sm text-texto-suave">
+            Os valores vêm das notas conferidas. Cada fiscal gera e aprova o seu Termo de Recebimento Provisório; o definitivo é do gestor do contrato.
+          </p>
+          {!docsLiberados ? (
+            <p className="mt-4">Os documentos ficam disponíveis depois que as notas forem conferidas.</p>
+          ) : (
+            <div className="mt-4 flex flex-col gap-5">
+              {f.documentos.length > 0 && (
+                <ul className="divide-y divide-borda rounded-lg border border-borda">
+                  {f.documentos.map((d) => (
+                    <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                      <div>
+                        <Link href={`${base}/documentos/${d.id}`} className="font-medium">
+                          {d.tipoDocumento.nome}
+                        </Link>
+                        {d.responsavel && (
+                          <span className="block text-sm text-texto-suave">
+                            {d.responsavel.nome}
+                            {d.funcao && `, ${ROTULO_FUNCAO[d.funcao].toLowerCase()}`}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={cn(
+                          "inline-flex rounded-full px-2 py-0.5 text-xs font-medium",
+                          d.status === "APROVADO" ? "bg-sucesso-sutil text-sucesso" : "bg-alerta-sutil text-alerta",
+                        )}
+                      >
+                        {d.status === "APROVADO" ? "Aprovado" : "Em revisão"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {tipos.some((t) => t.codigo === "TRP") && fiscais.length > 0 && (
+                <div>
+                  <h3 className="font-medium">Termos de Recebimento Provisório</h3>
+                  <ul className="mt-2 flex flex-col gap-1 text-sm">
+                    {fiscais.map((r) => {
+                      const d = f.documentos.find((x) => x.tipoDocumento.codigo === "TRP" && x.responsavelId === r.servidorId);
+                      return (
+                        <li key={r.id}>
+                          {r.servidor.nome} ({ROTULO_FUNCAO[r.funcao].toLowerCase()}
+                          {r.substituto ? ", substituto" : ""}): {d ? (d.status === "APROVADO" ? "aprovado" : "em revisão") : "ainda não gerado"}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {acesso.editar && tipos.length === 0 && (
+                <Aviso tipo="alerta">Nenhum modelo de documento cadastrado. Peça à gestão de contratos para enviar os modelos.</Aviso>
+              )}
+              {acesso.editar && tipos.length > 0 && geracaoAberta && (
+                <div className="flex flex-col gap-4">
+                  <GerarDocumentosDoMes fiscalizacaoId={f.id} />
+                  <div className="flex flex-wrap gap-3">
+                    {tipos
+                      .filter((t) => t.codigo !== "TRD" && (t.codigo !== "TRP" || souFiscal))
+                      .map((t) => (
+                        <BotaoGerar
+                          key={t.id}
+                          fiscalizacaoId={f.id}
+                          codigo={t.codigo}
+                          rotulo={t.codigo === "TRP" ? (meuTrp ? "Gerar meu termo provisório de novo" : "Gerar meu termo provisório") : `Gerar ${t.nome}`}
+                        />
+                      ))}
+                    {acesso.definitivo && tipos.some((t) => t.codigo === "TRD") && (
+                      <BotaoGerar fiscalizacaoId={f.id} codigo="TRD" rotulo="Gerar Termo de Recebimento Definitivo" />
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </section>
 

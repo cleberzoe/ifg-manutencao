@@ -136,7 +136,7 @@ export async function lerArquivoAcao(form: FormData): Promise<RetornoLeitura> {
   const r = recebido(form, "arquivo");
   if (!r) return { erro: "Escolha o arquivo da nota." };
   try {
-    const x = await lerNotaPorArquivo(fiscalizacaoId, r, a.usuario.id);
+    const x = await lerNotaPorArquivo(fiscalizacaoId, r, a.usuario.id, a.usuario.pode(P.iaUsar) ? undefined : null);
     revalidatePath(rota(a.contratoId, fiscalizacaoId));
     const base = rota(a.contratoId, fiscalizacaoId);
     return x.tipo === "nota" ? { destino: `${base}/notas/${x.notaId}` } : { destino: `${base}/notas/nova?arquivo=${x.anexoId}`, aviso: x.aviso };

@@ -313,6 +313,35 @@ Com a conta de administrador:
    confere cada nota e avança as etapas. O recebimento definitivo só pode ser registrado pelo
    gestor designado no contrato. Quem não está designado só vê a fiscalização se tiver o papel
    **Gestão de contratos**.
+10. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
+   fiscalização. O sistema preenche a Lista de Verificação, o Relatório e o **Termo de
+   Recebimento Provisório de cada fiscal** (cada um gera e aprova o seu) com os dados do contrato
+   e das notas conferidas. Na revisão, escreva os textos (resumo, ocorrências, conclusão) ou peça
+   uma sugestão à IA, confira os avisos e aprove. Baixe em Word, use **Imprimir ou salvar em PDF**
+   ou **Copiar para o SUAP** e cole no documento eletrônico do SUAP com Ctrl+V. Com os provisórios
+   aprovados, avance para “Recebimento provisório assinado”: só então o **gestor do contrato**
+   gera e aprova o **Termo de Recebimento Definitivo**.
+
+### Enviar e marcar modelos de documentos
+
+Em **Contratos › Modelos de documentos** (papel Gestão de contratos) ficam os modelos em Word.
+O sistema já vem com um modelo padrão de cada tipo. Para usar os modelos da GEAD:
+
+1. Escolha o tipo (Lista de Verificação, termos, relatório ou um tipo novo), dê um nome e diga
+   para quais contratos ele vale: todos, um tipo de contrato ou um contrato. Vale sempre o mais
+   específico.
+2. Envie o `.docx`. Há dois jeitos:
+   - **Modelo com marcadores:** escreva no Word os campos entre chaves duplas, como
+     `{{contrato_numero}}` ou `{{mes_referencia}}`. A lista completa, com exemplos, está no fim
+     da tela. Para a tabela de notas, ponha `{{#notas}}` no começo e `{{/notas}}` no fim de uma
+     linha da tabela. Marcadores com nome errado aparecem em amarelo.
+   - **Documento real de um mês anterior:** envie como está. Na página do modelo, clique em
+     **Sugerir trechos com IA** (ou **Indicar trecho à mão**), confira cada trecho e o campo,
+     marque os que devem virar marcador e grave. O sistema cria uma nova versão com os
+     marcadores, mantendo tabelas, cabeçalho e rodapé, e guarda os textos originais para avisar
+     se algum deles aparecer num documento gerado.
+3. Para mudar um modelo, envie uma nova versão. Documentos já gerados continuam com a versão que
+   usaram.
 
 Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
 “Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).

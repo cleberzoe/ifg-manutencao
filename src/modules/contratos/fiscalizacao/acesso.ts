@@ -59,3 +59,9 @@ export async function exigirAcessoNota(notaId: string, nivel: "ver" | "editar") 
   if (!n) notFound();
   return { fiscalizacaoId: n.fiscalizacaoId, contratoId: n.fiscalizacao.contratoId, ...(await exigirFiscalizacao(n.fiscalizacao.contratoId, nivel)) };
 }
+
+export async function exigirAcessoDocumento(documentoId: string, nivel: "ver" | "editar") {
+  const d = await db.documentoGerado.findUnique({ where: { id: documentoId }, select: { fiscalizacaoId: true, fiscalizacao: { select: { contratoId: true } } } });
+  if (!d) notFound();
+  return { fiscalizacaoId: d.fiscalizacaoId, contratoId: d.fiscalizacao.contratoId, ...(await exigirFiscalizacao(d.fiscalizacao.contratoId, nivel)) };
+}
