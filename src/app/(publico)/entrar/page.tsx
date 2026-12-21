@@ -26,7 +26,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <div>
-        <h1 className="text-[1.75rem] font-bold tracking-tight">Acesso da equipe</h1>
+        <h1 className="text-[1.75rem] font-semibold tracking-tight">Acesso da equipe</h1>
         <p className="mt-1 text-texto-suave">Para servidores do câmpus. Para avisar um problema, não é preciso entrar.</p>
       </div>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}

@@ -28,11 +28,11 @@ export default async function Setores() {
       <form action={criarSetor} className="mb-6 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="sigla" className="font-semibold">Sigla</label>
-          <input id="sigla" name="sigla" required minLength={2} maxLength={15} className="min-h-11 w-32 rounded-md border-2 border-borda bg-superficie px-3 uppercase" />
+          <input id="sigla" name="sigla" required minLength={2} maxLength={15} className="min-h-11 w-32 rounded-md border border-borda-controle bg-superficie px-3 uppercase" />
         </div>
         <div className="flex min-w-64 flex-1 flex-col gap-1">
           <label htmlFor="nome" className="font-semibold">Nome</label>
-          <input id="nome" name="nome" required minLength={3} className="min-h-11 rounded-md border-2 border-borda bg-superficie px-3" />
+          <input id="nome" name="nome" required minLength={3} className="min-h-11 rounded-md border border-borda-controle bg-superficie px-3" />
         </div>
         <button type="submit" className="min-h-11 rounded-md bg-primaria px-4 font-semibold text-primaria-texto">Salvar setor</button>
       </form>

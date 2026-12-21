@@ -19,7 +19,7 @@ export default async function ModuloEmBreve({ params }: PageProps<"/painel/[modu
         </p>
         {m.previsto?.length ? (
           <section aria-labelledby="previsto">
-            <h2 id="previsto" className="mb-2 text-lg font-bold">
+            <h2 id="previsto" className="mb-2 text-lg font-semibold">
               O que está previsto
             </h2>
             <ul className="list-disc pl-6">

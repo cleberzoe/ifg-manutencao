@@ -40,7 +40,7 @@ export function FiltrosSalvos({ base }: { base: string }) {
             <Link
               href={`${base}${f.query ? `?${f.query}` : ""}`}
               aria-current={ativo ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-semibold no-underline ${ativo ? "border-primaria bg-primaria text-primaria-texto" : "border-borda text-texto hover:border-primaria"}`}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline ${ativo ? "border-primaria bg-primaria text-primaria-texto" : "border-borda text-texto hover:border-primaria"}`}
             >
               {f.nome}
             </Link>
@@ -65,7 +65,7 @@ export function FiltrosSalvos({ base }: { base: string }) {
             }}
           >
             <label htmlFor="nome-filtro" className="sr-only">Nome do filtro</label>
-            <input id="nome-filtro" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do filtro" className="min-h-11 rounded-md border-2 border-borda bg-superficie px-3 text-sm" />
+            <input id="nome-filtro" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do filtro" className="min-h-11 rounded-md border border-borda-controle bg-superficie px-3 text-sm" />
             <button type="submit" className="min-h-11 rounded-md bg-primaria px-3 text-sm font-semibold text-primaria-texto">Salvar</button>
           </form>
         ) : (

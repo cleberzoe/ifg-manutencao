@@ -5,7 +5,7 @@ export default function Inicio() {
   return (
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4 pt-4">
-        <h1 className="text-[2.25rem] leading-[1.1] font-bold tracking-tight sm:text-[2.75rem]">
+        <h1 className="text-[2.25rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.75rem]">
           Viu algum problema no câmpus? Avise a gente.
         </h1>
         <p className="max-w-prose text-lg text-texto-suave">
@@ -25,7 +25,7 @@ export default function Inicio() {
       </section>
 
       <section aria-labelledby="como-funciona" className="border-t-2 border-borda pt-6">
-        <h2 id="como-funciona" className="text-xl font-bold">
+        <h2 id="como-funciona" className="text-xl font-semibold">
           Como funciona
         </h2>
         <ol className="mt-4 grid gap-6 sm:grid-cols-3">
@@ -37,7 +37,7 @@ export default function Inicio() {
             <li key={titulo} className="flex gap-3">
               <span
                 aria-hidden
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primaria-sutil font-bold text-primaria"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primaria-sutil font-semibold text-primaria"
               >
                 {i + 1}
               </span>

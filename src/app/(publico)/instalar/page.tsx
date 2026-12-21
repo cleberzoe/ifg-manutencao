@@ -12,7 +12,7 @@ export default async function Instalar() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <div>
-        <h1 className="text-[1.75rem] font-bold tracking-tight">Instalar o sistema</h1>
+        <h1 className="text-[1.75rem] font-semibold tracking-tight">Instalar o sistema</h1>
         <p className="mt-1 text-texto-suave">Crie a conta do administrador. Depois disso, esta página deixa de existir e as outras pessoas são cadastradas em Administração.</p>
       </div>
       <FormularioInstalacao />

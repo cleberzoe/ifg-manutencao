@@ -6,7 +6,7 @@ export function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string
   return (
     <div className={cn("flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4", destaque === "perigo" && "border-l-4 border-l-perigo")}>
       <dt className="text-sm text-texto-suave">{rotulo}</dt>
-      <dd className="text-[2rem] leading-tight font-bold tabular-nums">{valor}</dd>
+      <dd className="text-[2rem] leading-tight font-semibold tabular-nums">{valor}</dd>
       {detalhe && <dd className="text-sm text-texto-suave">{detalhe}</dd>}
     </div>
   );
@@ -20,7 +20,7 @@ export function Barras({ titulo, itens, unidade = "chamado(s)", vazio }: { titul
   const max = Math.max(1, ...itens.map((i) => i.total));
   return (
     <section aria-labelledby={`g-${titulo}`} className="rounded-lg border border-borda bg-superficie p-4">
-      <h2 id={`g-${titulo}`} className="mb-3 text-lg font-bold">
+      <h2 id={`g-${titulo}`} className="mb-3 text-lg font-semibold">
         {titulo}
       </h2>
       {itens.length === 0 ? (

@@ -64,7 +64,7 @@ export function FormularioServico({
                 {l.rotulo}
               </label>
             ) : (
-              <p key={l.id} className="mt-2 font-bold" style={{ paddingLeft: `${l.nivel * 1.25}rem` }}>
+              <p key={l.id} className="mt-2 font-semibold" style={{ paddingLeft: `${l.nivel * 1.25}rem` }}>
                 {l.rotulo}
               </p>
             ),

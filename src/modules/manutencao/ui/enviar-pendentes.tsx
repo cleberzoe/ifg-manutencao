@@ -23,7 +23,7 @@ export function EnviarPendentes() {
   return (
     <div role="status" className="mx-auto mt-4 max-w-3xl px-4">
       <div className="rounded-md border-l-4 border-sucesso-borda bg-sucesso-sutil p-4 text-sm text-sucesso">
-        <p className="font-bold">A internet voltou e enviamos seu aviso guardado.</p>
+        <p className="font-semibold">A internet voltou e enviamos seu aviso guardado.</p>
         <ul className="mt-1">
           {enviados.map((e) => (
             <li key={e.protocolo}>

@@ -101,11 +101,11 @@ export function TabelaLocais({ linhas, destaque }: { linhas: LinhaLocal[]; desta
                           className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-left hover:bg-bg-sutil"
                         >
                           <ChevronRight aria-hidden className={cn("size-5 shrink-0 transition-transform motion-reduce:transition-none", aberto && "rotate-90")} />
-                          <span className={cn(l.nivel === 0 && "font-bold")}>{l.nome}</span>
+                          <span className={cn(l.nivel === 0 && "font-semibold")}>{l.nome}</span>
                           <span className="sr-only">, {aberto ? "recolher" : "expandir"}</span>
                         </button>
                       ) : (
-                        <span className={cn("inline-flex min-h-11 items-center pl-5", l.nivel === 0 && "font-bold")}>{l.nome}</span>
+                        <span className={cn("inline-flex min-h-11 items-center pl-5", l.nivel === 0 && "font-semibold")}>{l.nome}</span>
                       )}
                       {!l.ativo && <span className="text-sm">(desativado)</span>}
                       {l.dentro > 0 && !aberto && (
@@ -120,14 +120,14 @@ export function TabelaLocais({ linhas, destaque }: { linhas: LinhaLocal[]; desta
                   <td className="px-4 py-1">
                     <div className="flex justify-end gap-1">
                       {l.tipo !== "AMBIENTE" && (
-                        <Link href={`/painel/admin/locais/novo?pai=${l.id}`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                        <Link href={`/painel/admin/locais/novo?pai=${l.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                           Adicionar dentro<span className="sr-only"> de {l.nome}</span>
                         </Link>
                       )}
-                      <Link href={`/painel/admin/locais/${l.id}`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                      <Link href={`/painel/admin/locais/${l.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                         Editar<span className="sr-only"> {l.nome}</span>
                       </Link>
-                      <Link href={`/painel/admin/locais/${l.id}/duplicar`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                      <Link href={`/painel/admin/locais/${l.id}/duplicar`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-sm">
                         Duplicar<span className="sr-only"> {l.nome}</span>
                       </Link>
                     </div>

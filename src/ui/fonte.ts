@@ -1,15 +1,8 @@
-import localFont from "next/font/local";
+import { GeistSans } from "geist/font/sans";
 
 /**
- * Open Sans servida localmente (sem depender do Google Fonts em produção).
- * Só o subconjunto "latin": já cobre todo o português (á, ã, ç, ê…). Menos arquivos = página mais rápida.
+ * Geist, servida pelo próprio site (pacote "geist", sem Google Fonts).
+ * Fonte variável: um único arquivo cobre todos os pesos usados (400 a 700).
+ * Define a variável CSS --font-geist-sans, usada em --font-sans (tokens.css).
  */
-export const openSans = localFont({
-  variable: "--font-open-sans",
-  display: "swap",
-  src: [
-    { path: "./fonts/open-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/open-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/open-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
-  ],
-});
+export const fonte = GeistSans;

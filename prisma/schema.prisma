@@ -40,21 +40,23 @@ model Setor {
 /// Cadastrado manualmente pela administração (importação CSV opcional).
 /// O CPF é opcional e nunca é guardado em claro: só o hash (HMAC) e a versão mascarada.
 model Servidor {
-  id           String    @id @default(cuid())
-  cpfHash      String?   @unique
-  cpfMascarado String?
-  nome         String
-  siape        String?   @unique
-  email        String?
-  cargo        String?
-  setorId      String?
-  setor        Setor?    @relation(fields: [setorId], references: [id])
-  ativo        Boolean   @default(true)
-  usuario      Usuario?
-  locaisResponsavel Local[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  createdById  String?
+  id                 String                @id @default(cuid())
+  cpfHash            String?               @unique
+  cpfMascarado       String?
+  nome               String
+  siape              String?               @unique
+  email              String?
+  cargo              String?
+  setorId            String?
+  setor              Setor?                @relation(fields: [setorId], references: [id])
+  ativo              Boolean               @default(true)
+  usuario            Usuario?
+  locaisResponsavel  Local[]
+  funcoesContrato    ContratoResponsavel[]
+  documentosContrato DocumentoGerado[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  createdById        String?
 
   @@map("core_servidor")
 }
@@ -87,16 +89,16 @@ model Usuario {
 /// Papel declarado por um módulo no seu manifesto (ex.: manutencao:gestor).
 /// A tabela é sincronizada a partir dos manifestos na inicialização / seed.
 model Papel {
-  id          String            @id @default(cuid())
-  codigo      String            @unique // "<modulo>:<papel>"
+  id          String              @id @default(cuid())
+  codigo      String              @unique // "<modulo>:<papel>"
   modulo      String
   nome        String
   descricao   String?
   permissoes  String[]
   nivelMinimo NivelConfiabilidade @default(BRONZE)
   atribuicoes PermissaoModulo[]
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
   createdById String?
 
   @@map("core_papel")
@@ -233,16 +235,17 @@ model EventoTempoReal {
 }
 
 model Fornecedor {
-  id           String   @id @default(cuid())
-  cnpj         String   @unique
+  id           String     @id @default(cuid())
+  cnpj         String     @unique
   razaoSocial  String
   nomeFantasia String?
   email        String?
   telefone     String?
-  ativo        Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  ativo        Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   createdById  String?
+  contratos    Contrato[]
 
   @@map("core_fornecedor")
 }
@@ -334,40 +337,40 @@ model PrazoAtendimento {
 }
 
 model Chamado {
-  id                  String          @id @default(cuid())
-  protocolo           String          @unique
+  id                  String                @id @default(cuid())
+  protocolo           String                @unique
   localId             String?
-  local               Local?          @relation(fields: [localId], references: [id])
+  local               Local?                @relation(fields: [localId], references: [id])
   localTexto          String? // quando a pessoa não achou o local na lista
   categoriaId         String
-  categoria           Categoria       @relation(fields: [categoriaId], references: [id])
+  categoria           Categoria             @relation(fields: [categoriaId], references: [id])
   descricao           String?
-  urgente             Boolean         @default(false)
-  status              StatusChamado   @default(RECEBIDO)
-  prioridade          Prioridade      @default(MEDIA)
+  urgente             Boolean               @default(false)
+  status              StatusChamado         @default(RECEBIDO)
+  prioridade          Prioridade            @default(MEDIA)
   prazoEm             DateTime?
-  origem              OrigemChamado   @default(LINK)
+  origem              OrigemChamado         @default(LINK)
   // Dados do solicitante: opcionais e nunca exibidos publicamente
   solicitanteNome     String?
   solicitanteContato  String?
   solicitanteId       String? // usuário logado que avisou
-  chaveAcompanhamento String          @unique // segredo para avaliar/reabrir
+  chaveAcompanhamento String                @unique // segredo para avaliar/reabrir
   ipHash              String?
-  idEnvio             String?         @unique // evita duplicar quando a fila offline reenvia
-  reforcos            Int             @default(0)
+  idEnvio             String?               @unique // evita duplicar quando a fila offline reenvia
+  reforcos            Int                   @default(0)
   duplicadoDeId       String?
-  duplicadoDe         Chamado?        @relation("Duplicados", fields: [duplicadoDeId], references: [id])
-  duplicados          Chamado[]       @relation("Duplicados")
+  duplicadoDe         Chamado?              @relation("Duplicados", fields: [duplicadoDeId], references: [id])
+  duplicados          Chamado[]             @relation("Duplicados")
   agendadoPara        DateTime?
   concluidoEm         DateTime?
   fornecedorId        String? // empresa terceirizada (futuro módulo de Contratos)
   contratoRef         String?
-  version             Int             @default(1) // controle de concorrência otimista
+  version             Int                   @default(1) // controle de concorrência otimista
   eventos             ChamadoEvento[]
   atribuicoes         Atribuicao[]
   avaliacao           AvaliacaoAtendimento?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
   createdById         String?
 
   @@index([status])
@@ -475,27 +478,27 @@ enum Periodicidade {
 
 /// Serviço recorrente (manutenção preventiva): caixa d'água, filtros de ar, extintores…
 model ServicoRecorrente {
-  id             String          @id @default(cuid())
-  nome           String
-  descricao      String?
-  categoriaId    String?
-  periodicidade  Periodicidade
-  intervalo      Int             @default(1) // a cada N períodos (ex.: 6 meses)
-  inicioEm       DateTime
-  proximaEm      DateTime // próxima ordem ainda não gerada
-  duracaoMin     Int             @default(60)
-  localIds       String[]
+  id              String          @id @default(cuid())
+  nome            String
+  descricao       String?
+  categoriaId     String?
+  periodicidade   Periodicidade
+  intervalo       Int             @default(1) // a cada N períodos (ex.: 6 meses)
+  inicioEm        DateTime
+  proximaEm       DateTime // próxima ordem ainda não gerada
+  duracaoMin      Int             @default(60)
+  localIds        String[]
   responsavelTipo TipoResponsavel @default(TECNICO)
-  usuarioId      String?
-  equipe         String?
-  fornecedorId   String?
-  contratoRef    String?
-  ativo          Boolean         @default(true)
-  checklist      ChecklistItem[] @relation("ChecklistModelo")
-  ordens         OrdemServico[]
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  createdById    String?
+  usuarioId       String?
+  equipe          String?
+  fornecedorId    String?
+  contratoRef     String?
+  ativo           Boolean         @default(true)
+  checklist       ChecklistItem[] @relation("ChecklistModelo")
+  ordens          OrdemServico[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  createdById     String?
 
   @@map("man_servico_recorrente")
 }
@@ -593,23 +596,23 @@ enum UrgenciaMaterial {
 }
 
 model SolicitacaoMaterial {
-  id            String               @id @default(cuid())
-  numero        String?              @unique // MAT-2027-000001 (gerado ao enviar)
+  id            String              @id @default(cuid())
+  numero        String?             @unique // MAT-2027-000001 (gerado ao enviar)
   solicitanteId String
   justificativa String
   localId       String?
   chamadoId     String?
-  urgencia      UrgenciaMaterial     @default(NORMAL)
-  status        StatusSolicitacao    @default(RASCUNHO)
+  urgencia      UrgenciaMaterial    @default(NORMAL)
+  status        StatusSolicitacao   @default(RASCUNHO)
   links         String[] // links de referência
   enviadaEm     DateTime?
   decididaEm    DateTime?
   atendidaEm    DateTime?
-  version       Int                  @default(1)
+  version       Int                 @default(1)
   itens         ItemSolicitacao[]
   eventos       SolicitacaoEvento[]
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
   createdById   String?
 
   @@index([status])
@@ -618,22 +621,22 @@ model SolicitacaoMaterial {
 }
 
 model ItemSolicitacao {
-  id               String              @id @default(cuid())
-  solicitacaoId    String
-  solicitacao      SolicitacaoMaterial @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
-  descricao        String
-  quantidade       Decimal             @db.Decimal(12, 3)
-  unidade          String
-  valorEstimado    Decimal?            @db.Decimal(14, 2)
+  id                String              @id @default(cuid())
+  solicitacaoId     String
+  solicitacao       SolicitacaoMaterial @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+  descricao         String
+  quantidade        Decimal             @db.Decimal(12, 3)
+  unidade           String
+  valorEstimado     Decimal?            @db.Decimal(14, 2)
   // Campos preparados para os módulos futuros (ainda sem lógica)
-  codigoCatmat     String? // CATMAT/CATSER
-  ataItemRef       String? // item de Ata de Registro de Preços
-  saldoAlmoxarifado Decimal?           @db.Decimal(12, 3)
-  naturezaDespesa  String? // ex.: 3.3.90.30
-  ordem            Int                 @default(0)
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
-  createdById      String?
+  codigoCatmat      String? // CATMAT/CATSER
+  ataItemRef        String? // item de Ata de Registro de Preços
+  saldoAlmoxarifado Decimal?            @db.Decimal(12, 3)
+  naturezaDespesa   String? // ex.: 3.3.90.30
+  ordem             Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  createdById       String?
 
   @@map("man_item_solicitacao")
 }
@@ -652,4 +655,588 @@ model SolicitacaoEvento {
 
   @@index([solicitacaoId, createdAt])
   @@map("man_solicitacao_evento")
+}
+
+// ===========================================================================
+// Módulo Contratos (tabelas ctr_*)
+
+enum TipoContrato {
+  SERVICO_DEDICACAO_EXCLUSIVA // serviço contínuo com dedicação exclusiva de mão de obra (limpeza, vigilância…)
+  SERVICO_CONTINUO // serviço contínuo sem dedicação exclusiva
+  SERVICO_ESCOPO // serviço não contínuo (por escopo)
+  FORNECIMENTO_CONTINUO
+  FORNECIMENTO
+  SERVICO_ENGENHARIA
+  OBRA
+  LOCACAO
+  OUTRO
+}
+
+enum SituacaoContrato {
+  VIGENTE
+  SUSPENSO
+  ENCERRADO
+  RESCINDIDO
+}
+
+enum FuncaoContrato {
+  GESTOR
+  FISCAL_TECNICO
+  FISCAL_ADMINISTRATIVO
+  FISCAL_SETORIAL
+}
+
+enum TipoMarco {
+  PRORROGACAO
+  REPACTUACAO
+  REAJUSTE
+  TERMO_ADITIVO
+  APOSTILAMENTO
+  OUTRO
+}
+
+enum SituacaoMarco {
+  PREVISTO
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
+/// Contrato administrativo. Datas de calendário guardadas como DATE (sem fuso).
+model Contrato {
+  id                 String                 @id @default(cuid())
+  numero             String                 @unique // ex.: 12/2025
+  tipo               TipoContrato
+  objeto             String
+  fornecedorId       String?
+  fornecedor         Fornecedor?            @relation(fields: [fornecedorId], references: [id])
+  processo           String? // nº do processo no SEI
+  valorGlobal        Decimal?               @db.Decimal(14, 2)
+  valorMensal        Decimal?               @db.Decimal(14, 2)
+  assinadoEm         DateTime?              @db.Date
+  vigenciaInicio     DateTime               @db.Date
+  vigenciaFim        DateTime               @db.Date
+  prorrogavel        Boolean                @default(true)
+  /// Limite legal das prorrogações (ex.: 10 anos para serviços contínuos, Lei 14.133 art. 107).
+  vigenciaMaxima     DateTime?              @db.Date
+  /// Data-base da repactuação (acordo ou convenção coletiva) ou do orçamento, para o reajuste.
+  dataBase           DateTime?              @db.Date
+  indiceReajuste     String? // ex.: IPCA, IST
+  situacao           SituacaoContrato       @default(VIGENTE)
+  observacoes        String?
+  /// Tipo de lista no Contratos.gov.br (aba 1 do Instrumento de Cobrança).
+  tipoLista          TipoListaContratosGov?
+  /// Prazo de pagamento previsto no Termo de Referência, em dias (para conferir com a IN 77/2022).
+  prazoPagamentoDias Int?
+  responsaveis       ContratoResponsavel[]
+  marcos             ContratoMarco[]
+  itens              ContratoItem[]
+  empenhos           ContratoEmpenho[]
+  fiscalizacoes      Fiscalizacao[]
+  modelos            ModeloDocumento[]
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  createdById        String?
+
+  @@index([situacao, vigenciaFim])
+  @@map("ctr_contrato")
+}
+
+/// Gestores e fiscais designados (por portaria) para o contrato.
+model ContratoResponsavel {
+  id          String         @id @default(cuid())
+  contratoId  String
+  contrato    Contrato       @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  servidorId  String
+  servidor    Servidor       @relation(fields: [servidorId], references: [id])
+  funcao      FuncaoContrato
+  substituto  Boolean        @default(false)
+  portaria    String?
+  desde       DateTime?      @db.Date
+  ativo       Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  createdById String?
+
+  @@index([contratoId])
+  @@index([servidorId])
+  @@map("ctr_responsavel")
+}
+
+/// Datas importantes: prorrogações, repactuações, reajustes, aditivos e apostilamentos.
+model ContratoMarco {
+  id              String        @id @default(cuid())
+  contratoId      String
+  contrato        Contrato      @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  tipo            TipoMarco
+  titulo          String? // ex.: 2º Termo Aditivo
+  dataPrevista    DateTime      @db.Date
+  situacao        SituacaoMarco @default(PREVISTO)
+  /// Prorrogação concluída: nova data de fim da vigência.
+  novaVigenciaFim DateTime?     @db.Date
+  /// Repactuação ou reajuste: percentual concedido e novo valor mensal.
+  percentual      Decimal?      @db.Decimal(7, 4)
+  novoValorMensal Decimal?      @db.Decimal(14, 2)
+  documento       String? // nº do termo, apostila ou documento SEI
+  observacoes     String?
+  concluidoEm     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  createdById     String?
+
+  @@index([contratoId, dataPrevista])
+  @@index([situacao, dataPrevista])
+  @@map("ctr_marco")
+}
+
+enum TipoListaContratosGov {
+  FORNECIMENTO_BENS
+  LOCACOES
+  PEQUENOS_CREDORES
+  PRESTACAO_SERVICOS
+  REALIZACAO_OBRAS
+}
+
+/// Itens do contrato (os mesmos escolhidos na aba Itens do Instrumento de Cobrança).
+model ContratoItem {
+  id            String           @id @default(cuid())
+  contratoId    String
+  contrato      Contrato         @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  numero        Int // nº do item no contrato
+  descricao     String
+  unidade       String?
+  quantidade    Decimal          @db.Decimal(14, 4)
+  valorUnitario Decimal          @db.Decimal(14, 4)
+  ativo         Boolean          @default(true)
+  itensNota     ItemNotaFiscal[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  createdById   String?
+
+  @@index([contratoId])
+  @@map("ctr_item")
+}
+
+model ContratoEmpenho {
+  id          String   @id @default(cuid())
+  contratoId  String
+  contrato    Contrato @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  numero      String // ex.: 2026NE000123
+  subelemento String?
+  valor       Decimal  @db.Decimal(14, 2)
+  /// Saldo informado à mão (conferido em Ações › Empenhos no Contratos.gov.br).
+  saldo       Decimal? @db.Decimal(14, 2)
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  @@index([contratoId])
+  @@map("ctr_empenho")
+}
+
+enum StatusFiscalizacao {
+  RASCUNHO
+  NOTAS_CONFERIDAS
+  DOCUMENTOS_EM_REVISAO
+  PROVISORIO_ASSINADO
+  DEFINITIVO_ASSINADO
+  LANCADO_CONTRATOSGOV
+  CONCLUIDA
+}
+
+/// Fiscalização de um mês de referência (competência) de um contrato.
+model Fiscalizacao {
+  id                 String                @id @default(cuid())
+  contratoId         String
+  contrato           Contrato              @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  /// Mês principal, "2026-11".
+  competencia        String
+  /// Outros meses cobertos pelas mesmas notas (o Contratos.gov.br aceita mais de um).
+  competenciasExtras String[]              @default([])
+  status             StatusFiscalizacao    @default(RASCUNHO)
+  processoPagamento  String?
+  observacoes        String?
+  version            Int                   @default(1)
+  notas              NotaFiscal[]
+  eventos            FiscalizacaoEvento[]
+  documentos         DocumentoGerado[]
+  verificacoes       RespostaVerificacao[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  createdById        String?
+
+  @@unique([contratoId, competencia])
+  @@map("ctr_fiscalizacao")
+}
+
+model FiscalizacaoEvento {
+  id             String       @id @default(cuid())
+  fiscalizacaoId String
+  fiscalizacao   Fiscalizacao @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  tipo           String // criada, status, nota, glosa…
+  descricao      String
+  usuarioId      String?
+  createdAt      DateTime     @default(now())
+
+  @@index([fiscalizacaoId, createdAt])
+  @@map("ctr_fiscalizacao_evento")
+}
+
+enum TipoInstrumentoCobranca {
+  NFE // Nota Fiscal Eletrônica (material)
+  NFSE // Nota Fiscal de Serviço Eletrônica
+  FATURA
+  RECIBO
+  BOLETO
+  OUTRO
+}
+
+enum OrigemDadosNota {
+  XML
+  IA
+  MANUAL
+}
+
+enum StatusNota {
+  RASCUNHO
+  CONFIRMADA
+}
+
+/// Nota fiscal (ou outro documento de cobrança). Valores em centavos.
+model NotaFiscal {
+  id                  String                  @id @default(cuid())
+  fiscalizacaoId      String
+  fiscalizacao        Fiscalizacao            @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  arquivoId           String? // PDF ou imagem (Anexo)
+  xmlId               String? // XML (Anexo)
+  origem              OrigemDadosNota         @default(MANUAL)
+  tipoInstrumento     TipoInstrumentoCobranca
+  numero              String
+  serie               String?
+  chave               String? // 44 dígitos (NF-e) ou 50 (NFS-e nacional)
+  dataEmissao         DateTime                @db.Date
+  dataRecebimento     DateTime?               @db.Date
+  dataAteste          DateTime?               @db.Date
+  cnpjEmitente        String
+  cnpjTomador         String?
+  competencia         String? // "2026-11"
+  valorBruto          Int
+  juros               Int                     @default(0)
+  multa               Int                     @default(0)
+  status              StatusNota              @default(RASCUNHO)
+  confirmadaEm        DateTime?
+  confirmadaPorId     String?
+  lancadaContratosGov DateTime?               @db.Date
+  /// Dados como vieram do XML ou da IA, para comparar com o que o fiscal confirmou.
+  dadosOrigem         Json?
+  itens               ItemNotaFiscal[]
+  retencoes           RetencaoNota[]
+  glosas              Glosa[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  createdById         String?
+
+  @@index([fiscalizacaoId])
+  @@index([cnpjEmitente, numero])
+  @@map("ctr_nota")
+}
+
+model ItemNotaFiscal {
+  id             String        @id @default(cuid())
+  notaId         String
+  nota           NotaFiscal    @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  ordem          Int
+  descricao      String
+  unidade        String?
+  quantidade     Decimal       @db.Decimal(14, 4)
+  valorUnitario  Decimal       @db.Decimal(14, 4)
+  valorTotal     Int // centavos
+  contratoItemId String?
+  contratoItem   ContratoItem? @relation(fields: [contratoItemId], references: [id])
+  glosas         Glosa[]
+
+  @@index([notaId])
+  @@map("ctr_nota_item")
+}
+
+enum TipoRetencao {
+  INSS
+  IR
+  CSLL
+  PIS
+  COFINS
+  ISS
+  OUTRA
+}
+
+model RetencaoNota {
+  id     String       @id @default(cuid())
+  notaId String
+  nota   NotaFiscal   @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  tipo   TipoRetencao
+  valor  Int // centavos
+
+  @@index([notaId])
+  @@map("ctr_nota_retencao")
+}
+
+enum ModoGlosa {
+  VALOR
+  PERCENTUAL
+}
+
+/// Glosa sobre a nota ou sobre um item. O valor em centavos é sempre calculado no código.
+model Glosa {
+  id             String          @id @default(cuid())
+  notaId         String
+  nota           NotaFiscal      @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  itemId         String?
+  item           ItemNotaFiscal? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  modo           ModoGlosa
+  valorInformado Int? // centavos, quando modo = VALOR
+  percentual     Decimal?        @db.Decimal(7, 4)
+  valor          Int // centavos, resultado
+  motivo         String
+  fundamento     String? // cláusula, item do IMR, ocorrência
+  chamadoIds     String[]        @default([])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  createdById    String?
+
+  @@index([notaId])
+  @@map("ctr_glosa")
+}
+
+/// Configurações da fiscalização (uma linha, id "geral").
+model ConfiguracaoFiscalizacao {
+  id                     String   @id @default("geral")
+  /// Limite do art. 75, II, da Lei 14.133 (atualizado todo ano por decreto). Em centavos.
+  limitePequenosCredores Int
+  /// CNPJs do IFG aceitos como tomador nas notas (câmpus e reitoria). Vazio = não confere.
+  cnpjsTomador           String[] @default([])
+  /// Limite mensal de uso da IA, em tokens (entrada + saída). null = sem limite.
+  iaLimiteMensal         Int?
+  updatedAt              DateTime @updatedAt
+  updatedById            String?
+
+  @@map("ctr_configuracao")
+}
+
+/// Cada chamada à IA: para custo, limite mensal e auditoria. Não guarda a resposta (pode ter dados pessoais).
+model ExecucaoIA {
+  id            String   @id @default(cuid())
+  tarefa        String // "extracao-nota", "lista-verificacao"…
+  promptVersao  String
+  modelo        String
+  tokensEntrada Int      @default(0)
+  tokensSaida   Int      @default(0)
+  /// Custo estimado em milionésimos de dólar (tabela de preços no código).
+  custoMicroUsd Int      @default(0)
+  duracaoMs     Int
+  sucesso       Boolean
+  erro          String?
+  entidade      String?
+  entidadeId    String?
+  usuarioId     String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("ctr_execucao_ia")
+}
+
+// --- Modelos de documentos e documentos gerados ---------------------------------
+
+/**
+ * Tipo de documento: os do sistema têm código fixo (LISTA_VERIFICACAO, TRP, TRD, RELATORIO).
+ */
+model TipoDocumento {
+  id          String            @id @default(cuid())
+  codigo      String            @unique
+  nome        String
+  descricao   String?
+  sistema     Boolean           @default(false)
+  ativo       Boolean           @default(true)
+  modelos     ModeloDocumento[]
+  documentos  DocumentoGerado[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdById String?
+
+  @@map("ctr_tipo_documento")
+}
+
+enum EscopoModelo {
+  GERAL // todos os contratos
+  TIPO_CONTRATO
+  CONTRATO
+}
+
+/**
+ * Modelo de documento. Vale o mais específico: contrato > tipo de contrato > geral.
+ */
+model ModeloDocumento {
+  id               String                  @id @default(cuid())
+  tipoDocumentoId  String
+  tipoDocumento    TipoDocumento           @relation(fields: [tipoDocumentoId], references: [id])
+  nome             String
+  escopo           EscopoModelo            @default(GERAL)
+  tipoContrato     TipoContrato?
+  contratoId       String?
+  contrato         Contrato?               @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  ativo            Boolean                 @default(true)
+  versoes          ModeloVersao[]
+  itensVerificacao ItemVerificacaoModelo[]
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  createdById      String?
+
+  @@index([tipoDocumentoId])
+  @@map("ctr_modelo")
+}
+
+/**
+ * Versão de um modelo (.docx com marcadores {{campo}}). Documentos gerados guardam a versão usada.
+ */
+model ModeloVersao {
+  id               String            @id @default(cuid())
+  modeloId         String
+  modelo           ModeloDocumento   @relation(fields: [modeloId], references: [id], onDelete: Cascade)
+  numero           Int
+  arquivoId        String
+  /// Marcadores encontrados no arquivo.
+  marcadores       String[]          @default([])
+  /// Textos do documento original trocados por marcadores (para conferir que nada "herdou" do modelo).
+  trechosOriginais String[]          @default([])
+  observacao       String?
+  documentos       DocumentoGerado[]
+  createdAt        DateTime          @default(now())
+  createdById      String?
+
+  @@unique([modeloId, numero])
+  @@map("ctr_modelo_versao")
+}
+
+enum StatusDocumento {
+  RASCUNHO
+  APROVADO
+}
+
+/**
+ * Documento gerado para uma fiscalização (Lista de Verificação, termos, relatório).
+ */
+model DocumentoGerado {
+  id              String          @id @default(cuid())
+  fiscalizacaoId  String
+  fiscalizacao    Fiscalizacao    @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  tipoDocumentoId String
+  tipoDocumento   TipoDocumento   @relation(fields: [tipoDocumentoId], references: [id])
+  versaoId        String
+  versao          ModeloVersao    @relation(fields: [versaoId], references: [id])
+  /// Quem responde pelo documento (cada fiscal tem o seu Termo de Recebimento Provisório).
+  responsavelId   String?
+  responsavel     Servidor?       @relation(fields: [responsavelId], references: [id])
+  funcao          FuncaoContrato?
+  /// Valores usados no preenchimento (para refazer e auditar).
+  dados           Json
+  /// Textos livres editados pelo fiscal (resumo, ocorrências…), por campo.
+  textos          Json            @default("{}")
+  /// Resultado das conferências antes de liberar.
+  verificacoes    Json            @default("[]")
+  arquivoId       String?
+  status          StatusDocumento @default(RASCUNHO)
+  aprovadoPorId   String?
+  aprovadoEm      DateTime?
+  version         Int             @default(1)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  createdById     String?
+
+  @@index([fiscalizacaoId])
+  @@map("ctr_documento")
+}
+
+/// Item a verificar de um modelo de Lista de Verificação (a GEAD edita).
+model ItemVerificacaoModelo {
+  id          String          @id @default(cuid())
+  modeloId    String
+  modelo      ModeloDocumento @relation(fields: [modeloId], references: [id], onDelete: Cascade)
+  ordem       Int
+  pergunta    String
+  documento   String?
+  obrigatorio Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  createdById String?
+
+  @@index([modeloId])
+  @@map("ctr_item_verificacao")
+}
+
+enum ResultadoVerificacao {
+  CONFORME
+  NAO_CONFORME
+  NAO_SE_APLICA
+}
+
+/// Resposta de um item da Lista de Verificação no mês. A pergunta é copiada do modelo
+/// (se o modelo mudar depois, a lista do mês não muda). A IA sugere; o fiscal decide.
+model RespostaVerificacao {
+  id                 String                @id @default(cuid())
+  fiscalizacaoId     String
+  fiscalizacao       Fiscalizacao          @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  itemId             String?
+  ordem              Int
+  pergunta           String
+  documento          String?
+  obrigatorio        Boolean               @default(true)
+  sugestao           ResultadoVerificacao?
+  sugestaoObservacao String?
+  fonteAnexoId       String?
+  fontePagina        Int?
+  fonteTrecho        String?
+  resposta           ResultadoVerificacao?
+  observacao         String?
+  respondidoPorId    String?
+  respondidoEm       DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  createdById        String?
+
+  @@index([fiscalizacaoId])
+  @@map("ctr_resposta_verificacao")
+}
+
+/// Guia do Instrumento de Cobrança no Contratos.gov.br. Cada gravação é uma versão nova; vale a maior.
+/// É dado, não código: a GEAD ajusta quando o Contratos.gov.br mudar.
+model GuiaContratosGov {
+  id             String      @id @default(cuid())
+  versao         Int         @unique
+  conferidoEm    DateTime    @db.Date
+  linkManual     String
+  acesso         String
+  caminhoEmpenho String
+  alertas        String[]    @default([])
+  abas           String[]    @default([])
+  observacao     String?
+  campos         GuiaCampo[]
+  createdAt      DateTime    @default(now())
+  createdById    String?
+
+  @@map("ctr_guia")
+}
+
+model GuiaCampo {
+  id     String           @id @default(cuid())
+  guiaId String
+  guia   GuiaContratosGov @relation(fields: [guiaId], references: [id], onDelete: Cascade)
+  /// Número da aba (1 a 6), na ordem de `abas` do guia.
+  aba    Int
+  ordem  Int
+  rotulo String
+  /// De onde vem o valor (catálogo no código: guia/origens.ts).
+  origem String
+  ajuda  String?
+
+  @@index([guiaId])
+  @@map("ctr_guia_campo")
 }

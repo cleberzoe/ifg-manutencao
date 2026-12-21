@@ -6,34 +6,48 @@ import { useEffect, useState } from "react";
 /** Alto contraste e tema claro/escuro. Lembra a escolha no navegador. */
 export function Preferencias() {
   const [contraste, setContraste] = useState(false);
-  const [tema, setTema] = useState<"sistema" | "claro" | "escuro">("sistema");
+  const [escuro, setEscuro] = useState(false);
 
+  // Lê o que já está aplicado na página (o script do <head> aplica antes da pintura)
   useEffect(() => {
-    setContraste(localStorage.getItem("contraste") === "alto");
-    setTema((localStorage.getItem("tema") as typeof tema) ?? "sistema");
+    setContraste(document.documentElement.dataset.contraste === "alto");
+    setEscuro(temaEfetivo() === "escuro");
+    // Quem não escolheu segue o sistema: acompanha se o sistema mudar
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const seguir = () => {
+      if (!document.documentElement.dataset.tema) setEscuro(mq.matches);
+    };
+    mq.addEventListener("change", seguir);
+    return () => mq.removeEventListener("change", seguir);
   }, []);
 
-  useEffect(() => {
+  const alternarContraste = () => {
+    const novo = !contraste;
+    setContraste(novo);
     const r = document.documentElement;
-    if (contraste) r.dataset.contraste = "alto";
+    if (novo) r.dataset.contraste = "alto";
     else delete r.dataset.contraste;
-    localStorage.setItem("contraste", contraste ? "alto" : "normal");
-  }, [contraste]);
+    try {
+      localStorage.setItem("contraste", novo ? "alto" : "normal");
+    } catch {}
+  };
 
-  useEffect(() => {
-    const r = document.documentElement;
-    if (tema === "sistema") delete r.dataset.tema;
-    else r.dataset.tema = tema;
-    localStorage.setItem("tema", tema);
-  }, [tema]);
+  // Sempre troca para o oposto do que está na tela, inclusive quando o tema vem do sistema
+  const alternarTema = () => {
+    const novo = escuro ? "claro" : "escuro";
+    setEscuro(!escuro);
+    document.documentElement.dataset.tema = novo;
+    try {
+      localStorage.setItem("tema", novo);
+    } catch {}
+  };
 
-  const escuro = tema === "escuro";
   return (
     <div className="flex items-center gap-1">
       <button
         type="button"
         aria-pressed={contraste}
-        onClick={() => setContraste((v) => !v)}
+        onClick={alternarContraste}
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-bg-sutil"
         title="Alto contraste"
       >
@@ -43,7 +57,7 @@ export function Preferencias() {
       <button
         type="button"
         aria-pressed={escuro}
-        onClick={() => setTema(escuro ? "claro" : "escuro")}
+        onClick={alternarTema}
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-bg-sutil"
         title={escuro ? "Usar tema claro" : "Usar tema escuro"}
       >
@@ -52,6 +66,12 @@ export function Preferencias() {
       </button>
     </div>
   );
+}
+
+function temaEfetivo(): "claro" | "escuro" {
+  const t = document.documentElement.dataset.tema;
+  if (t === "claro" || t === "escuro") return t;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
 }
 
 /** Script inline para aplicar o tema antes da pintura (evita "piscar"). */

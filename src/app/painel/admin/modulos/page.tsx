@@ -36,7 +36,7 @@ export default async function Modulos() {
             <li key={m.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-borda bg-superficie p-4">
               <m.icone aria-hidden className="size-7 text-primaria" />
               <div className="min-w-60 flex-1">
-                <p className="font-bold">{m.nome}</p>
+                <p className="font-semibold">{m.nome}</p>
                 <p className="text-sm text-texto-suave">{m.descricao}</p>
               </div>
               {m.emBreve ? (
@@ -46,7 +46,7 @@ export default async function Modulos() {
                   <span className="text-sm font-semibold">{ativo ? "Ativo" : "Desativado"}</span>
                   <input type="hidden" name="id" value={m.id} />
                   <input type="hidden" name="ativo" value={ativo ? "0" : "1"} />
-                  <button type="submit" className="min-h-11 rounded-md border-2 border-primaria px-4 font-semibold text-primaria">
+                  <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">
                     {ativo ? "Desativar" : "Ativar"}<span className="sr-only"> {m.nome}</span>
                   </button>
                 </form>

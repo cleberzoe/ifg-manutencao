@@ -180,3 +180,220 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - Tudo é gravado numa única operação (`createMany`, ids gerados antes) para caber no tempo das
   transações do Neon mesmo com dezenas de ambientes, e fica registrado na auditoria como
   `duplicar`.
+
+## Tema claro, novo visual e Contratos (dez/2026)
+
+- **Tema claro:** o botão alternava entre "claro" e "escuro" a partir do que estava salvo, e não do
+  que estava na tela. Com o sistema operacional no modo escuro, o primeiro clique escolhia
+  "escuro" (nada mudava) e parecia não funcionar. Agora o botão sempre troca para o oposto do tema
+  visível, e quem nunca escolheu continua seguindo o sistema.
+- **Visual mais limpo:** fonte **Geist** (pacote `geist`, servida pelo próprio site, um arquivo
+  variável), cinzas neutros, bordas finas, títulos em seminegrito, sem sombras e com menos verde
+  (o verde do IFG fica em ações, links e na faixa do cabeçalho). Os campos usam um token próprio,
+  `--borda-controle`, para manter 3:1 de contraste da borda (WCAG 1.4.11). Os PDFs (placas e
+  relatórios) continuam com Open Sans, a fonte do manual da marca, para as placas já impressas
+  ficarem iguais às novas.
+- **Contratos** (`ctr_contrato`, `ctr_responsavel`, `ctr_marco`):
+  - Tipos conforme a Lei 14.133 e a IN 5/2017: serviço contínuo com ou sem dedicação exclusiva
+    de mão de obra, serviço por escopo, fornecimento (contínuo ou não), serviço de engenharia,
+    obra, locação e outro.
+  - Funções: gestor, fiscal técnico, fiscal administrativo e fiscal setorial, cada uma com
+    titular ou substituto, portaria e data. A designação aponta para o **servidor** (não para a
+    conta), para registrar quem ainda não usa o sistema. Se o servidor tem conta, ganha o papel
+    "Fiscal ou gestor de contrato" (só consulta) automaticamente.
+  - Prazos ("marcos"): prorrogação, repactuação, reajuste, termo aditivo, apostilamento e outro.
+    Repactuação para contratos com mão de obra exclusiva (data-base da convenção coletiva);
+    reajuste por índice para os demais (data do orçamento). Concluir uma prorrogação exige a nova
+    data e atualiza a vigência; concluir repactuação ou reajuste pode atualizar o valor mensal.
+    Em ambos os casos o próximo prazo do mesmo tipo é criado, respeitando o limite das
+    prorrogações e o fim da vigência.
+  - Datas de calendário em colunas `DATE` e mostradas em UTC, para não "voltar um dia" por causa
+    do fuso. "Hoje" segue o calendário de Brasília.
+  - Avisos (sino e push) para gestores e fiscais com conta 120, 90, 60, 30, 15 e 7 dias antes e no
+    dia, pela tarefa diária. Um aviso igual no mesmo dia não se repete (o servidor próprio roda a
+    tarefa a cada 6 horas).
+  - O modelo já guarda o que a fiscalização vai precisar (tipo, valor mensal, vigência, fiscais
+    por função) para os documentos de fiscalização com IA, tratados em outra frente.
+- Módulos ganharam `ordem` no manifesto: Manutenções aparece antes de Contratos no menu e na
+  visão geral.
+
+## Fiscalização de contratos – etapa 1: base (dez/2026)
+
+- **Regra de ouro:** nenhum valor calculado vem de IA. Glosa, líquido, somas e prazos são
+  calculados no código, em **centavos inteiros**, com arredondamento meio para cima (BigInt para
+  percentuais). Exemplo do critério de aceite: 3,5% de R$ 12.345,67 = R$ 432,10 de glosa e
+  R$ 11.913,57 líquido.
+- **Valor líquido** como o Contratos.gov.br: faturado + juros + multa − glosas. As retenções
+  (INSS, IR, CSLL, PIS, COFINS, ISS) ficam registradas, mas quem retém é o setor financeiro;
+  não entram no líquido do Instrumento de Cobrança.
+- **Prazos (IN SEGES/ME 77/2022, art. 7º):** 10 dias úteis para liquidar, contados do recebimento
+  da nota, e 10 dias úteis para pagar, contados da liquidação; metade (5 e 5) quando o valor da
+  contratação não passa do limite do art. 75, II, da Lei 14.133. **Interpretação adotada:** o
+  "valor da contratação" é o **valor global do contrato**. Sem valor global, usa o prazo cheio.
+  Sem data de ateste, o prazo de pagamento é contado do último dia para liquidar. O limite fica
+  na configuração (R$ 65.492,11 em 2026, Decreto 12.807/2025) porque muda todo ano.
+- **Dias úteis:** segunda a sexta, sem os feriados nacionais (datas fixas e Paixão de Cristo).
+  Carnaval e Corpus Christi são pontos facultativos e contam como dias úteis. Feriados locais
+  não entram.
+- **Prazo do Termo de Referência:** campo opcional no contrato (dias corridos). Se der uma data
+  diferente da IN 77, a nota mostra um alerta para o fiscal decidir.
+- **XML:** leitura determinística com `fast-xml-parser`, sem IA: NF-e (`nfeProc/NFe/infNFe`) e
+  NFS-e do padrão nacional (`NFSe/infNFSe` com a DPS). PIS e COFINS só contam como retidos quando
+  `tpRetPisCofins = 1`; ISS quando `tpRetISSQN` é 2 ou 3. Os dados lidos ficam em `dadosOrigem`
+  para comparar com o que o fiscal confirmou.
+- **Conferência:** erros bloqueiam a confirmação (CNPJ do emitente diferente da contratada,
+  soma dos itens diferente do bruto, chave da NF-e inválida, competência fora da vigência, nota
+  repetida). Alertas só avisam (tomador fora da lista, item sem associação, competência de
+  outro mês). Qualquer edição ou glosa volta a nota para "a conferir".
+- **Etapas:** rascunho → notas conferidas → documentos em revisão → provisório assinado →
+  definitivo assinado → lançado no Contratos.gov.br → concluída, um passo por vez, com controle
+  de versão (duas pessoas não avançam ao mesmo tempo). Notas e glosas só mudam em "rascunho".
+- **Acesso:** permissão **e** designação no contrato. O papel de fiscal ganhou ver, editar,
+  receber definitivo e usar IA, mas só vale nos contratos em que a pessoa está designada. Quem
+  tem "Gestão de contratos" vê e edita todos. O **recebimento definitivo** exige designação como
+  **gestor** do contrato (resposta da GEAD: cada fiscal tem seu próprio Termo de Recebimento
+  Provisório; o definitivo é gerado e assinado pelo gestor). Os arquivos das notas só são
+  servidos a quem pode ver a fiscalização daquele contrato; XML sempre como download.
+- **Arquivos:** até 4 MB por arquivo, porque a Vercel limita o corpo da requisição a 4,5 MB. O
+  envio direto para o Blob (para PDFs maiores) fica para a etapa da IA.
+- **Processo eletrônico:** o câmpus usa o **SUAP**. Os textos para colar no processo (etapa 3)
+  serão formatados para o editor do SUAP.
+
+## Fiscalização de contratos – etapa 2: leitura de notas com IA (dez/2026)
+
+- **XML primeiro, IA só para PDF e foto.** A IA (Claude, pelo SDK oficial `@anthropic-ai/sdk`, só
+  no servidor) transcreve os campos com **saída estruturada** (esquema Zod). O código converte e
+  confere tudo de novo: valores em texto viram centavos, CNPJ e chave precisam ter o número certo
+  de dígitos, datas precisam existir. O que vier em formato errado fica vazio, nunca é "corrigido".
+  Somas, glosa, líquido e prazos continuam calculados só no código.
+- **Modelo:** `claude-sonnet-5-5` (variável `IA_MODELO`), esforço médio. Com recuperação
+  automática no servidor da Anthropic (`fallbacks: "default"`) se um filtro de segurança recusar.
+  O SDK repete sozinho em 429, 529 e erros de rede (2 vezes, com espera crescente); cada tentativa
+  tem 75 s. Falha vira a mensagem "Não consegui ler esta nota agora. Você pode preencher os campos
+  à mão." e o PDF abre ao lado do formulário.
+- **Tempo da Vercel:** no Hobby, uma função pode durar até 300 s. A tela manda **um arquivo por
+  chamada**, mostra "Lendo 2 de 3…" e a página da fiscalização declara `maxDuration = 300`.
+- **Envio direto ao Blob:** na Vercel, PDFs e fotos vão do navegador direto ao Vercel Blob
+  (privado), até 20 MB, com token emitido só para quem pode editar aquela fiscalização e só na
+  pasta `contratos/notas/`. O servidor confere tamanho e tipo no próprio Blob antes de registrar.
+  Fora da Vercel (disco ou MinIO), o arquivo passa pelo servidor, até 10 MB. O XML (até 1 MB)
+  sempre passa pelo servidor.
+- **Confiança por campo:** a IA classifica cada campo como alta, média ou baixa. Média e baixa
+  aparecem em amarelo ao lado do campo. Sem CNPJ do emitente legível, a nota nasce com o da
+  contratada marcado como baixa confiança. Sem número ou data de emissão, a nota não é criada e
+  o fiscal digita ao lado do documento.
+- **Item do contrato:** sugerido por valor unitário igual (até 1 centavo) e por palavras em comum
+  na descrição. É só sugestão; o fiscal troca na edição.
+- **Registro e limite:** cada chamada grava tarefa, versão do prompt, modelo, tokens, custo
+  estimado (tabela de preços no código), duração, quem pediu e se deu certo. A resposta não é
+  guardada. O limite mensal é em **tokens** (não em reais, para não depender de câmbio); ao
+  atingir, a leitura para e o fluxo segue à mão.
+- **LGPD e sigilo:** só o arquivo da nota vai para a IA. Na primeira vez, a tela explica o que é
+  enviado e pede que folhas de pagamento e documentos com CPF e salário de terceirizados não sejam
+  enviados para leitura automática (mascarar CPF dentro de um PDF não é confiável). Base legal:
+  execução de políticas públicas e cumprimento de obrigação legal da administração (LGPD, art. 7º,
+  II e III, e art. 23), no limite do necessário para fiscalizar o contrato (art. 6º, III). Os
+  arquivos são privados e servidos por `/api/arquivos/[id]` com conferência de acesso.
+- **Instruções escondidas:** o prompt do sistema diz que o documento é dado, nunca instrução, e a
+  resposta só pode sair no formato do esquema. Mesmo assim, nada que a IA devolve é usado sem a
+  conferência do código e a confirmação do fiscal.
+- **Testes:** a leitura é testada com respostas simuladas (nenhuma chamada real à API nos testes).
+
+## Fiscalização de contratos – etapa 3: modelos e documentos (dez/2026)
+
+- **SUAP** é o sistema de processo eletrônico do câmpus (resposta da GEAD). O botão “Copiar para
+  o SUAP” copia o documento como HTML (com texto simples de reserva), que o editor do SUAP aceita
+  ao colar. Não há integração direta com o SUAP.
+- **Quem assina cada termo** (resposta da GEAD): cada fiscal tem o seu Termo de Recebimento
+  Provisório; o Definitivo é gerado e aprovado pelo gestor do contrato. Regras no código:
+  o provisório só pode ser gerado por quem está designado como fiscal (técnico, administrativo ou
+  setorial) e é dele; para avançar a “Recebimento provisório assinado” precisa existir ao menos um
+  provisório e todos os gerados precisam estar aprovados (um fiscal ausente não trava o mês); o
+  definitivo só pode ser gerado nessa etapa, com todos os provisórios aprovados, por quem tem a
+  permissão `contratos.fiscalizacao.receber-definitivo` e está designado como gestor
+  (Decreto nº 11.246/2022, alterado pelo Decreto nº 13.031/2026). Depois do recebimento
+  definitivo, nenhum documento é gerado de novo sem voltar a etapa.
+- **Modelos em .docx com docxtemplater** (marcadores `{{campo}}`, listas `{{#notas}}…{{/notas}}`).
+  O preenchimento é só do código: a IA nunca escreve valores. Cabeçalho, rodapé e tabelas são
+  preservados (testado). Versões: cada documento gerado guarda a versão do modelo e os dados de
+  entrada.
+- **Marcação de documento real:** a IA (prompt `marcacao-modelo/1`) recebe só o texto e a lista de
+  campos e devolve trecho → campo. O código descarta trecho que não existe no texto e campo fora do
+  catálogo, e nada é aplicado sem a pessoa marcar a linha. Sem IA, a pessoa indica os trechos à mão.
+  Os trechos originais ficam guardados para a conferência de “valor herdado”.
+- **Conferências antes de aprovar:** marcador sem valor, sobra de `{{`, valor líquido das notas e
+  mês de referência ausentes, texto do modelo original no resultado são **erros** (bloqueiam a
+  aprovação); número de outro contrato e textos livres em branco são **alertas**.
+- **Textos livres com IA** (prompt `textos-documento/1`): vai à IA só contrato, objeto, empresa,
+  mês, números e valores das notas e glosas, já calculados. Sem CPF, SIAPE, nomes de fiscais ou
+  arquivos. Se o texto citar alguma quantia que não esteja nos dados enviados, ele é descartado.
+  A IA só preenche campos em branco; o trecho sugerido aparece destacado até ser editado.
+- **PDF pelo navegador:** a página de impressão (`/api/contratos/documentos/[id]/imprimir`)
+  abre o diálogo de impressão em A4; “Salvar como PDF” gera o arquivo. Converter .docx em PDF no
+  servidor exigiria LibreOffice, que não roda na Vercel Hobby.
+- Modelos e documentos gerados são privados, servidos por `/api/arquivos/[id]` com a mesma
+  conferência de acesso da fiscalização (modelos: quem consulta contratos ou gerencia modelos).
+- O seed (demonstração e dados iniciais de produção) cria os quatro tipos de documento e um
+  modelo padrão de cada, sem mexer em modelos que já existam.
+- O uso de IA em leitura de notas, marcação e textos agora exige também a permissão
+  `contratos.ia.usar`; sem ela, tudo segue no modo manual.
+
+## Fiscalização de contratos – etapa 4: Lista de Verificação com IA (dez/2026)
+
+- **Itens no modelo, cópia no mês:** os itens ficam no modelo de Lista de Verificação
+  (`ctr_item_verificacao`). Ao abrir a lista do mês, eles são copiados para
+  `ctr_resposta_verificacao`; mudar o modelo depois não altera meses já abertos. Modelo sem itens
+  usa a lista padrão do tipo de contrato. O seed cria variações por tipo (dedicação exclusiva,
+  fornecimento, fornecimento contínuo) e a geral, com itens baseados nos modelos da AGU e do
+  Compras.gov.br.
+- **Um documento por chamada da IA** (prompt `verificacao-documentos/1`), com o progresso na tela:
+  cabe no limite de 300 s da Vercel Hobby mesmo com muitos documentos.
+- **Toda sugestão tem fonte:** página e trecho copiado do documento. O código descarta sugestão sem
+  página válida, sem trecho ou para item inexistente; o item fica “a verificar pelo fiscal”.
+  “Não conforme” de um documento não é apagado por “conforme” de outro. A IA nunca preenche a
+  resposta final: o botão “Usar as sugestões” só marca na tela, e o fiscal salva.
+- **LGPD:** folhas e comprovantes podem ter CPF e salário de terceirizados. Não há como mascarar
+  dentro do PDF antes do envio sem OCR próprio; por isso: aviso na primeira vez recomendando enviar
+  guias, certidões e resumos em vez da folha completa; o prompt proíbe reproduzir CPF e salários; o
+  código mascara qualquer CPF nas observações e trechos guardados; a resposta completa da IA não é
+  guardada. Base legal: execução de contrato e cumprimento de obrigação legal de fiscalização (LGPD,
+  art. 7º, II e III, e art. 23), com o mínimo de dados necessário (art. 6º, III).
+- A Lista gerada usa as respostas do fiscal. Item obrigatório sem resposta (ou lista não respondida)
+  é **erro** na conferência e bloqueia a aprovação do documento. Salvar as respostas gera a Lista de
+  novo, se ela ainda estiver em revisão.
+- A lista fica aberta até o recebimento provisório. Lista de Verificação e Relatório são um por mês
+  (quem gera de novo passa a responder por eles); o termo provisório continua um por fiscal.
+
+## Fiscalização de contratos – etapa 5: guia do Contratos.gov.br (dez/2026)
+
+- **O guia é dado:** abas, campos, ajudas, alertas, caminho de acesso e link do manual ficam em
+  `ctr_guia` e `ctr_guia_campo`, editáveis em Contratos › Guia do Contratos.gov.br. Cada gravação
+  cria uma versão (com a data de conferência); vale a mais recente. A versão 1 vem do seed, montada
+  com os tutoriais de 2025 e 2026 (UFJF, UFSM, INPE, IFES) e o manual oficial: 6 abas.
+- **De onde vem cada valor** é escolhido numa lista fechada de origens no código
+  (`guia/origens.ts`), para que um campo editado nunca mostre um valor calculado errado. Todos os
+  valores são os mesmos da tela da nota e dos termos (glosa, líquido, prazos da IN 77/2022).
+- Formatação do Contratos.gov.br: datas dd/mm/aaaa; valores com vírgula decimal, separador de
+  milhar e sem símbolo de moeda; quantidades e valores unitários sem separador de milhar.
+- **Referência:** com um só mês, o valor é o total faturado; com meses extras, o guia pede para
+  dividir conforme a nota (o sistema não inventa a divisão).
+- **Data de liquidação:** data do ateste da nota ou, sem ela, a da aprovação do Termo de
+  Recebimento Definitivo. **Atestado por:** quem aprovou o definitivo (ou o gestor titular).
+- Sem automação do site do governo: o guia é para copiar e conferir; quem lança é o fiscal, que
+  marca a nota como lançada com a data.
+
+## Fiscalização de contratos – etapa 6: acabamento (dez/2026)
+
+- **Minhas pendências** (página e cartão no painel): calculadas a cada acesso a partir das
+  designações ativas da pessoa, sem tabela própria. Grupos: notas a conferir, Lista de Verificação,
+  o próprio termo provisório, definitivo (gestor) e notas a lançar (fiscal técnico ou gestor).
+- **Avisos por etapa:** notas conferidas → fiscais; provisório assinado → gestor; definitivo
+  assinado → fiscal técnico. Só ao avançar, e nunca para quem fez a mudança.
+- **Consumo da IA:** por uso no mês (chamadas, chamadas sem resposta útil, tokens, custo) e por mês
+  nos últimos seis, somados a partir de `ctr_execucao_ia`.
+- **Ficou de fora, de propósito:** sugestão de fundamentação de glosa pela IA (o resumo de
+  ocorrências dos documentos já cobre o texto, e o fundamento depende do contrato e do IMR, que o
+  fiscal conhece) e o vínculo de glosa com chamados de manutenção na tela (o campo existe no banco
+  para uso futuro).
+- Acessibilidade: todas as telas novas passam no axe (WCAG 2.2 AA) nos testes de ponta a ponta, no
+  tema claro e, para as listas e configurações, no escuro.

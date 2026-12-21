@@ -32,13 +32,13 @@ export default async function Ordem({ params }: PageProps<"/painel/manutencao/or
             {o.observacao && (<><dt className="text-texto-suave">Observação</dt><dd>{o.observacao}</dd></>)}
             {o.servico.descricao && (<><dt className="text-texto-suave">Sobre o serviço</dt><dd>{o.servico.descricao}</dd></>)}
           </dl>
-          <h2 className="mb-2 font-bold">Checklist</h2>
+          <h2 className="mb-2 font-semibold">Checklist</h2>
           <ChecklistOrdem pode={u.pode(P.osExecutar) && o.status !== "CANCELADA"} itens={o.checklist.map((c) => ({ id: c.id, texto: c.texto, feito: c.feito, quem: c.feitoPorId ? (nome.get(c.feitoPorId) ?? null) : null }))} />
         </section>
         <aside className="flex flex-col gap-4">
           {u.pode(P.osExecutar) && (
             <section className="rounded-lg border border-borda bg-superficie p-4">
-              <h2 className="mb-3 font-bold">Atualizar</h2>
+              <h2 className="mb-3 font-semibold">Atualizar</h2>
               <FormularioOrdem id={o.id} version={o.version} status={o.status} podeGerenciar={u.pode(P.agendaGerenciar)} previstaPara={paraInputLocal(o.previstaPara)} />
             </section>
           )}

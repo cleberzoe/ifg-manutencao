@@ -5,7 +5,7 @@ import { Preferencias } from "./preferencias";
 export function CabecalhoPublico() {
   return (
     <header className="border-b border-borda bg-superficie">
-      <div className="h-1.5 bg-ifg-verde" aria-hidden />
+      <div className="h-0.5 bg-ifg-verde" aria-hidden />
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-2">
         <Link href="/" className="no-underline" aria-label="Página inicial – Gerência de Administração">
           <Marca className="h-11 w-auto" />

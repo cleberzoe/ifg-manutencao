@@ -43,12 +43,12 @@ const MAX_FOTOS = 3;
 /** Placa do local: repete o visual da placa física onde está o QR code. */
 function PlacaLocal({ local, onTrocar }: { local: OpcaoLocal; onTrocar: () => void }) {
   return (
-    <div className="flex items-stretch overflow-hidden rounded-lg border-2 border-borda bg-superficie">
+    <div className="flex items-stretch overflow-hidden rounded-lg border border-borda-controle bg-superficie">
       <div className="w-2 shrink-0 bg-ifg-verde" aria-hidden />
       <div className="flex flex-1 flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
           <p className="text-sm text-texto-suave">{local.caminho.split(" › ").slice(0, -1).join(" › ") || "Câmpus"}</p>
-          <p className="text-xl leading-tight font-bold">{local.nome}</p>
+          <p className="text-xl leading-tight font-semibold">{local.nome}</p>
           <p className="mt-1 text-sm font-semibold text-texto-suave tabular-nums">{local.codigo}</p>
         </div>
         <button type="button" onClick={onTrocar} className="min-h-11 rounded-md px-3 font-semibold text-link underline underline-offset-4 hover:bg-bg-sutil">
@@ -97,7 +97,7 @@ function EscolherLocal({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Busque: sala 201, banheiro, biblioteca…"
-          className="min-h-12 w-full rounded-md border-2 border-borda bg-superficie pr-3 pl-10 text-base"
+          className="min-h-12 w-full rounded-md border border-borda-controle bg-superficie pr-3 pl-10 text-base"
           autoComplete="off"
         />
       </div>
@@ -151,7 +151,7 @@ function EscolherLocal({
             onChange={(e) => onTextoLivre(e.target.value)}
             maxLength={150}
             placeholder="Ex.: corredor entre o Bloco B e a cantina"
-            className="min-h-12 rounded-md border-2 border-borda bg-superficie px-3"
+            className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3"
           />
         </div>
       )}
@@ -312,7 +312,7 @@ export function FormularioAviso({
       {erroGeral && <Aviso tipo="erro">{erroGeral}</Aviso>}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 flex items-center gap-2 text-lg font-bold">
+        <legend className="mb-3 flex items-center gap-2 text-lg font-semibold">
           <MapPin aria-hidden className="size-5 text-primaria" /> Onde?
         </legend>
         {local && !trocandoLocal ? (
@@ -343,7 +343,7 @@ export function FormularioAviso({
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-lg font-bold">O que aconteceu?</legend>
+        <legend className="mb-3 text-lg font-semibold">O que aconteceu?</legend>
         <div role="radiogroup" aria-label="Tipo do problema" data-campo="categoriaId" tabIndex={-1} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {categorias.map((c) => {
             const marcado = categoriaId === c.id;
@@ -358,7 +358,7 @@ export function FormularioAviso({
                   setErros((e) => ({ ...e, categoriaId: "" }));
                 }}
                 className={cn(
-                  "relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border-2 p-3 text-center font-semibold transition-colors",
+                  "relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center font-semibold transition-colors",
                   marcado ? "border-primaria bg-primaria-sutil text-primaria" : "border-borda bg-superficie hover:border-primaria",
                 )}
               >
@@ -378,8 +378,8 @@ export function FormularioAviso({
       </fieldset>
 
       {mostrarParecidos && (
-        <section aria-live="polite" className="rounded-lg border-2 border-info bg-info-sutil p-4 text-info">
-          <h2 className="font-bold">Já recebemos um aviso parecido</h2>
+        <section aria-live="polite" className="rounded-lg border border-info bg-info-sutil p-4 text-info">
+          <h2 className="font-semibold">Já recebemos um aviso parecido</h2>
           <p className="text-sm">Quer apenas confirmar que o problema continua? Isso ajuda a equipe a priorizar.</p>
           <ul className="mt-3 flex flex-col gap-2">
             {parecidos.map((p) => (
@@ -404,7 +404,7 @@ export function FormularioAviso({
       {!mostrarParecidos && (
         <>
           <fieldset className="flex flex-col gap-4">
-            <legend className="mb-3 text-lg font-bold">Conte o que viu</legend>
+            <legend className="mb-3 text-lg font-semibold">Conte o que viu</legend>
             <div className="flex flex-col gap-1">
               <label htmlFor="descricao" className="font-semibold">
                 Descrição <span className="font-normal text-texto-suave">(pode deixar em branco se enviar foto)</span>
@@ -419,7 +419,7 @@ export function FormularioAviso({
                 placeholder="Ex.: a torneira da pia do meio não para de pingar"
                 aria-invalid={erros.descricao ? true : undefined}
                 aria-describedby={erros.descricao ? "erro-descricao" : undefined}
-                className="min-h-24 rounded-md border-2 border-borda bg-superficie px-3 py-2 aria-[invalid=true]:border-perigo"
+                className="min-h-24 rounded-md border border-borda-controle bg-superficie px-3 py-2 aria-[invalid=true]:border-perigo"
               />
               {erros.descricao && (
                 <p id="erro-descricao" className="text-sm font-semibold text-perigo" role="alert">
@@ -471,13 +471,13 @@ export function FormularioAviso({
 
             <label
               className={cn(
-                "flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border-2 p-3",
+                "flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3",
                 urgente ? "border-perigo bg-perigo-sutil text-perigo" : "border-borda",
               )}
             >
               <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-[var(--color-vermelho-700)]" />
               <span>
-                <span className="flex items-center gap-1 font-bold">
+                <span className="flex items-center gap-1 font-semibold">
                   <TriangleAlert aria-hidden className="size-5" /> É urgente ou há risco
                 </span>
                 <span className="block text-sm">Fio exposto, vazamento grande, algo que pode machucar alguém.</span>
@@ -493,13 +493,13 @@ export function FormularioAviso({
                 <label htmlFor="nome" className="font-semibold">
                   Seu nome
                 </label>
-                <input id="nome" name="nome" autoComplete="name" maxLength={120} className="min-h-12 rounded-md border-2 border-borda bg-superficie px-3" />
+                <input id="nome" name="nome" autoComplete="name" maxLength={120} className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3" />
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor="contato" className="font-semibold">
                   E-mail ou telefone
                 </label>
-                <input id="contato" name="contato" autoComplete="email" maxLength={120} className="min-h-12 rounded-md border-2 border-borda bg-superficie px-3" />
+                <input id="contato" name="contato" autoComplete="email" maxLength={120} className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3" />
               </div>
             </div>
           </details>
@@ -511,7 +511,7 @@ export function FormularioAviso({
           </div>
 
           {verificacao && (
-            <div className="flex flex-col gap-1 rounded-lg border-2 border-alerta bg-alerta-sutil p-4">
+            <div className="flex flex-col gap-1 rounded-lg border border-alerta bg-alerta-sutil p-4">
               <label htmlFor="verificacao" className="font-semibold text-alerta">
                 Verificação: {verificacao.pergunta}
               </label>
@@ -520,7 +520,7 @@ export function FormularioAviso({
                 inputMode="numeric"
                 value={respostaVerificacao}
                 onChange={(e) => setRespostaVerificacao(e.target.value)}
-                className="min-h-12 max-w-32 rounded-md border-2 border-borda bg-superficie px-3"
+                className="min-h-12 max-w-32 rounded-md border border-borda-controle bg-superficie px-3"
               />
             </div>
           )}
@@ -549,7 +549,7 @@ function TelaResultado({ resultado, tituloRef }: { resultado: Resultado; tituloR
     return (
       <section className="flex flex-col gap-4">
         <WifiOff aria-hidden className="size-12 text-alerta" />
-        <h1 ref={tituloRef} tabIndex={-1} className="text-[1.75rem] font-bold">
+        <h1 ref={tituloRef} tabIndex={-1} className="text-[1.75rem] font-semibold">
           Sem internet agora. Seu aviso ficou guardado.
         </h1>
         <p className="text-texto-suave">
@@ -567,7 +567,7 @@ function TelaResultado({ resultado, tituloRef }: { resultado: Resultado; tituloR
   return (
     <section className="flex flex-col gap-5">
       <CheckCircle2 aria-hidden className="size-14 text-primaria" />
-      <h1 ref={tituloRef} tabIndex={-1} className="text-[1.75rem] leading-tight font-bold">
+      <h1 ref={tituloRef} tabIndex={-1} className="text-[1.75rem] leading-tight font-semibold">
         {resultado.tipo === "enviado" ? "Aviso enviado. Obrigado!" : "Obrigado por confirmar!"}
       </h1>
       <p className="text-lg text-texto-suave">
@@ -575,11 +575,11 @@ function TelaResultado({ resultado, tituloRef }: { resultado: Resultado; tituloR
           ? "A equipe da Gerência de Administração já recebeu. Guarde o número abaixo para acompanhar."
           : "Registramos que o problema continua. Você pode acompanhar pelo mesmo protocolo."}
       </p>
-      <div className="flex items-stretch overflow-hidden rounded-lg border-2 border-primaria">
+      <div className="flex items-stretch overflow-hidden rounded-lg border border-primaria">
         <div className="w-2 bg-ifg-verde" aria-hidden />
         <div className="flex-1 p-4">
           <p className="text-sm text-texto-suave">Número do protocolo</p>
-          <p className="text-[2rem] leading-tight font-bold tracking-tight tabular-nums">{protocolo}</p>
+          <p className="text-[2rem] leading-tight font-semibold tracking-tight tabular-nums">{protocolo}</p>
         </div>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">

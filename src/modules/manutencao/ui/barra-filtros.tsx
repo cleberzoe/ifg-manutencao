@@ -3,7 +3,7 @@ import { PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_STATUS, STATUS } from "../regras
 
 type SP = Record<string, string | string[] | undefined>;
 const um = (v: SP[string]) => (typeof v === "string" ? v : "");
-const sel = "min-h-11 rounded-md border-2 border-borda bg-superficie px-2";
+const sel = "min-h-11 rounded-md border border-borda-controle bg-superficie px-2";
 
 /** Filtros da lista (formulário GET: o endereço pode ser favoritado e compartilhado). */
 export function BarraFiltros({

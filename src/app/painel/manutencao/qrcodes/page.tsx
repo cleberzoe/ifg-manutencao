@@ -28,13 +28,13 @@ export default async function QrCodes() {
       <section className="mb-8 flex flex-wrap items-center gap-6 rounded-lg border border-borda bg-superficie p-4">
         <div className="size-28 shrink-0 bg-white p-1" dangerouslySetInnerHTML={{ __html: svgGenerico }} aria-hidden />
         <div className="min-w-60 flex-1">
-          <h2 className="font-bold">QR code geral (sem local)</h2>
+          <h2 className="font-semibold">QR code geral (sem local)</h2>
           <p className="text-sm text-texto-suave">Para murais, site e redes sociais. A pessoa escolhe o local no formulário.</p>
           <p className="mt-1 text-sm font-semibold">{base}/avisar</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {(["A4", "A5", "A6"] as const).map((t) => (
-            <a key={t} href={`/api/manutencao/placas?generico=1&tamanho=${t}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-primaria px-4 font-semibold text-primaria no-underline">
+            <a key={t} href={`/api/manutencao/placas?generico=1&tamanho=${t}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-primaria px-4 font-semibold text-primaria no-underline">
               <Printer aria-hidden className="size-5" /> Placa {t}
             </a>
           ))}
@@ -46,7 +46,7 @@ export default async function QrCodes() {
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1 font-semibold">Tamanho da placa</legend>
             {TAMANHOS_PLACA.map((t) => (
-              <label key={t} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 border-borda px-3 has-checked:border-primaria has-checked:bg-primaria-sutil">
+              <label key={t} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-borda-controle px-3 has-checked:border-primaria has-checked:bg-primaria-sutil">
                 <input type="radio" name="tamanho" value={t} defaultChecked={t === "A6"} className="size-4 accent-[var(--primaria)]" />
                 {t} ({DESCRICAO_TAMANHO[t]})
               </label>
@@ -99,7 +99,7 @@ function SelecaoLocais({
                     {l.nome}
                   </label>
                 ) : (
-                  <span className={cn("flex min-h-11 items-center font-bold")} style={{ paddingLeft: `${l.nivel * 1.25}rem` }}>
+                  <span className={cn("flex min-h-11 items-center font-semibold")} style={{ paddingLeft: `${l.nivel * 1.25}rem` }}>
                     <IconeQr aria-hidden className="mr-2 size-4 text-texto-suave" />
                     {l.nome}
                   </span>

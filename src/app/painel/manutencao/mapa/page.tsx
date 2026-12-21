@@ -36,7 +36,7 @@ export default async function Mapa() {
           const total = itens.reduce((s, l) => s + (n.get(l.id) ?? 0), 0);
           return (
             <section key={bloco.id} aria-labelledby={`b-${bloco.id}`} className="rounded-lg border border-borda bg-superficie p-4">
-              <h2 id={`b-${bloco.id}`} className="mb-3 flex items-baseline justify-between font-bold">
+              <h2 id={`b-${bloco.id}`} className="mb-3 flex items-baseline justify-between font-semibold">
                 {bloco.nome}
                 <Link href={`/painel/manutencao/chamados?local=${bloco.id}`} className="text-sm font-semibold">{total} aberto(s)</Link>
               </h2>
@@ -54,7 +54,7 @@ export default async function Mapa() {
                         )}
                       >
                         <span className="leading-tight">{l.nome}</span>
-                        <span className="font-bold tabular-nums">{q} <span className="sr-only">chamado(s) aberto(s){(u.get(l.id) ?? 0) > 0 ? ", com alta prioridade" : ""}</span></span>
+                        <span className="font-semibold tabular-nums">{q} <span className="sr-only">chamado(s) aberto(s){(u.get(l.id) ?? 0) > 0 ? ", com alta prioridade" : ""}</span></span>
                       </Link>
                     </li>
                   );

@@ -45,24 +45,24 @@ export function ListaChamados({ linhas, podeMassa, tecnicos }: { linhas: LinhaCh
       {estado.erro && <Aviso tipo="erro" className="mb-3">{estado.erro}</Aviso>}
       {estado.ok && estado.mensagem && <Aviso tipo="sucesso" className="mb-3">{estado.mensagem}</Aviso>}
       {podeMassa && marcados.size > 0 && (
-        <div className="sticky top-[66px] z-10 mb-3 flex flex-wrap items-center gap-3 rounded-lg border-2 border-primaria bg-superficie p-3">
+        <div className="sticky top-[66px] z-10 mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-primaria bg-superficie p-3">
           <span className="font-semibold">{marcados.size} marcado(s)</span>
           {[...marcados].map((id) => (
             <input key={id} type="hidden" name="ids" value={id} />
           ))}
           <label htmlFor="acao-massa" className="sr-only">Ação</label>
-          <select id="acao-massa" name="acao" value={tipoAcao} onChange={(e) => setTipoAcao(e.target.value)} className="min-h-11 rounded-md border-2 border-borda bg-superficie px-2">
+          <select id="acao-massa" name="acao" value={tipoAcao} onChange={(e) => setTipoAcao(e.target.value)} className="min-h-11 rounded-md border border-borda-controle bg-superficie px-2">
             <option value="status">Mudar status para</option>
             <option value="atribuir">Atribuir a</option>
           </select>
           {tipoAcao === "status" ? (
-            <select name="para" aria-label="Novo status" className="min-h-11 rounded-md border-2 border-borda bg-superficie px-2">
+            <select name="para" aria-label="Novo status" className="min-h-11 rounded-md border border-borda-controle bg-superficie px-2">
               {STATUS.filter((s) => !["RECUSADO", "DUPLICADO", "AGENDADO"].includes(s)).map((s) => (
                 <option key={s} value={s}>{ROTULO_STATUS[s]}</option>
               ))}
             </select>
           ) : (
-            <select name="usuarioId" aria-label="Técnico" className="min-h-11 rounded-md border-2 border-borda bg-superficie px-2">
+            <select name="usuarioId" aria-label="Técnico" className="min-h-11 rounded-md border border-borda-controle bg-superficie px-2">
               {tecnicos.map((t) => (
                 <option key={t.id} value={t.id}>{t.nome}</option>
               ))}

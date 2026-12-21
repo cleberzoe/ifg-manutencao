@@ -15,11 +15,11 @@ const estilo: Record<Tipo, { classe: string; Icone: typeof Info; rotulo: string 
 export function Aviso({ tipo = "info", titulo, children, className }: { tipo?: Tipo; titulo?: string; children?: ReactNode; className?: string }) {
   const { classe, Icone, rotulo } = estilo[tipo];
   return (
-    <div role={tipo === "erro" ? "alert" : "status"} className={cn("flex gap-3 rounded-md border-l-4 p-4", classe, className)}>
+    <div role={tipo === "erro" ? "alert" : "status"} className={cn("flex gap-3 rounded-lg border-l-[3px] px-4 py-3", classe, className)}>
       <Icone aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="text-sm leading-relaxed">
         <span className="sr-only">{rotulo}: </span>
-        {titulo && <p className="font-bold">{titulo}</p>}
+        {titulo && <p className="font-semibold">{titulo}</p>}
         {children}
       </div>
     </div>

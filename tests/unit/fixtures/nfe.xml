@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe><infNFe Id="NFe52261299988877000108550010000012341000000014" versao="4.00">
+    <ide><cUF>52</cUF><mod>55</mod><serie>1</serie><nNF>12341</nNF><dhEmi>2026-12-05T14:00:00-03:00</dhEmi></ide>
+    <emit><CNPJ>99988877000108</CNPJ><xNome>Exemplo</xNome></emit>
+    <dest><CNPJ>99966655000186</CNPJ></dest>
+    <det nItem="1"><prod><cProd>1</cProd><xProd>Lampada LED tubular 18W</xProd><uCom>UN</uCom><qCom>40.0000</qCom><vUnCom>12.5000</vUnCom><vProd>500.00</vProd></prod></det>
+    <det nItem="2"><prod><cProd>2</cProd><xProd>Reator eletronico 2x32W</xProd><uCom>UN</uCom><qCom>10.0000</qCom><vUnCom>35.9000</vUnCom><vProd>359.00</vProd></prod></det>
+    <total><ICMSTot><vProd>859.00</vProd><vNF>859.00</vNF></ICMSTot></total>
+  </infNFe></NFe>
+</nfeProc>

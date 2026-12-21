@@ -42,6 +42,8 @@ export interface ModuleManifest {
   emBreve?: boolean;
   /** Para módulos "em breve": o que está previsto, mostrado na página do módulo. */
   previsto?: string[];
+  /** Posição no menu e na visão geral (menor primeiro). Padrão: 100. */
+  ordem?: number;
   /** Rota base da área interna (ex.: "/painel/manutencao"). */
   rotaBase: string;
   menu: ItemMenu[];

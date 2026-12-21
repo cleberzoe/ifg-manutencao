@@ -11,9 +11,12 @@ O primeiro módulo é **Manutenções**:
 - **Agenda** e **serviços preventivos** recorrentes, com ordens de serviço e checklist.
 - **Solicitação de materiais** com análise e aprovação pela GEAD.
 - **Painel** com indicadores e **relatórios** em CSV e PDF.
+- **Contratos:** tipo, número, vigência, prazos de prorrogação, repactuação e reajuste,
+  gestores, fiscais técnicos, administrativos e setoriais, com avisos 120, 90, 60, 30, 15 e 7
+  dias antes de cada prazo.
 
-Também tem a estrutura para os próximos módulos: Atas de registro de preços, Contratos,
-Orçamento e Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`](docs/decisoes.md).
+Também tem a estrutura para os próximos módulos: Atas de registro de preços, Orçamento e
+Almoxarifado. As decisões de projeto estão em [`docs/decisoes.md`](docs/decisoes.md).
 
 ---
 
@@ -291,6 +294,82 @@ Com a conta de administrador:
 4. **Manutenções › Categorias e prazos:** ajuste os tipos de problema e os prazos de atendimento.
 5. **Manutenções › QR codes e placas:** imprima as placas (veja abaixo).
 6. **Administração › Fornecedores:** cadastre as terceirizadas, se houver.
+7. **Contratos:** dê a você mesmo o papel **Gestão de contratos** em Pessoas e papéis. Depois,
+   em **Contratos › Novo contrato**, informe tipo, número, empresa, vigência e valores. Ao salvar,
+   o sistema já cria os prazos de prorrogação (no fim da vigência) e de repactuação ou reajuste
+   (no aniversário da data-base). Na página do contrato, designe gestores e fiscais: quem tem
+   conta no sistema passa a ver os contratos e recebe os avisos de prazo. Ao registrar uma
+   prorrogação como concluída, informe a nova data: a vigência é atualizada e a próxima
+   prorrogação já fica prevista.
+8. **Contratos › Configurar fiscalização:** confira o limite do art. 75, II, da Lei 14.133
+   (R$ 65.492,11 em 2026, muda todo ano) e cadastre os CNPJs do IFG aceitos como tomador nas
+   notas. Na página de cada contrato, cadastre os **itens** e os **empenhos**.
+9. **Fiscalização do mês:** na página do contrato, gestores e fiscais designados abrem o mês de
+   referência. Em **Enviar notas**, escolha um ou vários arquivos: o XML (NF-e ou NFS-e do padrão
+   nacional) é lido sem IA; PDF e foto são lidos pela IA, se ela estiver ligada, ou abrem ao lado
+   do formulário para digitar. Também dá para digitar a nota do zero. O sistema confere CNPJ do emitente e do tomador, soma dos
+   itens, competência, chave da NF-e e nota repetida, calcula glosas (em reais ou percentual),
+   o valor líquido e os prazos de liquidação e pagamento da IN 77/2022 em dias úteis. O fiscal
+   confere cada nota e avança as etapas. O recebimento definitivo só pode ser registrado pelo
+   gestor designado no contrato. Quem não está designado só vê a fiscalização se tiver o papel
+   **Gestão de contratos**.
+10. **Lista de Verificação:** na fiscalização, **Responder a Lista de Verificação**. Envie os
+   documentos do mês (certidões, SICAF, guias de FGTS e INSS, folha, comprovantes). Com a IA ligada,
+   cada documento é conferido ao ser enviado e os itens ganham uma sugestão (conforme, não conforme
+   ou não se aplica) com o arquivo, a página e o trecho de onde ela veio; sem fonte, o item fica “a
+   verificar”. O fiscal marca a resposta final de cada item; “não conforme” pede observação. Os
+   itens vêm do modelo de Lista que vale para o contrato (há variações para dedicação exclusiva e
+   fornecimento) e podem ser editados em **Modelos de documentos**.
+11. **Minhas pendências:** cada gestor ou fiscal vê no painel e em **Contratos › Minhas
+   pendências** o que está esperando por ele: notas a conferir, Lista de Verificação, o seu termo
+   provisório, o definitivo (gestor) e notas a lançar no Contratos.gov.br. O sistema também avisa
+   (sino e notificação no celular) quando as notas são conferidas, quando o provisório é assinado e
+   quando o definitivo é assinado.
+12. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
+   fiscalização. O sistema preenche a Lista de Verificação, o Relatório e o **Termo de
+   Recebimento Provisório de cada fiscal** (cada um gera e aprova o seu) com os dados do contrato
+   e das notas conferidas. Na revisão, escreva os textos (resumo, ocorrências, conclusão) ou peça
+   uma sugestão à IA, confira os avisos e aprove. Baixe em Word, use **Imprimir ou salvar em PDF**
+   ou **Copiar para o SUAP** e cole no documento eletrônico do SUAP com Ctrl+V. Com os provisórios
+   aprovados, avance para “Recebimento provisório assinado”: só então o **gestor do contrato**
+   gera e aprova o **Termo de Recebimento Definitivo**.
+
+### Atualizar o guia do Contratos.gov.br
+
+Cada nota conferida tem o link **Guia para lançar no Contratos.gov.br**: uma página para deixar
+aberta ao lado do site do governo, com o caminho até o Instrumento de cobrança e, aba por aba, o
+valor exato de cada campo (datas em dd/mm/aaaa, valores com vírgula e sem “R$”) com botão de
+copiar. No fim, **Copiar tudo** gera um resumo para conferência e **Marcar como lançada** registra
+a data. O sistema não preenche o site do governo: quem lança é o fiscal.
+
+Quando o Contratos.gov.br mudar, a gestão de contratos ajusta em **Contratos › Guia do
+Contratos.gov.br**, sem programador: nomes das abas e dos campos, ordem, textos de ajuda, alertas,
+caminho de acesso e link do manual. Em “Valor mostrado”, escolha de onde vem o valor de cada campo
+(número da nota, glosa, empenhos, prazo de pagamento…). Cada gravação cria uma versão nova, com a
+data em que foi conferida.
+
+### Enviar e marcar modelos de documentos
+
+Em **Contratos › Modelos de documentos** (papel Gestão de contratos) ficam os modelos em Word.
+O sistema já vem com um modelo padrão de cada tipo. Para usar os modelos da GEAD:
+
+1. Escolha o tipo (Lista de Verificação, termos, relatório ou um tipo novo), dê um nome e diga
+   para quais contratos ele vale: todos, um tipo de contrato ou um contrato. Vale sempre o mais
+   específico.
+2. Envie o `.docx`. Há dois jeitos:
+   - **Modelo com marcadores:** escreva no Word os campos entre chaves duplas, como
+     `{{contrato_numero}}` ou `{{mes_referencia}}`. A lista completa, com exemplos, está no fim
+     da tela. Para a tabela de notas, ponha `{{#notas}}` no começo e `{{/notas}}` no fim de uma
+     linha da tabela. Marcadores com nome errado aparecem em amarelo.
+   - **Documento real de um mês anterior:** envie como está. Na página do modelo, clique em
+     **Sugerir trechos com IA** (ou **Indicar trecho à mão**), confira cada trecho e o campo,
+     marque os que devem virar marcador e grave. O sistema cria uma nova versão com os
+     marcadores, mantendo tabelas, cabeçalho e rodapé, e guarda os textos originais para avisar
+     se algum deles aparecer num documento gerado.
+3. Para mudar um modelo, envie uma nova versão. Documentos já gerados continuam com a versão que
+   usaram.
+4. Nos modelos de **Lista de Verificação**, a seção **Itens a verificar** define as perguntas, o
+   documento esperado e se o item é obrigatório. Cada mês copia os itens quando a lista é aberta.
 
 Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
 “Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).
@@ -334,6 +413,24 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `BLOB_READ_WRITE_TOKEN` | criada pela Vercel | Fotos no Vercel Blob (privado) |
 | `DATABASE_URL_UNPOOLED` | criada pela Vercel | Conexão direta usada nas migrations |
 | `TEMPO_REAL` | não | `sse` (na hora) ou `consulta` (a cada 10 s). Padrão: `consulta` na Vercel, `sse` no resto |
+| `ANTHROPIC_API_KEY` | não | Liga a leitura de notas em PDF e foto pela IA (Claude). Sem ela, tudo funciona à mão |
+| `IA_MODELO`, `IA_MODELO_SIMPLES` | não | Modelos da IA. Padrão: `claude-sonnet-5-5` e `claude-haiku-5-5` |
+
+### Ligar a leitura de notas por IA
+
+1. Crie uma conta no [Console da Anthropic](https://platform.claude.com), cadastre a forma de
+   pagamento da instituição e gere uma chave em **API keys**.
+2. Na Vercel, em **Settings › Environment Variables**, crie `ANTHROPIC_API_KEY` com a chave
+   (no servidor próprio, ponha no `.env`). Publique de novo.
+3. Em **Contratos › Configurar fiscalização**, defina o **limite mensal da IA, em tokens**. Uma
+   nota de uma página usa cerca de 5 mil tokens; 2.000.000 por mês dão umas 400 notas. A mesma
+   tela mostra o consumo do mês por uso (leitura de notas, Lista de Verificação, marcação de
+   modelos, textos dos documentos), o histórico dos últimos meses e o custo estimado.
+4. Quem usa a IA precisa da permissão “Usar a IA” (já vem no papel de fiscal). Sem a chave ou sem
+   a permissão, tudo funciona à mão.
+
+A IA só transcreve os campos. Somas, glosas, líquido e prazos são sempre calculados pelo sistema,
+e a nota só vale depois que o fiscal confere e confirma.
 
 ---
 
@@ -415,7 +512,7 @@ Cada módulo é uma pasta em `src/modules/<id>/`. O núcleo não precisa ser alt
 4. Rode `npm run dev`: o registro de módulos é atualizado sozinho, o menu aparece e os papéis
    são criados no banco. Ative o módulo em **Administração › Módulos**.
 
-Atas, Contratos, Orçamento e Almoxarifado já têm a pasta com o manifesto marcado como
+Atas, Orçamento e Almoxarifado já têm a pasta com o manifesto marcado como
 `emBreve: true`: basta tirar essa marca quando houver telas.
 
 ---
@@ -442,6 +539,6 @@ Para medir com o Lighthouse: `npm run build && npm start` e
 
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL 16 · Auth.js ·
 MinIO (S3) · Server-Sent Events + LISTEN/NOTIFY · PWA com Web Push · pdf-lib · Docker Compose +
-Caddy. Fonte Open Sans servida localmente. Barra do Governo Federal e VLibras incluídas.
+Caddy. Fonte Geist servida pelo próprio site (Open Sans continua nos PDFs). Barra do Governo Federal e VLibras incluídas.
 
 As marcas oficiais do IFG ainda são provisórias: veja [`public/marca/LEIAME.md`](public/marca/LEIAME.md).

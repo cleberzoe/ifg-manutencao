@@ -9,11 +9,16 @@ export async function register() {
   }
   // Na Vercel não há servidor contínuo: a tarefa diária fica em /api/cron/diario (vercel.json)
   if (process.env.VERCEL) return;
-  // Gera as ordens de serviço preventivas agora e a cada 6 horas; limpa eventos antigos
+  // Gera as ordens preventivas e avisa prazos de contratos agora e a cada 6 horas; limpa eventos antigos
   const { gerarOrdens } = await import("@/modules/manutencao/servicos/agenda");
   const { limparEventosAntigos } = await import("@/core/tempo-real");
+  const { avisarPrazosContratos } = await import("@/modules/contratos/servicos/alertas");
+  const { modulosAtivos } = await import("@/core/modules/registro");
   const rodar = () => {
     gerarOrdens().catch((e) => console.error("[agenda] Falha ao gerar ordens:", e));
+    modulosAtivos()
+      .then((a) => (a.includes("contratos") ? avisarPrazosContratos() : 0))
+      .catch((e) => console.error("[contratos] Falha ao avisar prazos:", e));
     limparEventosAntigos().catch(() => {});
   };
   setTimeout(rodar, 5_000);

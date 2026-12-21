@@ -4,10 +4,10 @@ import Script from "next/script";
 export function BarraGov() {
   return (
     <>
-      <div id="barra-brasil" className="min-h-8 bg-[#f1f1f1] dark:bg-cinza-900">
+      <div id="barra-brasil" className="min-h-8 bg-neutro-sutil">
         <ul id="menu-barra-temp" className="m-0 list-none px-4 py-1 text-xs">
           <li>
-            <a href="https://www.gov.br/" lang="pt-br" className="text-cinza-700 dark:text-cinza-200">
+            <a href="https://www.gov.br/" lang="pt-br" className="text-texto-suave">
               gov.br – Governo Federal
             </a>
           </li>

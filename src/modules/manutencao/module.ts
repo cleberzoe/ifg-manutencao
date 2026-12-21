@@ -10,6 +10,7 @@ export default definirModulo({
   descricao: "Avisos da comunidade, chamados, agenda, serviços preventivos e materiais.",
   icone: Wrench,
   ativoPorPadrao: true,
+  ordem: 10,
   rotaBase: "/painel/manutencao",
   menu: [
     { rotulo: "Painel", href: "/painel/manutencao", icone: BarChart3, permissao: P.relatorioVer },

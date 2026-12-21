@@ -31,7 +31,7 @@ export default async function EditarPessoa({ params }: PageProps<"/painel/admin/
       />
       {s.usuario && (
         <section className="mt-10 border-t-2 border-borda pt-6">
-          <h2 className="mb-2 text-lg font-bold">Senha de acesso</h2>
+          <h2 className="mb-2 text-lg font-semibold">Senha de acesso</h2>
           <RedefinirSenha contaId={s.usuario.id} />
         </section>
       )}

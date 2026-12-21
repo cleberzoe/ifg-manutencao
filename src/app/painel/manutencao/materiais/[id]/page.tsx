@@ -41,7 +41,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
         <div className="flex flex-col gap-6">
           <section className="overflow-x-auto rounded-lg border border-borda bg-superficie">
             <table className="w-full text-left">
-              <caption className="px-4 pt-3 text-left font-bold">Itens</caption>
+              <caption className="px-4 pt-3 text-left font-semibold">Itens</caption>
               <thead className="border-b border-borda text-sm">
                 <tr><th scope="col" className="px-4 py-2">Descrição</th><th scope="col" className="px-4 py-2 text-right">Qtd.</th><th scope="col" className="px-4 py-2">Un.</th><th scope="col" className="px-4 py-2 text-right">Valor est.</th><th scope="col" className="px-4 py-2">CATMAT</th></tr>
               </thead>
@@ -56,7 +56,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
                   </tr>
                 ))}
               </tbody>
-              {total > 0 && <tfoot><tr><td colSpan={3} className="px-4 py-2 text-right font-semibold">Total estimado</td><td className="px-4 py-2 text-right font-bold tabular-nums">{brl.format(total)}</td><td /></tr></tfoot>}
+              {total > 0 && <tfoot><tr><td colSpan={3} className="px-4 py-2 text-right font-semibold">Total estimado</td><td className="px-4 py-2 text-right font-semibold tabular-nums">{brl.format(total)}</td><td /></tr></tfoot>}
             </table>
           </section>
           <section className="rounded-lg border border-borda bg-superficie p-4">
@@ -69,7 +69,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
             </dl>
           </section>
           <section>
-            <h2 className="mb-3 text-lg font-bold">Histórico</h2>
+            <h2 className="mb-3 text-lg font-semibold">Histórico</h2>
             <ol className="flex flex-col gap-2">
               {s.eventos.map((e) => (
                 <li key={e.id} className="rounded-lg border border-borda bg-superficie p-3">

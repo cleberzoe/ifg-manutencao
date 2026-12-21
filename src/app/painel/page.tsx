@@ -33,7 +33,7 @@ export default async function VisaoGeral() {
         )}
         {secoes.map((s) => (
           <section key={s.id} aria-labelledby={`sec-${s.id}`}>
-            <h2 id={`sec-${s.id}`} className="mb-3 text-lg font-bold">
+            <h2 id={`sec-${s.id}`} className="mb-3 text-lg font-semibold">
               {s.nome}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -41,7 +41,7 @@ export default async function VisaoGeral() {
                 const corpo = (
                   <>
                     <span className="text-sm text-texto-suave">{c.titulo}</span>
-                    <span className="text-[2rem] leading-tight font-bold tabular-nums">{c.valor}</span>
+                    <span className="text-[2rem] leading-tight font-semibold tabular-nums">{c.valor}</span>
                     {c.descricao && <span className="text-sm text-texto-suave">{c.descricao}</span>}
                   </>
                 );
