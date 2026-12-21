@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronDown, FileUp, PenLine } from "lucide-react";
+import { Check, ChevronDown, FileUp, ListChecks, PenLine } from "lucide-react";
 import { db } from "@/core/db";
 import { BotaoLink } from "@/ui/components/botao";
 import { TituloPagina } from "@/ui/components/titulo";
@@ -263,6 +263,11 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
           <p className="mt-1 text-sm text-texto-suave">
             Os valores vêm das notas conferidas. Cada fiscal gera e aprova o seu Termo de Recebimento Provisório; o definitivo é do gestor do contrato.
           </p>
+          <div className="mt-4">
+            <BotaoLink href={`${base}/verificacao`} variante="secundario">
+              <ListChecks aria-hidden className="size-4" /> {acesso.editar ? "Responder a Lista de Verificação" : "Ver a Lista de Verificação"}
+            </BotaoLink>
+          </div>
           {!docsLiberados ? (
             <p className="mt-4">Os documentos ficam disponíveis depois que as notas forem conferidas.</p>
           ) : (

@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { Document, Packer, Paragraph, TextRun } from "docx";
 import { entrar, semViolacoes } from "./apoio";
 
+const PDF =
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+
 /** Abre a fiscalização de um mês ainda sem fiscalização no contrato 08/2024 (o teste pode rodar várias vezes). */
 async function abrirMesLivre(page: Page) {
   await page.goto("/painel/contratos");
@@ -54,6 +57,27 @@ test("termos: cada fiscal aprova o seu provisório e o gestor gera o definitivo"
   // O fiscal não vê o botão do definitivo
   await expect(fiscal.getByRole("button", { name: "Gerar Termo de Recebimento Definitivo" })).toHaveCount(0);
 
+  // Lista de Verificação em modo manual: documento enviado, respostas do fiscal
+  await fiscal.getByRole("link", { name: "Responder a Lista de Verificação" }).click();
+  await expect(fiscal.getByRole("heading", { name: "Lista de Verificação" })).toBeVisible();
+  await fiscal.getByLabel("Documentos do mês").setInputFiles({ name: "cnd-federal.pdf", mimeType: "application/pdf", buffer: Buffer.from(PDF) });
+  await fiscal.getByRole("button", { name: "Enviar documentos" }).click();
+  await expect(fiscal.getByText("cnd-federal.pdf: enviado.")).toBeVisible();
+  await expect(fiscal.getByRole("link", { name: /cnd-federal\.pdf/ })).toBeVisible();
+  const itens = fiscal.locator("fieldset");
+  const total = await itens.count();
+  expect(total).toBeGreaterThan(5);
+  for (let i = 0; i < total; i++) await itens.nth(i).getByLabel("Conforme", { exact: true }).check();
+  await itens.nth(1).getByLabel("Não conforme").check();
+  await fiscal.getByRole("button", { name: "Salvar respostas" }).click();
+  await expect(fiscal.getByText("Explique o que não está conforme.")).toBeVisible();
+  await itens.nth(1).getByLabel(/Observação/).fill("CND trabalhista vencida em 10/11/2026; empresa notificada.");
+  await fiscal.getByRole("button", { name: "Salvar respostas" }).click();
+  await expect(fiscal.getByText(/Respostas salvas\./)).toBeVisible();
+  await expect(fiscal.getByText(`${total} de ${total} itens respondidos`, { exact: false })).toBeVisible();
+  await semViolacoes(fiscal);
+  await fiscal.goto(fiscalizacao);
+
   await fiscal.getByRole("button", { name: "Gerar documentos do mês" }).click();
   await expect(fiscal.getByText(/Gerados: Lista/)).toBeVisible({ timeout: 30_000 });
   await expect(fiscal.getByText(/Bruno Técnico \(fiscal técnico\): em revisão/)).toBeVisible();
@@ -76,6 +100,15 @@ test("termos: cada fiscal aprova o seu provisório e o gestor gera o definitivo"
   await expect(doc.getByText("Os serviços de limpeza foram prestados conforme o contrato.")).toBeVisible();
   await fiscal.getByRole("button", { name: "Aprovar documento" }).click();
   await expect(fiscal.getByRole("heading", { name: "Aprovado" })).toBeVisible();
+
+  // A Lista gerada traz as respostas do fiscal e passa nas conferências
+  const urlTrp = fiscal.url();
+  await fiscal.goto(fiscalizacao);
+  await fiscal.getByRole("link", { name: "Lista de Verificação", exact: true }).click();
+  await expect(fiscal.locator(".documento").getByText("Não conforme")).toBeVisible();
+  await expect(fiscal.locator(".documento").getByText("CND trabalhista vencida em 10/11/2026; empresa notificada.")).toBeVisible();
+  await expect(fiscal.getByText("Conferências sem pendências", { exact: false })).toBeVisible();
+  await fiscal.goto(urlTrp);
 
   // Impressão: página só com o documento
   const impressao = await fiscal.request.get(`/api/contratos/documentos/${fiscal.url().split("/").pop()}/imprimir`);

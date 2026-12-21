@@ -313,7 +313,14 @@ Com a conta de administrador:
    confere cada nota e avança as etapas. O recebimento definitivo só pode ser registrado pelo
    gestor designado no contrato. Quem não está designado só vê a fiscalização se tiver o papel
    **Gestão de contratos**.
-10. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
+10. **Lista de Verificação:** na fiscalização, **Responder a Lista de Verificação**. Envie os
+   documentos do mês (certidões, SICAF, guias de FGTS e INSS, folha, comprovantes). Com a IA ligada,
+   cada documento é conferido ao ser enviado e os itens ganham uma sugestão (conforme, não conforme
+   ou não se aplica) com o arquivo, a página e o trecho de onde ela veio; sem fonte, o item fica “a
+   verificar”. O fiscal marca a resposta final de cada item; “não conforme” pede observação. Os
+   itens vêm do modelo de Lista que vale para o contrato (há variações para dedicação exclusiva e
+   fornecimento) e podem ser editados em **Modelos de documentos**.
+11. **Documentos do mês:** depois de “Notas conferidas”, use **Gerar documentos do mês** na
    fiscalização. O sistema preenche a Lista de Verificação, o Relatório e o **Termo de
    Recebimento Provisório de cada fiscal** (cada um gera e aprova o seu) com os dados do contrato
    e das notas conferidas. Na revisão, escreva os textos (resumo, ocorrências, conclusão) ou peça
@@ -342,6 +349,8 @@ O sistema já vem com um modelo padrão de cada tipo. Para usar os modelos da GE
      se algum deles aparecer num documento gerado.
 3. Para mudar um modelo, envie uma nova versão. Documentos já gerados continuam com a versão que
    usaram.
+4. Nos modelos de **Lista de Verificação**, a seção **Itens a verificar** define as perguntas, o
+   documento esperado e se o item é obrigatório. Cada mês copia os itens quando a lista é aberta.
 
 Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inicial” (ou
 “Instalar app”) no menu do navegador e ativar as notificações na página de **Notificações** (sino).

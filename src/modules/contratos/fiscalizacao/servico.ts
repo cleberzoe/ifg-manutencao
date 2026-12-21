@@ -163,6 +163,7 @@ export const LIMITE_ARQUIVO_SERVIDOR = process.env.VERCEL ? 4 * 1024 * 1024 : 10
 export const LIMITE_ARQUIVO_DIRETO = 20 * 1024 * 1024;
 export const MIMES_ARQUIVO = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 export const PREFIXO_NOTAS = "contratos/notas/";
+export const PREFIXO_VERIFICACAO = "contratos/verificacao/";
 
 /** O envio direto ao Blob só existe quando o sistema usa o Vercel Blob. */
 export const envioDiretoDisponivel = () => !!process.env.BLOB_READ_WRITE_TOKEN;
@@ -185,8 +186,8 @@ async function guardarArquivo(arquivo: File, notaEntidadeId: string, usuarioId: 
 export type ArquivoRecebido = { arquivo: File } | { chave: string; nome: string };
 
 /** Registra um arquivo enviado direto ao Blob, conferindo pasta, tamanho e tipo no próprio Blob. */
-async function registrarEnviado(chave: string, nome: string, entidade: string, entidadeId: string, usuarioId: string) {
-  if (!envioDiretoDisponivel() || !chave.startsWith(PREFIXO_NOTAS) || chave.includes("..")) throw new ErroValidacao({ arquivo: "Arquivo inválido. Envie de novo." });
+async function registrarEnviado(chave: string, nome: string, entidade: string, entidadeId: string, usuarioId: string, prefixo = PREFIXO_NOTAS) {
+  if (!envioDiretoDisponivel() || !chave.startsWith(prefixo) || chave.includes("..")) throw new ErroValidacao({ arquivo: "Arquivo inválido. Envie de novo." });
   if (await db.anexo.findUnique({ where: { chave } })) throw new ErroValidacao({ arquivo: "Este arquivo já foi usado. Envie de novo." });
   const { head } = await import("@vercel/blob");
   const info = await head(chave).catch(() => null);
@@ -198,8 +199,8 @@ async function registrarEnviado(chave: string, nome: string, entidade: string, e
   });
 }
 
-async function receberArquivo(r: ArquivoRecebido, entidade: string, entidadeId: string, usuarioId: string) {
-  if ("chave" in r) return registrarEnviado(r.chave, r.nome, entidade, entidadeId, usuarioId);
+export async function receberArquivo(r: ArquivoRecebido, entidade: string, entidadeId: string, usuarioId: string, prefixo = PREFIXO_NOTAS) {
+  if ("chave" in r) return registrarEnviado(r.chave, r.nome, entidade, entidadeId, usuarioId, prefixo);
   if (!MIMES_ARQUIVO.includes(r.arquivo.type)) throw new ErroValidacao({ arquivo: "Envie a nota em PDF ou imagem (JPG, PNG)." });
   return guardarArquivo(r.arquivo, entidadeId, usuarioId, undefined, entidade);
 }
@@ -256,7 +257,7 @@ async function itensParaSugestao(fiscalizacaoId: string): Promise<ItemContratoSu
 }
 
 /** Foto grande é reduzida antes de ir para a IA (menos tokens, dentro do limite de imagem da API). */
-async function prepararParaIA(dados: Buffer, mime: string) {
+export async function prepararParaIA(dados: Buffer, mime: string) {
   if (!mime.startsWith("image/")) return { dados, mime };
   const sharp = (await import("sharp")).default;
   const reduzida = await sharp(dados).rotate().resize(2000, 2000, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();

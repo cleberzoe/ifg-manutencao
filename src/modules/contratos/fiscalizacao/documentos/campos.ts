@@ -117,6 +117,8 @@ export const CAMPOS_TEXTO = CAMPOS.filter((c) => c.texto).map((c) => c.chave);
 
 export const marcadoresDesconhecidos = (marcadores: string[]) => marcadores.filter((m) => !NOMES_CAMPOS.has(m));
 
+const RESULTADO = { CONFORME: "Conforme", NAO_CONFORME: "Não conforme", NAO_SE_APLICA: "Não se aplica" } as const;
+
 const juntar = (l: string[]) => (l.length <= 1 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} e ${l.at(-1)}`);
 
 /**
@@ -135,6 +137,7 @@ export async function montarDados(fiscalizacaoId: string, opts: { responsavelId?
         },
       },
       notas: { where: { status: "CONFIRMADA" }, orderBy: { dataEmissao: "asc" }, include: { glosas: { orderBy: { createdAt: "asc" } } } },
+      verificacoes: { orderBy: { ordem: "asc" } },
     },
   });
   const c = f.contrato;
@@ -197,7 +200,10 @@ export async function montarDados(fiscalizacaoId: string, opts: { responsavelId?
     valor_liquido_extenso: reaisPorExtenso(soma.liquido),
     glosas,
     glosas_texto: glosas.length ? glosas.map((g) => `Glosa de ${g.valor} na nota ${g.nota}: ${g.motivo}${g.fundamento ? ` (${g.fundamento})` : ""}.`).join(" ") : "Não houve glosa.",
-    itens_verificacao: itensVerificacaoPadrao(c.tipo).map((i) => ({ pergunta: i.pergunta, documento: i.documento, resultado: "A verificar", observacao: "" })),
+    // Respostas do fiscal; sem lista iniciada, os itens padrão do tipo "a verificar"
+    itens_verificacao: f.verificacoes.length
+      ? f.verificacoes.map((v) => ({ pergunta: v.pergunta, documento: v.documento ?? "", resultado: v.resposta ? RESULTADO[v.resposta] : "A verificar", observacao: v.observacao ?? "" }))
+      : itensVerificacaoPadrao(c.tipo).map((i) => ({ pergunta: i.pergunta, documento: i.documento, resultado: "A verificar", observacao: "" })),
     empenhos_lista: juntar(c.empenhos.map((e) => e.numero)),
     processo_pagamento: f.processoPagamento ?? "",
     data_hoje: formatarDia(dia),

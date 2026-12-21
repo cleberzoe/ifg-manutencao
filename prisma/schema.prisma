@@ -846,22 +846,23 @@ enum StatusFiscalizacao {
 
 /// Fiscalização de um mês de referência (competência) de um contrato.
 model Fiscalizacao {
-  id                 String               @id @default(cuid())
+  id                 String                @id @default(cuid())
   contratoId         String
-  contrato           Contrato             @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  contrato           Contrato              @relation(fields: [contratoId], references: [id], onDelete: Cascade)
   /// Mês principal, "2026-11".
   competencia        String
   /// Outros meses cobertos pelas mesmas notas (o Contratos.gov.br aceita mais de um).
-  competenciasExtras String[]             @default([])
-  status             StatusFiscalizacao   @default(RASCUNHO)
+  competenciasExtras String[]              @default([])
+  status             StatusFiscalizacao    @default(RASCUNHO)
   processoPagamento  String?
   observacoes        String?
-  version            Int                  @default(1)
+  version            Int                   @default(1)
   notas              NotaFiscal[]
   eventos            FiscalizacaoEvento[]
   documentos         DocumentoGerado[]
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
+  verificacoes       RespostaVerificacao[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
   createdById        String?
 
   @@unique([contratoId, competencia])
@@ -1074,19 +1075,20 @@ enum EscopoModelo {
  * Modelo de documento. Vale o mais específico: contrato > tipo de contrato > geral.
  */
 model ModeloDocumento {
-  id              String         @id @default(cuid())
-  tipoDocumentoId String
-  tipoDocumento   TipoDocumento  @relation(fields: [tipoDocumentoId], references: [id])
-  nome            String
-  escopo          EscopoModelo   @default(GERAL)
-  tipoContrato    TipoContrato?
-  contratoId      String?
-  contrato        Contrato?      @relation(fields: [contratoId], references: [id], onDelete: Cascade)
-  ativo           Boolean        @default(true)
-  versoes         ModeloVersao[]
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  createdById     String?
+  id               String                  @id @default(cuid())
+  tipoDocumentoId  String
+  tipoDocumento    TipoDocumento           @relation(fields: [tipoDocumentoId], references: [id])
+  nome             String
+  escopo           EscopoModelo            @default(GERAL)
+  tipoContrato     TipoContrato?
+  contratoId       String?
+  contrato         Contrato?               @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  ativo            Boolean                 @default(true)
+  versoes          ModeloVersao[]
+  itensVerificacao ItemVerificacaoModelo[]
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  createdById      String?
 
   @@index([tipoDocumentoId])
   @@map("ctr_modelo")
@@ -1151,4 +1153,55 @@ model DocumentoGerado {
 
   @@index([fiscalizacaoId])
   @@map("ctr_documento")
+}
+
+/// Item a verificar de um modelo de Lista de Verificação (a GEAD edita).
+model ItemVerificacaoModelo {
+  id          String          @id @default(cuid())
+  modeloId    String
+  modelo      ModeloDocumento @relation(fields: [modeloId], references: [id], onDelete: Cascade)
+  ordem       Int
+  pergunta    String
+  documento   String?
+  obrigatorio Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  createdById String?
+
+  @@index([modeloId])
+  @@map("ctr_item_verificacao")
+}
+
+enum ResultadoVerificacao {
+  CONFORME
+  NAO_CONFORME
+  NAO_SE_APLICA
+}
+
+/// Resposta de um item da Lista de Verificação no mês. A pergunta é copiada do modelo
+/// (se o modelo mudar depois, a lista do mês não muda). A IA sugere; o fiscal decide.
+model RespostaVerificacao {
+  id                 String                @id @default(cuid())
+  fiscalizacaoId     String
+  fiscalizacao       Fiscalizacao          @relation(fields: [fiscalizacaoId], references: [id], onDelete: Cascade)
+  itemId             String?
+  ordem              Int
+  pergunta           String
+  documento          String?
+  obrigatorio        Boolean               @default(true)
+  sugestao           ResultadoVerificacao?
+  sugestaoObservacao String?
+  fonteAnexoId       String?
+  fontePagina        Int?
+  fonteTrecho        String?
+  resposta           ResultadoVerificacao?
+  observacao         String?
+  respondidoPorId    String?
+  respondidoEm       DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  createdById        String?
+
+  @@index([fiscalizacaoId])
+  @@map("ctr_resposta_verificacao")
 }

@@ -337,3 +337,29 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   modelo padrão de cada, sem mexer em modelos que já existam.
 - O uso de IA em leitura de notas, marcação e textos agora exige também a permissão
   `contratos.ia.usar`; sem ela, tudo segue no modo manual.
+
+## Fiscalização de contratos – etapa 4: Lista de Verificação com IA (dez/2026)
+
+- **Itens no modelo, cópia no mês:** os itens ficam no modelo de Lista de Verificação
+  (`ctr_item_verificacao`). Ao abrir a lista do mês, eles são copiados para
+  `ctr_resposta_verificacao`; mudar o modelo depois não altera meses já abertos. Modelo sem itens
+  usa a lista padrão do tipo de contrato. O seed cria variações por tipo (dedicação exclusiva,
+  fornecimento, fornecimento contínuo) e a geral, com itens baseados nos modelos da AGU e do
+  Compras.gov.br.
+- **Um documento por chamada da IA** (prompt `verificacao-documentos/1`), com o progresso na tela:
+  cabe no limite de 300 s da Vercel Hobby mesmo com muitos documentos.
+- **Toda sugestão tem fonte:** página e trecho copiado do documento. O código descarta sugestão sem
+  página válida, sem trecho ou para item inexistente; o item fica “a verificar pelo fiscal”.
+  “Não conforme” de um documento não é apagado por “conforme” de outro. A IA nunca preenche a
+  resposta final: o botão “Usar as sugestões” só marca na tela, e o fiscal salva.
+- **LGPD:** folhas e comprovantes podem ter CPF e salário de terceirizados. Não há como mascarar
+  dentro do PDF antes do envio sem OCR próprio; por isso: aviso na primeira vez recomendando enviar
+  guias, certidões e resumos em vez da folha completa; o prompt proíbe reproduzir CPF e salários; o
+  código mascara qualquer CPF nas observações e trechos guardados; a resposta completa da IA não é
+  guardada. Base legal: execução de contrato e cumprimento de obrigação legal de fiscalização (LGPD,
+  art. 7º, II e III, e art. 23), com o mínimo de dados necessário (art. 6º, III).
+- A Lista gerada usa as respostas do fiscal. Item obrigatório sem resposta (ou lista não respondida)
+  é **erro** na conferência e bloqueia a aprovação do documento. Salvar as respostas gera a Lista de
+  novo, se ela ainda estiver em revisão.
+- A lista fica aberta até o recebimento provisório. Lista de Verificação e Relatório são um por mês
+  (quem gera de novo passa a responder por eles); o termo provisório continua um por fiscal.

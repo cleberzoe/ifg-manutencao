@@ -7,7 +7,7 @@ import { Botao } from "@/ui/components/botao";
 import { Campo, Selecao } from "@/ui/components/campo";
 import { Aviso } from "@/ui/components/aviso";
 import type { EstadoForm } from "@/core/acoes";
-import { aplicarMarcacaoAcao, criarModeloAcao, criarTipoAcao, novaVersaoAcao, sugerirMarcacaoAcao } from "../acoes-documentos";
+import { aplicarMarcacaoAcao, criarModeloAcao, criarTipoAcao, novaVersaoAcao, salvarItensAcao, sugerirMarcacaoAcao } from "../acoes-documentos";
 
 function Retorno({ estado }: { estado: EstadoForm }) {
   if (estado.erro) return <Aviso tipo="erro">{estado.erro}</Aviso>;
@@ -206,5 +206,47 @@ export function Marcacao({ modeloId, versaoId, campos, iaLigada }: { modeloId: s
         </form>
       )}
     </div>
+  );
+}
+
+interface LinhaItemLista {
+  id: number;
+  pergunta: string;
+  documento: string;
+  obrigatorio: boolean;
+}
+
+export function EditorItensLista({ modeloId, itens }: { modeloId: string; itens: Omit<LinhaItemLista, "id">[] }) {
+  const [estado, acao, pendente] = useAcao<EstadoForm>(salvarItensAcao, {});
+  const [linhas, setLinhas] = useState<LinhaItemLista[]>(() => itens.map((i) => ({ ...i, id: proximo++ })));
+  const mudar = (id: number, m: Partial<LinhaItemLista>) => setLinhas((l) => l.map((x) => (x.id === id ? { ...x, ...m } : x)));
+  return (
+    <form onSubmit={acao} className="flex flex-col gap-4">
+      <input type="hidden" name="modeloId" value={modeloId} />
+      <Retorno estado={estado} />
+      <ol className="flex flex-col gap-3">
+        {linhas.map((l, i) => (
+          <li key={l.id} className="grid gap-3 rounded-lg border border-borda p-3 @2xl:grid-cols-[1fr_14rem_auto_auto] @2xl:items-end">
+            <Campo rotulo={`Item ${i + 1}`} name="pergunta" value={l.pergunta} onChange={(e) => mudar(l.id, { pergunta: e.target.value })} />
+            <Campo rotulo="Documento esperado" name="documento" opcional value={l.documento} onChange={(e) => mudar(l.id, { documento: e.target.value })} />
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" name="obrigatorio" value={i} checked={l.obrigatorio} onChange={(e) => mudar(l.id, { obrigatorio: e.target.checked })} className="size-5" />
+              Obrigatório
+            </label>
+            <Botao variante="fantasma" onClick={() => setLinhas((x) => x.filter((y) => y.id !== l.id))} aria-label={`Remover item ${i + 1}`}>
+              <Trash2 aria-hidden className="size-4" />
+            </Botao>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap gap-3">
+        <Botao variante="fantasma" onClick={() => setLinhas((l) => [...l, { id: proximo++, pergunta: "", documento: "", obrigatorio: true }])}>
+          <Plus aria-hidden className="size-4" /> Incluir item
+        </Botao>
+        <Botao type="submit" disabled={pendente}>
+          {pendente ? "Salvando…" : "Salvar itens"}
+        </Botao>
+      </div>
+    </form>
   );
 }

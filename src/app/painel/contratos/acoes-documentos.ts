@@ -10,6 +10,7 @@ import { exigirAcessoDocumento, exigirAcessoFiscalizacao } from "@/modules/contr
 import { ErroIA } from "@/modules/contratos/fiscalizacao/ia/cliente";
 import type { PropostaMarcacao } from "@/modules/contratos/fiscalizacao/ia/marcacao";
 import { db } from "@/core/db";
+import { anexarDocumento, conferirComIA, iniciarLista, removerDocumento, salvarRespostas, schemaRespostas } from "@/modules/contratos/fiscalizacao/documentos/verificacao";
 import { NOMES_CAMPOS } from "@/modules/contratos/fiscalizacao/documentos/campos";
 import {
   aplicarMarcacao,
@@ -19,6 +20,7 @@ import {
   criarTipoDocumento,
   gerarDocumento,
   novaVersao,
+  salvarItensVerificacao,
   salvarTextos,
   schemaModelo,
   schemaTipoDocumento,
@@ -188,4 +190,110 @@ export async function gerarDocumentosDoMesAcao(_: EstadoForm, form: FormData): P
   if (!feitos.length && falhas.length) return { erro: falhas.join(" ") };
   if (!feitos.length) return { ok: true, mensagem: "Nada a gerar: os documentos que você pode gerar já estão aprovados." };
   return { ok: true, mensagem: `Gerados: ${feitos.join(", ")}.${falhas.length ? ` Não gerados: ${falhas.join(" ")}` : ""} Revise cada um antes de aprovar.` };
+}
+
+// --- Lista de Verificação ------------------------------------------------------
+
+const rotaLista = (contratoId: string, fiscalizacaoId: string) => `${rotaDoc(contratoId, fiscalizacaoId)}/verificacao`;
+
+export interface RetornoAnexo {
+  erro?: string;
+  anexoId?: string;
+}
+
+/** Documento do mês para a Lista (arquivo no formulário ou já gravado no Blob pelo navegador). */
+export async function anexarVerificacaoAcao(form: FormData): Promise<RetornoAnexo> {
+  const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
+  const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
+  const f = arquivo(form, "arquivo");
+  const chave = form.get("arquivoChave");
+  const r = f ? { arquivo: f } : typeof chave === "string" && chave ? { chave, nome: String(form.get("arquivoNome") ?? "documento") } : null;
+  if (!r) return { erro: "Escolha o arquivo." };
+  try {
+    await iniciarLista(fiscalizacaoId, a.usuario.id);
+    const anexo = await anexarDocumento(fiscalizacaoId, r, a.usuario.id);
+    revalidatePath(rotaLista(a.contratoId, fiscalizacaoId));
+    return { anexoId: anexo.id };
+  } catch (e) {
+    if (e instanceof ErroValidacao) return { erro: Object.values(e.campos)[0] ?? "Não consegui receber o arquivo." };
+    throw e;
+  }
+}
+
+export interface RetornoConferencia {
+  erro?: string;
+  itens?: number;
+}
+
+export async function conferirVerificacaoAcao(anexoId: string): Promise<RetornoConferencia> {
+  const anexo = await db.anexo.findUnique({ where: { id: anexoId }, select: { entidadeId: true } });
+  if (!anexo?.entidadeId) return { erro: "Documento não encontrado." };
+  const a = await exigirAcessoFiscalizacao(anexo.entidadeId, "editar");
+  if (!a.usuario.pode(P.iaUsar)) return { erro: "Você não tem permissão para usar a IA." };
+  try {
+    const r = await conferirComIA(anexoId, a);
+    revalidatePath(rotaLista(a.contratoId, anexo.entidadeId));
+    return { itens: r.itens };
+  } catch (e) {
+    if (e instanceof ErroIA) return { erro: e.message };
+    if (e instanceof ErroValidacao) return { erro: Object.values(e.campos)[0] };
+    throw e;
+  }
+}
+
+export async function removerVerificacaoAcao(form: FormData) {
+  const anexoId = String(form.get("anexoId") ?? "");
+  const anexo = await db.anexo.findUnique({ where: { id: anexoId }, select: { entidadeId: true } });
+  if (!anexo?.entidadeId) return;
+  const a = await exigirAcessoFiscalizacao(anexo.entidadeId, "editar");
+  await removerDocumento(anexoId, a.usuario.id);
+  revalidatePath(rotaLista(a.contratoId, anexo.entidadeId));
+}
+
+export async function iniciarListaAcao(form: FormData) {
+  const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
+  const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
+  await iniciarLista(fiscalizacaoId, a.usuario.id);
+  redirect(rotaLista(a.contratoId, fiscalizacaoId));
+}
+
+export async function salvarRespostasAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
+  const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
+  const ids = form.getAll("item").map(String);
+  const d = schemaRespostas.safeParse({
+    fiscalizacaoId,
+    respostas: ids.map((id) => ({ id, resposta: String(form.get(`resposta-${id}`) ?? ""), observacao: String(form.get(`obs-${id}`) ?? "") })),
+  });
+  if (!d.success) return { erro: "Confira as respostas." };
+  const r = await tentar(() => salvarRespostas(d.data, a.usuario.id));
+  if ("erro" in r) return { erros: r.erro.erros, erro: "Corrija os itens marcados." };
+  // A Lista já gerada (e ainda em revisão) é refeita com as respostas novas
+  const lista = await db.documentoGerado.findFirst({ where: { fiscalizacaoId, tipoDocumento: { codigo: "LISTA_VERIFICACAO" } }, select: { status: true } });
+  let extra = "";
+  if (lista?.status === "RASCUNHO") {
+    const g = await tentar(() => gerarDocumento(fiscalizacaoId, "LISTA_VERIFICACAO", a));
+    extra = "ok" in g ? " A Lista de Verificação foi gerada de novo com as respostas." : "";
+  }
+  revalidatePath(rotaLista(a.contratoId, fiscalizacaoId));
+  revalidatePath(rotaDoc(a.contratoId, fiscalizacaoId));
+  return { ok: true, mensagem: `Respostas salvas.${extra}` };
+}
+
+export async function salvarItensAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const u = await exigirPermissao(P.modeloGerenciar);
+  const modeloId = String(form.get("modeloId") ?? "");
+  const perguntas = form.getAll("pergunta").map(String);
+  const documentos = form.getAll("documento").map(String);
+  const obrigatorios = new Set(form.getAll("obrigatorio").map(String));
+  const r = await tentar(() =>
+    salvarItensVerificacao(
+      modeloId,
+      perguntas.map((pergunta, i) => ({ pergunta, documento: documentos[i] ?? null, obrigatorio: obrigatorios.has(String(i)) })),
+      u.id,
+    ),
+  );
+  if ("erro" in r) return { erro: r.erro.erros?.itens ?? "Confira os itens." };
+  revalidatePath(rotaModelo(modeloId));
+  return { ok: true, mensagem: `${r.ok} itens salvos. Valem para as listas abertas daqui em diante.` };
 }

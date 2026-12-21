@@ -262,7 +262,10 @@ export async function gerarDocumento(fiscalizacaoId: string, codigo: string, ace
   const modelo = await modeloVigente(codigo, f.contrato);
   if (!modelo) throw new ErroValidacao({ documento: "Não há modelo cadastrado para este documento. Peça à gestão de contratos para enviar um em Modelos de documentos." });
   const versao = modelo.versoes[0]!;
-  const existente = await db.documentoGerado.findFirst({ where: { fiscalizacaoId, tipoDocumentoId: modelo.tipoDocumentoId, responsavelId } });
+  // Termo provisório: um por fiscal. Os demais: um por mês (quem gera de novo passa a responder por ele).
+  const existente = await db.documentoGerado.findFirst({
+    where: { fiscalizacaoId, tipoDocumentoId: modelo.tipoDocumentoId, ...(codigo === "TRP" ? { responsavelId } : {}) },
+  });
   if (existente?.status === "APROVADO") throw new ErroValidacao({ documento: "Este documento já foi aprovado. Reabra-o para gerar de novo." });
   const anteriores = lerTextos(existente?.textos);
   const textosFinais: Record<string, string> = { ...anteriores.textos, ...(textos ?? {}) };
@@ -285,6 +288,12 @@ export async function gerarDocumento(fiscalizacaoId: string, codigo: string, ace
     competencia: f.competencia,
     liquido: _conferencia.liquidoCentavos,
   });
+  if (codigo === "LISTA_VERIFICACAO") {
+    const r = await db.respostaVerificacao.findMany({ where: { fiscalizacaoId }, select: { obrigatorio: true, resposta: true } });
+    const pendentes = r.filter((x) => x.obrigatorio && !x.resposta).length;
+    if (!r.length) verificacoes.push({ nivel: "erro", mensagem: "Responda a Lista de Verificação do mês antes de aprovar (botão “Responder a Lista de Verificação” na fiscalização)." });
+    else if (pendentes) verificacoes.push({ nivel: "erro", mensagem: `${pendentes} ${pendentes === 1 ? "item obrigatório está" : "itens obrigatórios estão"} sem a resposta do fiscal.` });
+  }
   const id = existente?.id ?? randomUUID();
   const nome = `${modelo.tipoDocumento.nome} – contrato ${f.contrato.numero.replace("/", "-")} – ${f.competencia}.docx`;
   const anexo = await gravarDocx(preenchido.arquivo, nome, "contratos.documento", id, acesso.usuario.id);
@@ -293,7 +302,7 @@ export async function gerarDocumento(fiscalizacaoId: string, codigo: string, ace
     const d = existente
       ? await tx.documentoGerado.update({
           where: { id: existente.id },
-          data: { versaoId: versao.id, dados, textos: { ...textosFinais, _ia: ia }, verificacoes: verificacoes as unknown as Prisma.InputJsonValue, arquivoId: anexo.id, version: { increment: 1 } },
+          data: { versaoId: versao.id, responsavelId, funcao, dados, textos: { ...textosFinais, _ia: ia }, verificacoes: verificacoes as unknown as Prisma.InputJsonValue, arquivoId: anexo.id, version: { increment: 1 } },
         })
       : await tx.documentoGerado.create({
           data: {
@@ -400,4 +409,26 @@ export async function pendenciasDocumentos(fiscalizacaoId: string, para: string)
   if (para === "DEFINITIVO_ASSINADO" && !docs.some((d) => d.tipoDocumento.codigo === "TRD" && d.status === "APROVADO"))
     return "Gere e aprove o Termo de Recebimento Definitivo antes de avançar.";
   return null;
+}
+
+// --- Itens da Lista de Verificação (no modelo) --------------------------------
+
+export interface ItemListaEntrada {
+  pergunta: string;
+  documento: string | null;
+  obrigatorio: boolean;
+}
+
+/** Troca os itens do modelo. Listas de meses já abertos não mudam (são cópias). */
+export async function salvarItensVerificacao(modeloId: string, itens: ItemListaEntrada[], usuarioId: string) {
+  const m = await db.modeloDocumento.findUniqueOrThrow({ where: { id: modeloId }, include: { tipoDocumento: true } });
+  if (m.tipoDocumento.codigo !== "LISTA_VERIFICACAO") throw new ErroValidacao({ itens: "Só modelos de Lista de Verificação têm itens." });
+  const limpos = itens.map((i) => ({ pergunta: i.pergunta.trim().slice(0, 500), documento: i.documento?.trim().slice(0, 200) || null, obrigatorio: i.obrigatorio })).filter((i) => i.pergunta);
+  if (!limpos.length) throw new ErroValidacao({ itens: "Inclua pelo menos um item." });
+  await db.$transaction([
+    db.itemVerificacaoModelo.deleteMany({ where: { modeloId } }),
+    db.itemVerificacaoModelo.createMany({ data: limpos.map((i, n) => ({ modeloId, ordem: n + 1, ...i, createdById: usuarioId })) }),
+  ]);
+  await auditar({ usuarioId, acao: "itens", entidade: "contratos.modelo", entidadeId: modeloId, dados: { itens: limpos.length } });
+  return limpos.length;
 }

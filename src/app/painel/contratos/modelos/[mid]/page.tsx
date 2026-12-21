@@ -13,7 +13,8 @@ import { CAMPOS_MARCAVEIS } from "@/modules/contratos/fiscalizacao/ia/marcacao";
 import { paragrafosDaVersao } from "@/modules/contratos/fiscalizacao/documentos/servico";
 import { iaDisponivel } from "@/modules/contratos/fiscalizacao/ia/cliente";
 import { ativarModeloAcao } from "../../acoes-documentos";
-import { FormularioVersao, Marcacao } from "../formularios";
+import { EditorItensLista, FormularioVersao, Marcacao } from "../formularios";
+import { itensVerificacaoPadrao } from "@/modules/contratos/fiscalizacao/documentos/lista-padrao";
 
 /** Sugestão de marcadores com IA: até ~1 min. */
 export const maxDuration = 120;
@@ -32,7 +33,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
   const { enviado } = await searchParams;
   const m = await db.modeloDocumento.findUnique({
     where: { id: mid },
-    include: { tipoDocumento: true, contrato: { select: { numero: true } }, versoes: { orderBy: { numero: "desc" } }, _count: { select: { versoes: true } } },
+    include: { tipoDocumento: true, contrato: { select: { numero: true } }, itensVerificacao: { orderBy: { ordem: "asc" } }, versoes: { orderBy: { numero: "desc" } }, _count: { select: { versoes: true } } },
   });
   if (!m) notFound();
   const atual = m.versoes[0];
@@ -109,6 +110,26 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
                 ))}
               </div>
             </details>
+          </section>
+        )}
+
+        {m.tipoDocumento.codigo === "LISTA_VERIFICACAO" && (
+          <section aria-labelledby="itens" className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+            <h2 id="itens" className="text-lg font-semibold tracking-tight">
+              Itens a verificar
+            </h2>
+            <p className="mt-1 mb-4 text-sm text-texto-suave">
+              {m.itensVerificacao.length
+                ? "Cada mês copia estes itens quando a lista é aberta. Mudanças valem para os meses abertos daqui em diante."
+                : "Este modelo ainda não tem itens próprios: os meses usam a lista padrão do tipo de contrato, mostrada abaixo. Ajuste e salve para usar a sua."}
+            </p>
+            <EditorItensLista
+              modeloId={m.id}
+              itens={(m.itensVerificacao.length
+                ? m.itensVerificacao
+                : itensVerificacaoPadrao(m.tipoContrato ?? "SERVICO_CONTINUO")
+              ).map((i) => ({ pergunta: i.pergunta, documento: i.documento ?? "", obrigatorio: i.obrigatorio }))}
+            />
           </section>
         )}
 

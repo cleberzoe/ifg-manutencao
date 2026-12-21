@@ -31,7 +31,7 @@ async function podeVerAnexoContrato(entidade: string, entidadeId: string, u: Usu
   let contratoId: string | undefined;
   if (entidade === "contratos.nota")
     contratoId = (await db.notaFiscal.findUnique({ where: { id: entidadeId }, select: { fiscalizacao: { select: { contratoId: true } } } }))?.fiscalizacao.contratoId;
-  else if (entidade === "contratos.fiscalizacao") contratoId = (await db.fiscalizacao.findUnique({ where: { id: entidadeId }, select: { contratoId: true } }))?.contratoId;
+  else if (entidade === "contratos.fiscalizacao" || entidade === "contratos.verificacao") contratoId = (await db.fiscalizacao.findUnique({ where: { id: entidadeId }, select: { contratoId: true } }))?.contratoId;
   else if (entidade === "contratos.documento")
     contratoId = (await db.documentoGerado.findUnique({ where: { id: entidadeId }, select: { fiscalizacao: { select: { contratoId: true } } } }))?.fiscalizacao.contratoId;
   else if (entidade === "contratos.modelo") return u.pode(P.ver) || u.pode(P.modeloGerenciar);
