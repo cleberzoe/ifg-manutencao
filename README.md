@@ -111,6 +111,9 @@ outro):
 | `CPF_PEPPER` | outro texto gerado (**nunca troque depois de cadastrar pessoas**) |
 | `CRON_SECRET` | outro texto gerado. **Guarde este:** é o código de instalação do passo A4 |
 
+Use só letras, números e símbolos comuns nos valores, **sem acentos nem “ç”**: a Vercel envia o
+`CRON_SECRET` num cabeçalho HTTP, que não aceita esses caracteres, e a publicação falha.
+
 **Banco de dados.** Abra a aba **Storage › Create Database**, escolha **Neon** e clique em
 **Continue**. Se o Neon não aparecer na lista, clique em *Browse Marketplace* e procure “Neon”.
 Escolha o plano **Free**, a região mais próxima (de preferência São Paulo) e clique em
@@ -294,8 +297,8 @@ Peça para a equipe abrir o endereço no celular, usar “Adicionar à tela inic
 
 1. Vá em **Manutenções › QR codes e placas**.
 2. Marque os locais (ou um bloco inteiro) e escolha o tamanho:
-   **A6** (meia folha A5; cabe em porta) ou **A5** (meia folha A4; para corredores e áreas
-   externas).
+   **A6** (cabe em porta), **A5** (corredores e áreas externas) ou **A4** (folha inteira; murais,
+   portarias e lugares vistos de longe). Cada local ocupa uma página.
 3. Clique em **Gerar PDF dos marcados** e imprima em **tamanho real** (sem “ajustar à página”).
    Papel mais grosso (180 g) ou plastificação aumentam a durabilidade.
 4. Fixe a placa na altura dos olhos, perto da porta ou do equipamento.

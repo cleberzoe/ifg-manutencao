@@ -6,13 +6,15 @@ import fontkit from "@pdf-lib/fontkit";
 import QRCode from "qrcode";
 
 /**
- * Placas com QR code para fixar nos locais (PDF, A5 ou A6).
+ * Placas com QR code para fixar nos locais (PDF, A4, A5 ou A6).
  * Usa Open Sans (fonte da marca) e as cores oficiais do IF.
  */
-export type TamanhoPlaca = "A5" | "A6";
+export type TamanhoPlaca = "A4" | "A5" | "A6";
+export const TAMANHOS_PLACA: TamanhoPlaca[] = ["A6", "A5", "A4"];
+export const DESCRICAO_TAMANHO: Record<TamanhoPlaca, string> = { A6: "10,5 × 14,8 cm", A5: "14,8 × 21 cm", A4: "21 × 29,7 cm" };
 
 const MM = 72 / 25.4;
-const TAMANHOS: Record<TamanhoPlaca, [number, number]> = { A5: [148 * MM, 210 * MM], A6: [105 * MM, 148 * MM] };
+const TAMANHOS: Record<TamanhoPlaca, [number, number]> = { A4: [210 * MM, 297 * MM], A5: [148 * MM, 210 * MM], A6: [105 * MM, 148 * MM] };
 const VERDE = rgb(47 / 255, 158 / 255, 65 / 255);
 const PRETO = rgb(0, 0, 0);
 const CINZA = rgb(0.33, 0.36, 0.34);
