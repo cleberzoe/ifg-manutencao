@@ -12,6 +12,7 @@ import { TipoLocal } from "../src/generated/prisma/enums";
 import { seedManutencao } from "../src/modules/manutencao/seed";
 import { seedContratos, seedFiscalizacao } from "../src/modules/contratos/seed";
 import { seedModelosPadrao } from "../src/modules/contratos/fiscalizacao/documentos/seed";
+import { seedGuia } from "../src/modules/contratos/fiscalizacao/guia/servico";
 
 const SENHA_DEMO = process.env.SEED_SENHA ?? "ifg-demo-2027";
 
@@ -99,6 +100,7 @@ async function main() {
   if (process.argv.includes("--producao")) {
     await seedManutencao(db, { demo: false });
     await seedModelosPadrao(db);
+    await seedGuia(db);
     console.log("Dados iniciais prontos (papéis, setores, categorias e prazos).");
     return;
   }
@@ -121,6 +123,7 @@ async function main() {
   await seedContratos(db);
   await seedFiscalizacao(db);
   await seedModelosPadrao(db);
+  await seedGuia(db);
 
   console.log(`Seed concluído. Contas de demonstração com a senha "${SENHA_DEMO}":`);
   console.log("  admin@ifg.edu.br · gestora@ifg.edu.br · tecnico@ifg.edu.br · tecnica@ifg.edu.br · servidor@ifg.edu.br");

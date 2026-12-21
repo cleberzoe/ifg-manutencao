@@ -394,6 +394,14 @@ export default async function PaginaNota({ params, searchParams }: PageProps<"/p
                   </div>
                 </div>
               )}
+              {n.status === "CONFIRMADA" && (
+                <p className="mt-6 border-t border-borda pt-4">
+                  <Link href={`${base}/notas/${n.id}/contratosgov`} className="font-medium">
+                    Guia para lançar no Contratos.gov.br
+                  </Link>
+                  <span className="block text-sm text-texto-suave">Aba por aba, com cada valor pronto para copiar.</span>
+                </p>
+              )}
               {(f.status === "DEFINITIVO_ASSINADO" || f.status === "LANCADO_CONTRATOSGOV" || n.lancadaContratosGov) && (
                 <div className="mt-6 border-t border-borda pt-4">
                   <h3 className="mb-2 font-medium">Lançamento no Contratos.gov.br</h3>

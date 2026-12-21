@@ -182,6 +182,7 @@ export async function marcarLancadaAcao(_: EstadoForm, form: FormData): Promise<
   if (!data) return { erros: { data: "Informe a data do lançamento." } };
   await marcarLancada(notaId, data, a.usuario.id);
   revalidatePath(`${rota(a.contratoId, a.fiscalizacaoId)}/notas/${notaId}`);
+  revalidatePath(`${rota(a.contratoId, a.fiscalizacaoId)}/notas/${notaId}/contratosgov`);
   return { ok: true, mensagem: "Lançamento registrado." };
 }
 

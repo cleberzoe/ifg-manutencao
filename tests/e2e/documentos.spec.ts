@@ -133,6 +133,15 @@ test("termos: cada fiscal aprova o seu provisório e o gestor gera o definitivo"
   await gestor.goto(fiscalizacao);
   await gestor.getByRole("button", { name: "Avançar para “Recebimento definitivo assinado”" }).click();
   await expect(gestor.getByText("Fiscal técnico: lançar o Instrumento de Cobrança")).toBeVisible();
+
+  // Fiscal técnico: guia do Contratos.gov.br e marcação do lançamento
+  await fiscal.goto(fiscalizacao);
+  await fiscal.getByRole("link", { name: `Nº ${n}` }).click();
+  await fiscal.getByRole("link", { name: "Guia para lançar no Contratos.gov.br" }).click();
+  await expect(fiscal.getByRole("region", { name: /Aba 6/ }).getByText("Ana Gestora", { exact: true })).toBeVisible();
+  await semViolacoes(fiscal);
+  await fiscal.getByRole("button", { name: "Marcar como lançada" }).click();
+  await expect(fiscal.getByText("Lançamento registrado.")).toBeVisible();
 });
 
 test("modelo sem marcadores vira modelo com marcadores", async ({ page }) => {

@@ -11,6 +11,7 @@ import { ErroIA } from "@/modules/contratos/fiscalizacao/ia/cliente";
 import type { PropostaMarcacao } from "@/modules/contratos/fiscalizacao/ia/marcacao";
 import { db } from "@/core/db";
 import { anexarDocumento, conferirComIA, iniciarLista, removerDocumento, salvarRespostas, schemaRespostas } from "@/modules/contratos/fiscalizacao/documentos/verificacao";
+import { salvarGuia, schemaGuia } from "@/modules/contratos/fiscalizacao/guia/servico";
 import { NOMES_CAMPOS } from "@/modules/contratos/fiscalizacao/documentos/campos";
 import {
   aplicarMarcacao,
@@ -296,4 +297,24 @@ export async function salvarItensAcao(_: EstadoForm, form: FormData): Promise<Es
   if ("erro" in r) return { erro: r.erro.erros?.itens ?? "Confira os itens." };
   revalidatePath(rotaModelo(modeloId));
   return { ok: true, mensagem: `${r.ok} itens salvos. Valem para as listas abertas daqui em diante.` };
+}
+
+// --- Guia do Contratos.gov.br --------------------------------------------------
+
+export async function salvarGuiaAcao(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const u = await exigirPermissao(P.modeloGerenciar);
+  const abasCampo = form.getAll("campoAba").map(String);
+  const rotulos = form.getAll("campoRotulo").map(String);
+  const origens = form.getAll("campoOrigem").map(String);
+  const ajudas = form.getAll("campoAjuda").map(String);
+  const d = schemaGuia.safeParse({
+    ...formParaObjeto(form),
+    abas: form.getAll("aba").map(String),
+    campos: rotulos.map((rotulo, i) => ({ aba: abasCampo[i], rotulo, origem: origens[i], ajuda: ajudas[i] ?? "" })),
+  });
+  if (!d.success) return { erros: errosDoZod(d.error), erro: d.error.issues[0]?.message };
+  const r = await tentar(() => salvarGuia(d.data, u.id));
+  if ("erro" in r) return { erro: Object.values(r.erro.erros ?? {})[0] ?? "Confira o guia." };
+  revalidatePath("/painel/contratos/guia");
+  return { ok: true, mensagem: `Versão ${r.ok.versao} do guia gravada. Já vale para todas as notas.` };
 }

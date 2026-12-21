@@ -98,6 +98,39 @@ test("fiscalização manual: XML, nota digitada, glosa de 3,5% e conferência", 
   await expect(page.getByRole("link", { name: "Digitar nota" })).toHaveCount(0);
   await expect(page.getByLabel("Arquivos das notas")).toHaveCount(0);
   await semViolacoes(page);
+
+  // Guia do Contratos.gov.br: os mesmos valores da tela, no formato do site do governo
+  await page.getByRole("link", { name: new RegExp(`Nº ${nXml}`) }).click();
+  await page.getByRole("link", { name: "Guia para lançar no Contratos.gov.br" }).click();
+  await expect(page.getByRole("heading", { name: `Lançar a nota nº ${nXml} no Contratos.gov.br` })).toBeVisible();
+  const aba2 = page.getByRole("region", { name: "Aba 2: Itens" });
+  await expect(aba2.getByText("432,10", { exact: true })).toBeVisible();
+  await expect(aba2.getByText("11.913,57", { exact: true })).toBeVisible();
+  await expect(aba2.getByText("12.345,67", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Aba 1/ }).getByText("01/12/2026", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copiar tudo" })).toBeVisible();
+  await semViolacoes(page);
+});
+
+test("a gestão de contratos muda o texto do guia sem programador", async ({ page }) => {
+  await entrar(page, "gestora@ifg.edu.br");
+  await page.goto("/painel/contratos/guia");
+  await expect(page.getByRole("heading", { name: "Guia do Contratos.gov.br" })).toBeVisible();
+  await semViolacoes(page);
+  const texto = `Confira o SICAF no dia do lançamento (${Date.now()}).`;
+  await page.getByRole("textbox", { name: "Ajuda" }).first().fill(texto);
+  await page.getByRole("button", { name: "Gravar nova versão do guia" }).click();
+  await expect(page.getByText(/Versão \d+ do guia gravada/)).toBeVisible();
+  // Aparece no guia de qualquer nota conferida
+  await page.goto("/painel/contratos");
+  await page.getByRole("link", { name: /08\/2024/ }).first().click();
+  // Fiscalização do seed (mês anterior), com a nota 1201 conferida
+  const mes = new Date();
+  mes.setMonth(mes.getMonth() - 1);
+  await page.getByRole("link", { name: new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(mes) }).first().click();
+  await page.getByRole("link", { name: /^Nº 1201/ }).click();
+  await page.getByRole("link", { name: "Guia para lançar no Contratos.gov.br" }).click();
+  await expect(page.getByText(texto)).toBeVisible();
 });
 
 test("fiscal só vê a fiscalização dos contratos em que foi designado", async ({ page }) => {

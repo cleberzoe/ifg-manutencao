@@ -1205,3 +1205,38 @@ model RespostaVerificacao {
   @@index([fiscalizacaoId])
   @@map("ctr_resposta_verificacao")
 }
+
+/// Guia do Instrumento de Cobrança no Contratos.gov.br. Cada gravação é uma versão nova; vale a maior.
+/// É dado, não código: a GEAD ajusta quando o Contratos.gov.br mudar.
+model GuiaContratosGov {
+  id             String      @id @default(cuid())
+  versao         Int         @unique
+  conferidoEm    DateTime    @db.Date
+  linkManual     String
+  acesso         String
+  caminhoEmpenho String
+  alertas        String[]    @default([])
+  abas           String[]    @default([])
+  observacao     String?
+  campos         GuiaCampo[]
+  createdAt      DateTime    @default(now())
+  createdById    String?
+
+  @@map("ctr_guia")
+}
+
+model GuiaCampo {
+  id     String           @id @default(cuid())
+  guiaId String
+  guia   GuiaContratosGov @relation(fields: [guiaId], references: [id], onDelete: Cascade)
+  /// Número da aba (1 a 6), na ordem de `abas` do guia.
+  aba    Int
+  ordem  Int
+  rotulo String
+  /// De onde vem o valor (catálogo no código: guia/origens.ts).
+  origem String
+  ajuda  String?
+
+  @@index([guiaId])
+  @@map("ctr_guia_campo")
+}

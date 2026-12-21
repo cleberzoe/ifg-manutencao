@@ -1,4 +1,4 @@
-import { CalendarClock, FileText, Handshake, SlidersHorizontal } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FileText, Handshake, SlidersHorizontal } from "lucide-react";
 import { definirModulo } from "@/core/modules/types";
 import { P } from "./permissoes";
 
@@ -17,6 +17,7 @@ export default definirModulo({
     { rotulo: "Contratos", href: "/painel/contratos", icone: Handshake, permissao: P.ver },
     { rotulo: "Prazos", href: "/painel/contratos/prazos", icone: CalendarClock, permissao: P.ver },
     { rotulo: "Modelos de documentos", href: "/painel/contratos/modelos", icone: FileText, permissao: P.modeloGerenciar },
+    { rotulo: "Guia do Contratos.gov.br", href: "/painel/contratos/guia", icone: BookOpenCheck, permissao: P.modeloGerenciar },
     { rotulo: "Configurar fiscalização", href: "/painel/contratos/configuracao", icone: SlidersHorizontal, permissao: P.gerenciar },
   ],
   permissoes: [

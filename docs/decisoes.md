@@ -363,3 +363,21 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   novo, se ela ainda estiver em revisão.
 - A lista fica aberta até o recebimento provisório. Lista de Verificação e Relatório são um por mês
   (quem gera de novo passa a responder por eles); o termo provisório continua um por fiscal.
+
+## Fiscalização de contratos – etapa 5: guia do Contratos.gov.br (dez/2026)
+
+- **O guia é dado:** abas, campos, ajudas, alertas, caminho de acesso e link do manual ficam em
+  `ctr_guia` e `ctr_guia_campo`, editáveis em Contratos › Guia do Contratos.gov.br. Cada gravação
+  cria uma versão (com a data de conferência); vale a mais recente. A versão 1 vem do seed, montada
+  com os tutoriais de 2025 e 2026 (UFJF, UFSM, INPE, IFES) e o manual oficial: 6 abas.
+- **De onde vem cada valor** é escolhido numa lista fechada de origens no código
+  (`guia/origens.ts`), para que um campo editado nunca mostre um valor calculado errado. Todos os
+  valores são os mesmos da tela da nota e dos termos (glosa, líquido, prazos da IN 77/2022).
+- Formatação do Contratos.gov.br: datas dd/mm/aaaa; valores com vírgula decimal, separador de
+  milhar e sem símbolo de moeda; quantidades e valores unitários sem separador de milhar.
+- **Referência:** com um só mês, o valor é o total faturado; com meses extras, o guia pede para
+  dividir conforme a nota (o sistema não inventa a divisão).
+- **Data de liquidação:** data do ateste da nota ou, sem ela, a da aprovação do Termo de
+  Recebimento Definitivo. **Atestado por:** quem aprovou o definitivo (ou o gestor titular).
+- Sem automação do site do governo: o guia é para copiar e conferir; quem lança é o fiscal, que
+  marca a nota como lançada com a data.

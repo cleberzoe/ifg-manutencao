@@ -329,6 +329,20 @@ Com a conta de administrador:
    aprovados, avance para “Recebimento provisório assinado”: só então o **gestor do contrato**
    gera e aprova o **Termo de Recebimento Definitivo**.
 
+### Atualizar o guia do Contratos.gov.br
+
+Cada nota conferida tem o link **Guia para lançar no Contratos.gov.br**: uma página para deixar
+aberta ao lado do site do governo, com o caminho até o Instrumento de cobrança e, aba por aba, o
+valor exato de cada campo (datas em dd/mm/aaaa, valores com vírgula e sem “R$”) com botão de
+copiar. No fim, **Copiar tudo** gera um resumo para conferência e **Marcar como lançada** registra
+a data. O sistema não preenche o site do governo: quem lança é o fiscal.
+
+Quando o Contratos.gov.br mudar, a gestão de contratos ajusta em **Contratos › Guia do
+Contratos.gov.br**, sem programador: nomes das abas e dos campos, ordem, textos de ajuda, alertas,
+caminho de acesso e link do manual. Em “Valor mostrado”, escolha de onde vem o valor de cada campo
+(número da nota, glosa, empenhos, prazo de pagamento…). Cada gravação cria uma versão nova, com a
+data em que foi conferida.
+
 ### Enviar e marcar modelos de documentos
 
 Em **Contratos › Modelos de documentos** (papel Gestão de contratos) ficam os modelos em Word.
