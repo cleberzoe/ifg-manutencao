@@ -168,3 +168,15 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   a conta antes da GEAD.
 - A Vercel limita o corpo da requisição a 4,5 MB. As fotos já são reduzidas no celular antes do
   envio (até 3 fotos, cada uma com 1600 px e algumas centenas de KB), então o limite não é atingido.
+
+## Duplicar locais
+
+- A cópia fica no mesmo lugar do original e leva tipo, responsável, observações, ordem e
+  situação. Chamados, QR codes impressos e histórico não são copiados.
+- Opcionalmente leva todos os locais de dentro (em qualquer nível). Os códigos novos trocam o
+  começo do código antigo pelo novo (`B-T-LAB1` dentro de `B-T`, copiado como `B-1`, vira
+  `B-1-LAB1`). Se o código não começar assim, ou já existir, ou passar de 20 caracteres, o sistema
+  sugere um livre (soma 1 ao número final ou acrescenta `-2`).
+- Tudo é gravado numa única operação (`createMany`, ids gerados antes) para caber no tempo das
+  transações do Neon mesmo com dezenas de ambientes, e fica registrado na auditoria como
+  `duplicar`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { achatarArvore, montarArvore, normalizarCodigo, paiPermitido } from "@/core/locais/servico";
+import { achatarArvore, montarArvore, normalizarCodigo, paiPermitido, planejarCopia, sugerirCodigo } from "@/core/locais/servico";
 import type { Local } from "@/generated/prisma/client";
 
 const l = (id: string, nome: string, paiId: string | null, tipo: Local["tipo"], ordem = 0): Local => ({
@@ -31,5 +31,29 @@ describe("locais", () => {
     const lab = plano.find((n) => n.id === "lab")!;
     expect(lab.caminho).toBe("Bloco B › Térreo › Lab 2");
     expect(lab.nivel).toBe(2);
+  });
+});
+
+describe("duplicar locais", () => {
+  it("sugere código livre", () => {
+    expect(sugerirCodigo("B-T-LAB1", new Set(["B-T-LAB1", "B-T-LAB2"]))).toBe("B-T-LAB3");
+    expect(sugerirCodigo("BLOCO-B", new Set(["BLOCO-B"]))).toBe("BLOCO-B-2");
+    expect(sugerirCodigo("ABCDEFGHIJKLMNOPQRST", new Set()).length).toBeLessThanOrEqual(20);
+  });
+  it("planeja a cópia com os locais de dentro", () => {
+    const raiz = { id: "b", codigo: "B" };
+    const dentro = [
+      { id: "t", codigo: "B-T", nome: "Térreo", paiId: "b" },
+      { id: "lab", codigo: "B-T-LAB1", nome: "Lab 1", paiId: "t" },
+      { id: "x", codigo: "OUTRO", nome: "Sala", paiId: "t" },
+    ];
+    const plano = planejarCopia(raiz, dentro, { nome: "Bloco C", codigo: "C" }, new Set(["B", "B-T", "B-T-LAB1", "OUTRO"]));
+    expect(plano.map((p) => [p.codigo, p.paiOrigemId])).toEqual([
+      ["C", null],
+      ["C-T", "b"],
+      ["C-T-LAB1", "t"],
+      ["OUTRO-2", "t"],
+    ]);
+    expect(new Set(plano.map((p) => p.codigo)).size).toBe(4);
   });
 });

@@ -280,7 +280,9 @@ Com a conta de administrador:
 
 1. **Administração › Setores:** confira os setores (já vêm GEAD, CMAN, GE, GEPEX e DG).
 2. **Administração › Locais:** cadastre os blocos, pavimentos e ambientes. Cada ambiente ganha
-   um código curto (ex.: `B-T-LAB1`), que vai no QR code.
+   um código curto (ex.: `B-T-LAB1`), que vai no QR code. Para blocos ou pavimentos parecidos,
+   use **Duplicar** na linha do local: a cópia pode levar junto tudo que fica dentro, com códigos
+   novos (copiar `B-T` como `B-1` transforma `B-T-LAB1` em `B-1-LAB1`).
 3. **Administração › Pessoas e papéis:** cadastre os servidores que vão usar o sistema e
    marque os papéis (Técnico de manutenção, Gestor da GEAD, Leitor). O sistema gera uma senha
    provisória para entregar à pessoa.

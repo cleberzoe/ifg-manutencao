@@ -26,6 +26,11 @@ export default async function Locais({ searchParams }: PageProps<"/painel/admin/
         }
       />
       {sp.salvo && <Aviso tipo="sucesso" className="mb-4">Local salvo.</Aviso>}
+      {typeof sp.duplicado === "string" && (
+        <Aviso tipo="sucesso" className="mb-4">
+          {sp.duplicado === "1" ? "Local duplicado." : `Local duplicado com tudo que fica dentro (${sp.duplicado} locais criados).`} Gere as placas novas em QR codes e placas.
+        </Aviso>
+      )}
       {lista.length === 0 ? (
         <EstadoVazio icone={MapPin} titulo="Nenhum local cadastrado" acao={<BotaoLink href="/painel/admin/locais/novo">Cadastrar o primeiro bloco</BotaoLink>}>
           Comece pelos blocos. Depois cadastre os pavimentos e, dentro deles, os ambientes.
@@ -62,6 +67,9 @@ export default async function Locais({ searchParams }: PageProps<"/painel/admin/
                       )}
                       <Link href={`/painel/admin/locais/${l.id}`} className="inline-flex min-h-11 items-center px-2 text-sm">
                         Editar<span className="sr-only"> {l.nome}</span>
+                      </Link>
+                      <Link href={`/painel/admin/locais/${l.id}/duplicar`} className="inline-flex min-h-11 items-center px-2 text-sm">
+                        Duplicar<span className="sr-only"> {l.nome}</span>
                       </Link>
                     </div>
                   </td>
