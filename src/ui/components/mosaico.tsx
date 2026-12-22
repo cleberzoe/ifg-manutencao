@@ -12,7 +12,7 @@ export function Mosaico() {
         <span
           key={i}
           className={i === PONTO ? "ponto" : undefined}
-          style={{ "--o": i === PONTO ? 1 : o, "--d": `${((i % 5) + Math.floor(i / 5)) * 60}ms` } as React.CSSProperties}
+          style={{ "--o": i === PONTO ? 1 : o, "--d": `${((i % 5) + Math.floor(i / 5)) * 20}ms` } as React.CSSProperties}
         />
       ))}
     </div>

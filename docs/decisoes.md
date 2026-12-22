@@ -418,10 +418,20 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - **Tema:** `data-tema` guarda a escolha e `data-modo` o que vale na tela. O script do `<head>`
   sempre define `data-modo`, então cada paleta escura é escrita uma vez só. Sem JavaScript, vale o
   tema claro.
-- **Movimento:** botões cedem ao toque, a troca de visual ou tema se abre a partir do botão e a
-  mudança de tela tem um esmaecer de 0,24 s. No celular o fundo só se move com a rolagem. "Reduzir
+- **Movimento:** botões cedem ao toque e a troca de visual ou tema se abre a partir do botão. "Reduzir
   movimento", "reduzir transparência" e "mais contraste" do sistema desligam os efeitos.
 - **Menu do celular:** abria com só 32 px de altura, porque o desfoque da barra prendia o painel
   fixo dentro dela. O desfoque foi para um `::before` e o menu agora ocupa a tela e fecha ao navegar.
 - **Contraste** medido nos pixels da tela (o axe não avalia texto sobre gradiente): 4,5:1 ou mais no
   texto comum e 3:1 no texto grande, nos quatro temas.
+
+## Transições mais rápidas (dez/2026)
+
+- A GEAD achou as transições lentas. Medido: a tela nova chegava em 40 a 90 ms, mas o esmaecer
+  segurava o conteúdo por mais 0,25 s, e no Liquid Glass o fundo levava 1,2 s para trocar de cor.
+- **Saiu** o esmaecer entre telas (o conteúdo aparece assim que chega) e o movimento contínuo do
+  fundo, que obrigava o navegador a refazer o desfoque do vidro a cada quadro. O fundo agora se
+  desloca só com a rolagem.
+- **Ficou mais curto:** cor do fundo 0,35 s, troca de visual ou tema 0,24 s, botões, cartões, menus
+  e painéis entre 0,12 e 0,2 s.
+- **Entrou** a marcação imediata do item do menu no clique, enquanto o servidor responde.

@@ -41,7 +41,7 @@ function comTransicao(origem: Element | null, mudar: () => void) {
     .then(() =>
       raiz().animate(
         { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
-        { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
       ),
     )
     .catch(() => {});
