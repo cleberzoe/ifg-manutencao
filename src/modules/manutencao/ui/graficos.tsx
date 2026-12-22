@@ -4,9 +4,9 @@ import { cn } from "@/core/util";
 /** Número em destaque com rótulo. */
 export function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode; destaque?: "perigo" }) {
   return (
-    <div className={cn("flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4", destaque === "perigo" && "border-l-4 border-l-perigo")}>
+    <div className={cn("cartao flex h-full flex-col gap-1 rounded-lg p-4", destaque === "perigo" && "border-perigo/45 bg-perigo-sutil/70")}>
       <dt className="text-sm text-texto-suave">{rotulo}</dt>
-      <dd className="text-[2rem] leading-tight font-semibold tabular-nums">{valor}</dd>
+      <dd className={cn("text-[2rem] leading-tight font-semibold tabular-nums", destaque === "perigo" && "text-perigo [&_a]:text-perigo")}>{valor}</dd>
       {detalhe && <dd className="text-sm text-texto-suave">{detalhe}</dd>}
     </div>
   );
@@ -19,7 +19,7 @@ export function Indicador({ rotulo, valor, detalhe, destaque }: { rotulo: string
 export function Barras({ titulo, itens, unidade = "chamado(s)", vazio }: { titulo: string; itens: { nome: string; total: number; href?: string }[]; unidade?: string; vazio: string }) {
   const max = Math.max(1, ...itens.map((i) => i.total));
   return (
-    <section aria-labelledby={`g-${titulo}`} className="rounded-lg border border-borda bg-superficie p-4">
+    <section aria-labelledby={`g-${titulo}`} className="rounded-lg cartao p-4">
       <h2 id={`g-${titulo}`} className="mb-3 text-lg font-semibold">
         {titulo}
       </h2>

@@ -33,7 +33,7 @@ export default async function Modulos() {
         {modulos.map((m) => {
           const ativo = ativos.includes(m.id);
           return (
-            <li key={m.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-borda bg-superficie p-4">
+            <li key={m.id} className="flex flex-wrap items-center gap-4 rounded-lg cartao p-4">
               <m.icone aria-hidden className="size-7 text-primaria" />
               <div className="min-w-60 flex-1">
                 <p className="font-semibold">{m.nome}</p>

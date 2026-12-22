@@ -68,7 +68,7 @@ export default async function Contratos({ searchParams }: PageProps<"/painel/con
               aria-current={aba === a.id ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium no-underline",
-                aba === a.id ? "border-primaria bg-primaria text-primaria-texto" : "border-borda bg-superficie text-texto hover:bg-bg-sutil",
+                aba === a.id ? "border-primaria bg-primaria text-primaria-texto" : "controle text-texto hover:bg-bg-sutil",
               )}
             >
               {a.rotulo}
@@ -85,9 +85,9 @@ export default async function Contratos({ searchParams }: PageProps<"/painel/con
             name="q"
             defaultValue={busca}
             placeholder="Número, objeto, empresa ou processo"
-            className="min-h-10 w-72 max-w-full rounded-md border border-borda-controle bg-superficie px-3 text-[0.9375rem]"
+            className="min-h-10 w-72 max-w-full rounded-md controle px-3 text-[0.9375rem]"
           />
-          <button type="submit" className="min-h-10 rounded-md border border-borda-controle/60 bg-superficie px-4 text-sm font-medium hover:bg-bg-sutil">
+          <button type="submit" className="min-h-10 rounded-md controle px-4 text-sm font-medium hover:bg-bg-sutil">
             Buscar
           </button>
         </form>
@@ -102,7 +102,7 @@ export default async function Contratos({ searchParams }: PageProps<"/painel/con
           {busca ? "Confira o termo buscado ou procure em Todos." : "Cadastre os contratos com vigência, gestores e fiscais para receber os avisos de prazo."}
         </EstadoVazio>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-borda bg-superficie">
+        <div className="overflow-x-auto rounded-xl cartao">
           <table className="w-full text-left text-[0.9375rem]">
             <caption className="sr-only">Contratos, ordenados pelo fim da vigência</caption>
             <thead className="border-b border-borda text-sm text-texto-suave">

@@ -46,7 +46,7 @@ function Item({ rotulo, children }: { rotulo: string; children: ReactNode }) {
 
 function Secao({ id, titulo, descricao, children }: { id: string; titulo: string; descricao?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+    <section aria-labelledby={id} className="rounded-xl cartao p-5 sm:p-6">
       <h2 id={id} className="text-lg font-semibold tracking-tight">
         {titulo}
       </h2>

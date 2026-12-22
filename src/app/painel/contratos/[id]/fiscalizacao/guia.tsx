@@ -23,7 +23,7 @@ export function BotaoCopiar({ valor, rotulo }: { valor: string; rotulo: string }
           setFeito((await copiarTexto(valor)) ? "ok" : "erro");
           setTimeout(() => setFeito(""), 2500);
         }}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md border border-borda-controle/60 bg-superficie px-3 text-sm font-medium hover:bg-bg-sutil"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md controle px-3 text-sm font-medium hover:bg-bg-sutil"
       >
         {feito === "ok" ? <Check aria-hidden className="size-4 text-sucesso" /> : <Copy aria-hidden className="size-4" />}
         Copiar<span className="sr-only"> {rotulo}</span>

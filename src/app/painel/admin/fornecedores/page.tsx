@@ -35,7 +35,7 @@ export default async function Fornecedores({ searchParams }: PageProps<"/painel/
           Cadastre as empresas terceirizadas para atribuir chamados a elas.
         </EstadoVazio>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+        <div className="overflow-x-auto rounded-lg cartao">
           <table className="w-full text-left">
             <caption className="sr-only">Fornecedores cadastrados</caption>
             <thead className="border-b-2 border-borda text-sm">

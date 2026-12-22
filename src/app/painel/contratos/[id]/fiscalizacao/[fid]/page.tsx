@@ -105,7 +105,7 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
       <TituloPagina titulo={`Fiscalização de ${mesPorExtenso(f.competencia)}`} descricao={f.contrato.objeto} />
 
       <div className="flex flex-col gap-6">
-        <section aria-labelledby="etapas" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="etapas" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="etapas" className="text-lg font-semibold tracking-tight">
             Etapas
           </h2>
@@ -152,7 +152,7 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
           )}
         </section>
 
-        <section aria-labelledby="notas" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="notas" className="rounded-xl cartao p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="notas" className="text-lg font-semibold tracking-tight">
@@ -256,7 +256,7 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
           )}
         </section>
 
-        <section aria-labelledby="documentos" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="documentos" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="documentos" className="text-lg font-semibold tracking-tight">
             Documentos do mês
           </h2>
@@ -342,7 +342,7 @@ export default async function PaginaFiscalizacao({ params }: PageProps<"/painel/
           )}
         </section>
 
-        <section aria-labelledby="historico" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="historico" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="historico" className="text-lg font-semibold tracking-tight">
             Histórico
           </h2>

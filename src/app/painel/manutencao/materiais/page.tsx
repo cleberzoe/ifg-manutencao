@@ -51,7 +51,7 @@ export default async function Materiais({ searchParams }: PageProps<"/painel/man
           Peça lâmpadas, peças, ferramentas ou qualquer material que a equipe precise comprar.
         </EstadoVazio>
       ) : (
-        <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
+        <ul className="divide-y divide-borda rounded-lg cartao">
           {lista.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">

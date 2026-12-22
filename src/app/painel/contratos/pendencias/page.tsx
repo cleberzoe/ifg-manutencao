@@ -15,11 +15,11 @@ export default async function Pendencias() {
     <>
       <TituloPagina titulo="Minhas pendências de fiscalização" descricao="O que está esperando por você nos contratos em que você é gestor ou fiscal." />
       {p.length === 0 ? (
-        <p className="rounded-xl border border-borda bg-superficie p-5">Nada pendente com você agora.</p>
+        <p className="rounded-xl cartao p-5">Nada pendente com você agora.</p>
       ) : (
         <div className="flex flex-col gap-6">
           {ORDEM.filter((g) => p.some((x) => x.grupo === g)).map((g) => (
-            <section key={g} aria-labelledby={`g-${g}`} className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+            <section key={g} aria-labelledby={`g-${g}`} className="rounded-xl cartao p-5 sm:p-6">
               <h2 id={`g-${g}`} className="text-lg font-semibold tracking-tight">
                 {ROTULO_GRUPO[g]}
               </h2>

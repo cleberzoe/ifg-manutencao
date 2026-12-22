@@ -42,7 +42,7 @@ export default async function Notificacoes() {
           Avisos novos, atribuições e reaberturas aparecem aqui.
         </EstadoVazio>
       ) : (
-        <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
+        <ul className="divide-y divide-borda rounded-lg cartao">
           {lista.map((n) => (
             <li key={n.id} className={cn("px-4 py-3", !n.lidaEm && "bg-primaria-sutil")}>
               <p className={cn(!n.lidaEm && "font-semibold")}>

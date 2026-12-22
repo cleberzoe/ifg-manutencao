@@ -32,7 +32,7 @@ export default async function PaginaEditorGuia() {
             Versão {g.versao}, conferida em {formatarDia(g.conferidoEm)}. O valor de cada campo vem do sistema (escolha em “Valor mostrado”); os nomes, a ordem e os
             textos são livres.
           </Aviso>
-          <section aria-label="Editar o guia" className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section aria-label="Editar o guia" className="@container rounded-xl cartao p-5 sm:p-6">
             <EditorGuia
               origens={Object.entries(ORIGENS).map(([valor, o]) => ({ valor, rotulo: o.descricao }))}
               inicial={{
@@ -46,7 +46,7 @@ export default async function PaginaEditorGuia() {
               }}
             />
           </section>
-          <section aria-labelledby="versoes" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section aria-labelledby="versoes" className="rounded-xl cartao p-5 sm:p-6">
             <h2 id="versoes" className="text-lg font-semibold tracking-tight">
               Versões
             </h2>

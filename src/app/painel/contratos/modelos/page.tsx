@@ -39,7 +39,7 @@ export default async function Modelos() {
       />
       <div className="flex flex-col gap-6">
         {tipos.map((t) => (
-          <section key={t.id} aria-labelledby={`tipo-${t.id}`} className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section key={t.id} aria-labelledby={`tipo-${t.id}`} className="rounded-xl cartao p-5 sm:p-6">
             <h2 id={`tipo-${t.id}`} className="text-lg font-semibold tracking-tight">
               {t.nome}
             </h2>
@@ -73,7 +73,7 @@ export default async function Modelos() {
           </section>
         ))}
 
-        <section aria-labelledby="novo-modelo" className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="novo-modelo" className="@container rounded-xl cartao p-5 sm:p-6">
           <h2 id="novo-modelo" className="mb-4 text-lg font-semibold tracking-tight">
             Enviar modelo
           </h2>
@@ -84,7 +84,7 @@ export default async function Modelos() {
           />
         </section>
 
-        <details className="group @container rounded-xl border border-borda bg-superficie">
+        <details className="group @container rounded-xl cartao">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-5 py-3 font-semibold">
             Criar outro tipo de documento
             <ChevronDown aria-hidden className="ml-auto size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
@@ -94,7 +94,7 @@ export default async function Modelos() {
           </div>
         </details>
 
-        <section aria-labelledby="campos" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="campos" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="campos" className="text-lg font-semibold tracking-tight">
             Campos que os modelos podem usar
           </h2>

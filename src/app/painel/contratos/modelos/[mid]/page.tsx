@@ -60,7 +60,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
           </Aviso>
         )}
 
-        <section aria-labelledby="versao-atual" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="versao-atual" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="versao-atual" className="text-lg font-semibold tracking-tight">
             Versão {atual?.numero} {m.ativo ? "(em uso)" : "(modelo desativado)"}
           </h2>
@@ -86,7 +86,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
         </section>
 
         {atual && (
-          <section aria-labelledby="marcar" className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section aria-labelledby="marcar" className="@container rounded-xl cartao p-5 sm:p-6">
             <h2 id="marcar" className="text-lg font-semibold tracking-tight">
               Marcar trechos variáveis
             </h2>
@@ -114,7 +114,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
         )}
 
         {m.tipoDocumento.codigo === "LISTA_VERIFICACAO" && (
-          <section aria-labelledby="itens" className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section aria-labelledby="itens" className="@container rounded-xl cartao p-5 sm:p-6">
             <h2 id="itens" className="text-lg font-semibold tracking-tight">
               Itens a verificar
             </h2>
@@ -133,7 +133,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
           </section>
         )}
 
-        <section aria-labelledby="nova-versao" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="nova-versao" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="nova-versao" className="mb-4 text-lg font-semibold tracking-tight">
             Enviar nova versão
           </h2>
@@ -141,7 +141,7 @@ export default async function PaginaModelo({ params, searchParams }: PageProps<"
           <FormularioVersao modeloId={m.id} />
         </section>
 
-        <section aria-labelledby="versoes" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="versoes" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="versoes" className="text-lg font-semibold tracking-tight">
             Versões ({m._count.versoes})
           </h2>

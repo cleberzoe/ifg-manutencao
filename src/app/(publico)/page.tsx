@@ -1,18 +1,20 @@
 import { Camera, Search } from "lucide-react";
 import { BotaoLink } from "@/ui/components/botao";
+import { Mosaico } from "@/ui/components/mosaico";
 
 export default function Inicio() {
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4 pt-4">
-        <h1 className="text-[2.25rem] leading-[1.1] font-semibold tracking-tight sm:text-[2.75rem]">
+      <section className="destaque cartao flex flex-col gap-5 px-5 py-9 sm:px-10 sm:py-12">
+        <Mosaico />
+        <h1 className="max-w-[11em] text-[2.375rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-[3.25rem]">
           Viu algum problema no câmpus? Avise a gente.
         </h1>
-        <p className="max-w-prose text-lg text-texto-suave">
+        <p className="max-w-[34rem] text-lg text-texto-suave">
           Lâmpada queimada, vazamento, ar-condicionado parado, carteira quebrada. Conte o que viu e a equipe da Gerência de
           Administração cuida do resto. Não precisa fazer login.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <BotaoLink href="/avisar" tamanho="lg">
             <Camera aria-hidden className="size-6" />
             Avisar um problema
@@ -24,7 +26,7 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section aria-labelledby="como-funciona" className="border-t-2 border-borda pt-6">
+      <section aria-labelledby="como-funciona">
         <h2 id="como-funciona" className="text-xl font-semibold">
           Como funciona
         </h2>

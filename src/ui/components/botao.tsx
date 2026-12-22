@@ -6,12 +6,12 @@ type Variante = "primario" | "secundario" | "fantasma" | "perigo";
 type Tamanho = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 min-h-11 min-w-11";
+  "inline-flex items-center justify-center gap-2 botao font-semibold disabled:cursor-not-allowed disabled:opacity-60 min-h-11 min-w-11";
 const variantes: Record<Variante, string> = {
-  primario: "bg-primaria text-primaria-texto hover:bg-primaria-hover",
-  secundario: "border border-borda-controle/60 text-texto bg-superficie hover:bg-bg-sutil",
+  primario: "botao-cheio bg-primaria text-primaria-texto hover:bg-primaria-hover",
+  secundario: "botao-neutro text-texto",
   fantasma: "text-texto hover:bg-bg-sutil",
-  perigo: "bg-perigo text-white hover:opacity-90",
+  perigo: "botao-cheio [--botao-brilho:var(--perigo)] bg-perigo text-white",
 };
 const tamanhos: Record<Tamanho, string> = {
   md: "px-4 py-2 text-[0.9375rem]",

@@ -11,7 +11,7 @@ import type { Prioridade } from "@/generated/prisma/enums";
 
 export const metadata = { title: "Categorias e prazos" };
 
-const campo = "min-h-11 rounded-md border border-borda-controle bg-superficie px-2";
+const campo = "min-h-11 rounded-md controle px-2";
 
 async function salvarCategoria(form: FormData) {
   "use server";
@@ -54,7 +54,7 @@ export default async function Categorias() {
   return (
     <>
       <TituloPagina titulo="Categorias e prazos" descricao="Os botões do formulário público e o prazo de atendimento (em horas) por prioridade." />
-      <section className="mb-8 rounded-lg border border-borda bg-superficie p-4">
+      <section className="mb-8 rounded-lg cartao p-4">
         <h2 className="mb-2 font-semibold">Prazos padrão (horas)</h2>
         <form action={salvarPrazos} className="flex flex-wrap items-end gap-3">
           {PRIORIDADES.map((p) => (
@@ -68,7 +68,7 @@ export default async function Categorias() {
       </section>
       <ul className="flex flex-col gap-4">
         {[...categorias, null].map((c) => (
-          <li key={c?.id ?? "nova"} className="rounded-lg border border-borda bg-superficie p-4">
+          <li key={c?.id ?? "nova"} className="rounded-lg cartao p-4">
             <h2 className="mb-3 flex items-center gap-2 font-semibold">
               {c ? <IconeNome nome={c.icone} aria-hidden className="size-6" /> : null}
               {c ? c.nome : "Nova categoria"}

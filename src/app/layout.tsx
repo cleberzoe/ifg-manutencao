@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { fonte } from "@/ui/fonte";
 import { scriptTema } from "@/ui/layout/preferencias";
+import { Fundo } from "@/ui/layout/fundo";
+import { Luz } from "@/ui/layout/luz";
 import { RegistrarServiceWorker } from "@/ui/layout/registrar-sw";
 import "./globals.css";
 
@@ -28,7 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#conteudo" className="pular-conteudo">
           Ir para o conteúdo
         </a>
+        <Fundo />
         {children}
+        <Luz />
         <RegistrarServiceWorker />
       </body>
     </html>

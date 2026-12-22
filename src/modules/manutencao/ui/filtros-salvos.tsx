@@ -65,7 +65,7 @@ export function FiltrosSalvos({ base }: { base: string }) {
             }}
           >
             <label htmlFor="nome-filtro" className="sr-only">Nome do filtro</label>
-            <input id="nome-filtro" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do filtro" className="min-h-11 rounded-md border border-borda-controle bg-superficie px-3 text-sm" />
+            <input id="nome-filtro" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do filtro" className="min-h-11 rounded-md controle px-3 text-sm" />
             <button type="submit" className="min-h-11 rounded-md bg-primaria px-3 text-sm font-semibold text-primaria-texto">Salvar</button>
           </form>
         ) : (

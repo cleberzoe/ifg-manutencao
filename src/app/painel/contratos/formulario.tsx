@@ -172,7 +172,7 @@ export function FormularioContrato({ inicial, fornecedores }: { inicial: DadosFo
       </Grupo>
 
       {!inicial.id && (
-        <label className="flex items-start gap-3 rounded-lg border border-borda bg-superficie p-4">
+        <label className="flex items-start gap-3 rounded-lg cartao p-4">
           <input type="checkbox" name="criarMarcos" value="sim" defaultChecked className="mt-1 size-5 accent-[var(--primaria)]" />
           <span>
             <span className="font-medium">Criar os prazos automaticamente</span>

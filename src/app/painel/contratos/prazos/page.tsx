@@ -59,7 +59,7 @@ export default async function Prazos({ searchParams }: PageProps<"/painel/contra
   const pilula = (ativo: boolean) =>
     cn(
       "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium no-underline",
-      ativo ? "border-primaria bg-primaria text-primaria-texto" : "border-borda bg-superficie text-texto hover:bg-bg-sutil",
+      ativo ? "border-primaria bg-primaria text-primaria-texto" : "controle text-texto hover:bg-bg-sutil",
     );
 
   return (
@@ -87,7 +87,7 @@ export default async function Prazos({ searchParams }: PageProps<"/painel/contra
           Escolha um período maior para ver o que vem depois.
         </EstadoVazio>
       ) : (
-        <ol className="divide-y divide-borda rounded-xl border border-borda bg-superficie">
+        <ol className="divide-y divide-borda rounded-xl cartao">
           {linhas.map((l) => (
             <li key={l.chave} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">

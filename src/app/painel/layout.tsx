@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { Bell, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { db } from "@/core/db";
 import { IndicadorConexao, ProvedorTempoReal } from "@/ui/tempo-real";
 import { modoTempoReal } from "@/core/tempo-real";
@@ -7,7 +7,9 @@ import { exigirUsuario } from "@/core/auth/sessao";
 import { signOut } from "@/core/auth/config";
 import { modulosAtivos, todosOsModulos } from "@/core/modules/registro";
 import { Marca } from "@/ui/layout/marca";
+import { MenuCelular } from "@/ui/layout/menu-celular";
 import { MenuLateral, type GrupoMenu } from "@/ui/layout/menu-lateral";
+import { TransicaoPagina } from "@/ui/layout/transicao-pagina";
 import { Preferencias } from "@/ui/layout/preferencias";
 
 export default async function LayoutPainel({ children }: { children: React.ReactNode }) {
@@ -43,19 +45,12 @@ export default async function LayoutPainel({ children }: { children: React.React
 
   return (
     <ProvedorTempoReal usuarioId={u.id} modo={modoTempoReal()}>
-    <div className="min-h-dvh bg-bg-sutil">
-      <header className="sticky top-0 z-30 border-b border-borda bg-superficie/90 backdrop-blur">
-        <div className="h-0.5 bg-ifg-verde" aria-hidden />
+    <div className="min-h-dvh">
+      <header className="barra">
         <div className="flex items-center gap-3 px-4 py-2">
-          <details className="group lg:hidden">
-            <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md hover:bg-bg-sutil">
-              <Menu aria-hidden className="size-6" />
-              <span className="sr-only">Abrir menu</span>
-            </summary>
-            <div className="fixed inset-x-0 top-[58px] bottom-0 overflow-y-auto border-t border-borda bg-superficie p-4">
-              <MenuLateral grupos={grupos} />
-            </div>
-          </details>
+          <MenuCelular>
+            <MenuLateral grupos={grupos} />
+          </MenuCelular>
           <Link href="/painel" className="no-underline">
             <Marca className="h-10 w-auto" />
           </Link>
@@ -64,7 +59,7 @@ export default async function LayoutPainel({ children }: { children: React.React
             <span className="mr-2 hidden sm:inline"><IndicadorConexao /></span>
             <Link
               href="/painel/notificacoes"
-              className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-texto no-underline hover:bg-bg-sutil"
+              className="barra-botao relative no-underline"
             >
               <Bell aria-hidden className="size-5" />
               <span className="sr-only">Notificações{naoLidas ? `: ${naoLidas} não lidas` : ""}</span>
@@ -77,14 +72,14 @@ export default async function LayoutPainel({ children }: { children: React.React
             <Preferencias />
             <Link
               href="/painel/conta"
-              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-texto no-underline hover:bg-bg-sutil"
+              className="barra-botao gap-2 px-3 no-underline"
             >
               <UserRound aria-hidden className="size-5" />
               <span className="hidden max-w-40 truncate md:inline">{u.nome}</span>
               <span className="sr-only md:hidden">Minha conta</span>
             </Link>
             <form action={sair}>
-              <button type="submit" className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 hover:bg-bg-sutil">
+              <button type="submit" className="barra-botao gap-2 px-3">
                 <LogOut aria-hidden className="size-5" />
                 <span className="hidden md:inline">Sair</span>
                 <span className="sr-only md:hidden">Sair</span>
@@ -93,12 +88,12 @@ export default async function LayoutPainel({ children }: { children: React.React
           </div>
         </div>
       </header>
-      <div className="mx-auto flex max-w-[1400px]">
-        <aside className="sticky top-[58px] hidden h-[calc(100dvh-58px)] w-60 shrink-0 overflow-y-auto border-r border-borda px-3 py-6 lg:block">
+      <div className="mx-auto flex max-w-[1500px]">
+        <aside className="vidro lateral hidden w-60 shrink-0 px-3 py-6 lg:block">
           <MenuLateral grupos={grupos} />
         </aside>
         <main id="conteudo" className="min-w-0 flex-1 p-4 sm:p-6 lg:px-10 lg:py-8">
-          {children}
+          <TransicaoPagina>{children}</TransicaoPagina>
         </main>
       </div>
     </div>

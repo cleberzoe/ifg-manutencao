@@ -25,7 +25,7 @@ export default async function QrCodes() {
         titulo="QR codes e placas"
         descricao="Marque os locais e gere o PDF das placas para imprimir. Cada placa leva ao formulário com o local já preenchido."
       />
-      <section className="mb-8 flex flex-wrap items-center gap-6 rounded-lg border border-borda bg-superficie p-4">
+      <section className="mb-8 flex flex-wrap items-center gap-6 rounded-lg cartao p-4">
         <div className="size-28 shrink-0 bg-white p-1" dangerouslySetInnerHTML={{ __html: svgGenerico }} aria-hidden />
         <div className="min-w-60 flex-1">
           <h2 className="font-semibold">QR code geral (sem local)</h2>
@@ -78,7 +78,7 @@ function SelecaoLocais({
   itens: { id: string; nome: string; codigo: string; nivel: number; selecionavel: boolean; leituras: number; impresso: Date | null }[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+    <div className="overflow-x-auto rounded-lg cartao">
       <table className="w-full text-left">
         <caption className="sr-only">Locais para gerar placas</caption>
         <thead className="border-b border-borda bg-bg-sutil text-sm">

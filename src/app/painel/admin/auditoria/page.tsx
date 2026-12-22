@@ -15,7 +15,7 @@ export default async function Auditoria({ searchParams }: PageProps<"/painel/adm
   return (
     <>
       <TituloPagina titulo="Auditoria" descricao="Quem fez o quê e quando. Mostra os 200 registros mais recentes." />
-      <div className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+      <div className="overflow-x-auto rounded-lg cartao">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Registros de auditoria</caption>
           <thead className="border-b border-borda bg-bg-sutil">

@@ -1,0 +1,616 @@
+/*
+ * Materiais e movimento dos dois visuais. Os valores de cor ficam em tokens.css.
+ *
+ *   .cartao    camada de conteúdo: translúcido, SEM desfoque (o fundo já é difuso). Desfoque em
+ *              dezenas de cartões pesaria no celular, e a Apple reserva o vidro para a navegação.
+ *   .vidro     camada de navegação que flutua sobre o conteúdo: desfoque, brilho na borda e sombra.
+ *   .controle  campos e botões neutros.
+ *   .botao     botões de ação.
+ *
+ * Alto contraste, "reduzir transparência" e "reduzir movimento" desligam os efeitos (fim do arquivo).
+ */
+
+@property --campo-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --campo-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --campo-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+:root {
+  --saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --mola: linear(0, 0.36 12%, 0.82 26%, 1.04 40%, 1.055 48%, 1.01 66%, 0.997 82%, 1);
+
+  /* Posição do conteúdo em relação à barra do topo */
+  --barra-altura: 3.75rem;
+  --barra-folga: 0rem;
+  --topo: calc(var(--barra-altura) + var(--barra-folga));
+
+  /* Visual IFG, claro */
+  --cartao-fundo: rgb(255 255 255 / 0.76);
+  --cartao-sombra: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(18 64 28 / 0.05), 0 8px 24px -16px rgb(18 64 28 / 0.22);
+  --cartao-sombra-alta: inset 0 1px 0 #fff, 0 2px 4px rgb(18 64 28 / 0.06), 0 18px 32px -16px rgb(18 64 28 / 0.32);
+  --controle-fundo: rgb(255 255 255 / 0.88);
+  --vidro-fundo: rgb(255 255 255 / 0.8);
+  --vidro-borda: rgb(18 64 28 / 0.14);
+  --vidro-filtro: blur(18px) saturate(1.5);
+  --vidro-sombra: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 16px 40px -20px rgb(18 64 28 / 0.4);
+  --barra-fundo: linear-gradient(100deg, rgb(10 44 20 / 0.94), rgb(18 72 32 / 0.9) 55%, rgb(24 96 42 / 0.88));
+  --modulo: #1f6c2f;
+  --modulo-forca: 0.075;
+  --campo-1: #d9f0de;
+  --campo-2: #eef8f0;
+  --campo-3: #e3f3e6;
+  --botao-luz: rgb(255 255 255 / 0.12);
+  --raio-botao: var(--radius-md);
+}
+:root[data-modo="escuro"] {
+  --cartao-fundo: rgb(222 255 232 / 0.055);
+  --cartao-sombra: inset 0 1px 0 rgb(222 255 232 / 0.07);
+  --cartao-sombra-alta: inset 0 1px 0 rgb(222 255 232 / 0.14), 0 18px 32px -16px rgb(0 0 0 / 0.7);
+  --controle-fundo: rgb(222 255 232 / 0.06);
+  --vidro-fundo: rgb(14 28 19 / 0.82);
+  --vidro-borda: rgb(214 255 226 / 0.15);
+  --vidro-sombra: inset 0 1px 0 rgb(222 255 232 / 0.1), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  --barra-fundo: linear-gradient(100deg, rgb(6 24 12 / 0.92), rgb(12 48 22 / 0.88));
+  --modulo: #7cc98a;
+  --modulo-forca: 0.07;
+  --campo-1: #0f3119;
+  --campo-2: #07110b;
+  --campo-3: #0b2112;
+  --botao-luz: rgb(255 255 255 / 0.2);
+}
+
+/* Liquid Glass: céu do Cerrado (água, ipê-roxo, ipê-amarelo). A cor muda com a área do sistema. */
+:root[data-visual="liquid"] {
+  --barra-folga: 0.75rem;
+  --cartao-fundo: rgb(255 255 255 / 0.6);
+  --cartao-sombra: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 12px 32px -22px rgb(16 44 92 / 0.45);
+  --cartao-sombra-alta: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 24px 40px -22px rgb(16 44 92 / 0.55);
+  --controle-fundo: rgb(255 255 255 / 0.72);
+  --vidro-fundo: rgb(255 255 255 / 0.58);
+  --vidro-borda: rgb(255 255 255 / 0.75);
+  --vidro-filtro: blur(20px) saturate(1.8);
+  --vidro-sombra:
+    inset 0 1.5px 1px -0.5px #fff, inset 0 -1px 1px rgb(255 255 255 / 0.55), inset 0 0 14px rgb(255 255 255 / 0.45),
+    0 1px 3px rgb(16 44 92 / 0.12), 0 18px 44px -20px rgb(16 44 92 / 0.45);
+  --barra-fundo: var(--vidro-fundo);
+  --campo-1: #a5dcf6;
+  --campo-2: #dcc7f5;
+  --campo-3: #ffe3ae;
+  --botao-luz: rgb(255 255 255 / 0.16);
+  --raio-botao: 999px;
+}
+:root[data-visual="liquid"][data-modo="escuro"] {
+  --cartao-fundo: rgb(214 230 255 / 0.075);
+  --cartao-sombra: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --cartao-sombra-alta: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 24px 40px -20px rgb(0 0 0 / 0.8);
+  --controle-fundo: rgb(214 230 255 / 0.08);
+  --vidro-fundo: rgb(16 25 46 / 0.66);
+  --vidro-borda: rgb(214 230 255 / 0.2);
+  --vidro-sombra:
+    inset 0 1.5px 1px -0.5px rgb(255 255 255 / 0.5), inset 0 0 14px rgb(160 200 255 / 0.08), 0 18px 44px -16px rgb(0 0 0 / 0.8);
+  --campo-1: #0d3d63;
+  --campo-2: #37205f;
+  --campo-3: #10434a;
+  --botao-luz: rgb(255 255 255 / 0.3);
+}
+
+/* ── Fundo da tela ─────────────────────────────────────────── */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: --campo-1 1.2s var(--saida), --campo-2 1.2s var(--saida), --campo-3 1.2s var(--saida);
+  background:
+    radial-gradient(90% 60% at 100% 0%, var(--campo-1), transparent 70%),
+    radial-gradient(80% 70% at 0% 100%, var(--campo-3), transparent 70%),
+    linear-gradient(var(--campo-2), var(--bg) 70%);
+}
+/* Malha de módulos da marca: raio de 10% e espaço de 20% do módulo, como na grade do manual */
+.fundo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--modulo);
+  opacity: var(--modulo-forca);
+  --malha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect x='6' y='6' width='60' height='60' rx='6'/%3E%3C/svg%3E");
+  mask-image: var(--malha), radial-gradient(60rem 34rem at 100% 0%, #000, transparent);
+  mask-composite: intersect;
+}
+.fundo i {
+  display: none;
+}
+
+[data-visual="liquid"] .fundo {
+  background: var(--bg);
+}
+[data-visual="liquid"] .fundo::before {
+  content: none;
+}
+[data-visual="liquid"] .fundo i {
+  display: block;
+  position: absolute;
+  width: 95vmax;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--cor), color-mix(in srgb, var(--cor) 55%, transparent) 45%, transparent);
+}
+.fundo i:nth-child(1) { --cor: var(--campo-1); top: -45vmax; left: -25vmax; }
+.fundo i:nth-child(2) { --cor: var(--campo-2); top: -20vmax; right: -40vmax; }
+.fundo i:nth-child(3) { --cor: var(--campo-3); bottom: -60vmax; left: 0; }
+
+[data-visual="liquid"] .fundo[data-area="contratos"] { --campo-1: #d3c3f7; --campo-2: #a9dff2; --campo-3: #ffd0dc; }
+[data-visual="liquid"] .fundo[data-area="admin"] { --campo-1: #ffdfa6; --campo-2: #b5e6dc; --campo-3: #c9d7fb; }
+[data-visual="liquid"] .fundo[data-area="manutencao"] { --campo-1: #9fe3e4; --campo-2: #b4d2fa; --campo-3: #d6efb9; }
+[data-visual="liquid"][data-modo="escuro"] .fundo[data-area="contratos"] { --campo-1: #35205f; --campo-2: #0e3f58; --campo-3: #4a1a38; }
+[data-visual="liquid"][data-modo="escuro"] .fundo[data-area="admin"] { --campo-1: #4a3310; --campo-2: #0d413c; --campo-3: #1c2b5c; }
+[data-visual="liquid"][data-modo="escuro"] .fundo[data-area="manutencao"] { --campo-1: #0b4650; --campo-2: #15356b; --campo-3: #22431a; }
+
+/* No computador as cores derivam devagar; no celular só se movem com a rolagem, para poupar bateria */
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 64rem) and (pointer: fine) {
+    [data-visual="liquid"] .fundo i {
+      animation: deriva 44s ease-in-out infinite alternate;
+    }
+    [data-visual="liquid"] .fundo i:nth-child(2) { animation-duration: 58s; animation-direction: alternate-reverse; }
+    [data-visual="liquid"] .fundo i:nth-child(3) { animation-duration: 52s; }
+  }
+  @media (max-width: 63.99rem), (pointer: coarse) {
+    @supports (animation-timeline: scroll()) {
+      [data-visual="liquid"] .fundo i {
+        animation: deriva linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+}
+@keyframes deriva {
+  to { transform: translate3d(14vmax, 9vmax, 0) scale(1.18); }
+}
+
+@layer components {
+  /* ── Conteúdo ────────────────────────────────────────────── */
+  .cartao {
+    border: 1px solid var(--borda);
+    background-color: var(--cartao-fundo);
+    box-shadow: var(--cartao-sombra);
+  }
+  .cartao-link {
+    transition: box-shadow 0.25s var(--saida), translate 0.25s var(--saida), border-color 0.2s;
+  }
+  .cartao-link:hover {
+    translate: 0 -2px;
+    box-shadow: var(--cartao-sombra-alta);
+  }
+  .cartao-link:active {
+    translate: 0 0;
+    transition-duration: 0.08s;
+  }
+
+  .controle {
+    border: 1px solid var(--borda-controle);
+    background-color: var(--controle-fundo);
+    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.3s var(--mola);
+  }
+  :is(button, a, label).controle:active {
+    scale: 0.97;
+  }
+  :is(input, select, textarea).controle:focus {
+    background-color: var(--superficie);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--primaria) 14%, transparent);
+  }
+
+  /* Separador que some nas pontas */
+  .separador {
+    height: 1px;
+    background: linear-gradient(90deg, var(--borda-controle), var(--borda) 40%, transparent);
+  }
+
+  /* ── Navegação ───────────────────────────────────────────── */
+  .vidro {
+    border: 1px solid var(--vidro-borda);
+    background: var(--vidro-fundo);
+    box-shadow: var(--vidro-sombra);
+    -webkit-backdrop-filter: var(--vidro-filtro);
+    backdrop-filter: var(--vidro-filtro);
+  }
+
+  /*
+   * O vidro da barra fica num ::before: backdrop-filter no próprio cabeçalho prenderia o menu
+   * do celular (position: fixed) dentro da altura da barra.
+   */
+  .barra {
+    position: sticky;
+    top: var(--barra-folga);
+    z-index: 30;
+    min-height: var(--barra-altura);
+  }
+  .barra::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--barra-fundo);
+    -webkit-backdrop-filter: var(--vidro-filtro);
+    backdrop-filter: var(--vidro-filtro);
+    border-bottom: 1px solid rgb(124 201 138 / 0.35);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06), 0 10px 30px -18px rgb(10 44 20 / 0.7);
+  }
+  :root:not([data-visual="liquid"]) .barra {
+    --texto: #ffffff;
+    --texto-suave: #dcefe0;
+    --bg-sutil: rgb(255 255 255 / 0.13);
+    --borda: rgb(255 255 255 / 0.25);
+    --foco: #ffffff;
+    color: var(--texto);
+  }
+  [data-visual="liquid"] .barra {
+    margin: var(--barra-folga) var(--barra-folga) 0;
+  }
+  [data-visual="liquid"] .barra::before {
+    border: 1px solid var(--vidro-borda);
+    border-radius: 999px;
+    box-shadow: var(--vidro-sombra);
+  }
+  .barra-botao {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--raio-botao);
+    color: var(--texto);
+    transition: background-color 0.2s, scale 0.3s var(--mola);
+  }
+  .barra-botao:hover {
+    background-color: var(--bg-sutil);
+  }
+  .barra-botao:active {
+    scale: 0.92;
+  }
+
+  .lateral {
+    position: sticky;
+    top: var(--topo);
+    height: calc(100dvh - var(--topo));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-width: 0 1px 0 0;
+    box-shadow: none;
+  }
+  [data-visual="liquid"] .lateral {
+    top: calc(var(--topo) + 0.75rem);
+    height: calc(100dvh - var(--topo) - 1.5rem);
+    margin: 0.75rem 0 0 0.75rem;
+    border-width: 1px;
+    border-radius: 1.75rem;
+    box-shadow: var(--vidro-sombra);
+  }
+
+  .item-menu {
+    position: relative;
+    border-radius: var(--raio-botao);
+    transition: background-color 0.2s, color 0.2s, scale 0.3s var(--mola);
+  }
+  .item-menu:hover {
+    background-color: var(--bg-sutil);
+    color: var(--texto);
+  }
+  .item-menu:active {
+    scale: 0.98;
+  }
+  .item-menu[aria-current="page"] {
+    background-color: var(--primaria-sutil);
+    color: var(--texto);
+    font-weight: 600;
+  }
+  .item-menu[aria-current="page"] svg {
+    color: var(--primaria);
+  }
+  [data-visual="liquid"] .item-menu[aria-current="page"] {
+    background-color: var(--superficie);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 6px 16px -10px rgb(16 44 92 / 0.6);
+  }
+
+  /* Volta às cores do tema dentro da barra verde (menu do celular e painel de aparência) */
+  :root:not([data-visual="liquid"]) .superficie-normal {
+    --texto: #14201a;
+    --texto-suave: #4a574e;
+    --bg-sutil: rgb(20 60 32 / 0.045);
+    --borda: rgb(18 64 28 / 0.13);
+    --foco: var(--primaria);
+  }
+  :root[data-modo="escuro"]:not([data-visual="liquid"]) .superficie-normal {
+    --texto: #f3f5f3;
+    --texto-suave: #c2cec6;
+    --bg-sutil: rgb(220 255 230 / 0.06);
+    --borda: rgb(214 255 226 / 0.13);
+  }
+  .superficie-normal {
+    color: var(--texto);
+  }
+
+  .menu-celular {
+    position: fixed;
+    inset: var(--topo) 0 0;
+    overflow-y: auto;
+    background: var(--superficie);
+    padding: 1rem;
+    animation: abrir 0.28s var(--saida);
+  }
+  [data-visual="liquid"] .menu-celular {
+    inset: calc(var(--topo) + 0.5rem) 0.75rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: 1.75rem;
+    box-shadow: var(--vidro-sombra);
+  }
+
+  /* ── Botões ──────────────────────────────────────────────── */
+  .botao {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--raio-botao);
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.25s var(--saida), scale 0.35s var(--mola);
+  }
+  .botao:not(:disabled):active {
+    scale: 0.965;
+    transition-duration: 0.08s;
+  }
+  .botao-cheio {
+    background-image: linear-gradient(var(--botao-luz), transparent 60%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 20px -12px var(--botao-brilho, var(--primaria));
+  }
+  .botao-cheio:not(:disabled):hover {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(0 0 0 / 0.14), 0 16px 26px -12px var(--botao-brilho, var(--primaria));
+  }
+  .botao-neutro {
+    border: 1px solid var(--borda-controle);
+    background-color: var(--controle-fundo);
+  }
+  .botao-neutro:not(:disabled):hover {
+    background-color: var(--superficie);
+    box-shadow: var(--cartao-sombra-alta);
+  }
+
+  /* Reflexo que acompanha o ponteiro (posição em --luz-x e --luz-y, ver luz.tsx) */
+  [data-visual="liquid"] :is(.botao, .cartao-link)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(9rem circle at var(--luz-x, 50%) var(--luz-y, 0%), rgb(255 255 255 / 0.22), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  [data-visual="liquid"] :is(.botao, .cartao-link):hover::after {
+    opacity: 1;
+  }
+  [data-visual="liquid"] .cartao-link {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* ── Destaque da página inicial ──────────────────────────── */
+  .destaque {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+  }
+  :root:not([data-visual="liquid"], [data-contraste="alto"]) .destaque {
+    --texto: #ffffff;
+    --texto-suave: #e2f3e5;
+    --primaria: #ffffff;
+    --primaria-hover: #eef8f0;
+    --primaria-texto: #12401c;
+    --controle-fundo: rgb(255 255 255 / 0.12);
+    --superficie: rgb(255 255 255 / 0.22);
+    --borda-controle: rgb(255 255 255 / 0.6);
+    --foco: #ffffff;
+    --botao-brilho: rgb(0 0 0 / 0.6);
+    --cartao-sombra-alta: none;
+    color: var(--texto);
+    background: linear-gradient(115deg, #0b3015, #164f27 50%, #207535);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 30px 50px -34px rgb(10 44 20 / 0.9);
+  }
+
+  .mosaico {
+    position: absolute;
+    z-index: -1;
+    top: -1.25rem;
+    right: -1.25rem;
+    display: grid;
+    grid-template-columns: repeat(5, 4rem);
+    gap: 0.8rem;
+    mask-image: linear-gradient(250deg, #000 25%, transparent 85%);
+  }
+  .mosaico span {
+    aspect-ratio: 1;
+    border-radius: 0.4rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.04));
+    opacity: var(--o);
+  }
+  /* O círculo vermelho da marca */
+  .mosaico .ponto {
+    border-radius: 50%;
+    border-color: rgb(255 255 255 / 0.35);
+    background: radial-gradient(circle at 32% 26%, #ef5a5e, #cd191e 60%);
+  }
+
+  /* Liquid Glass: os módulos viram gotas de vidro */
+  [data-visual="liquid"] .mosaico {
+    inset: 0;
+    display: block;
+    mask-image: none;
+  }
+  [data-visual="liquid"] .mosaico span {
+    display: none;
+  }
+  [data-visual="liquid"] .mosaico span:nth-child(-n + 4) {
+    display: block;
+    position: absolute;
+    border: 0;
+    border-radius: 50%;
+    opacity: 1;
+    background:
+      radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.95), transparent 17%),
+      radial-gradient(circle at 72% 82%, rgb(255 255 255 / 0.55), transparent 32%),
+      radial-gradient(circle at 50% 50%, transparent 52%, var(--gota) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 6px 14px rgb(255 255 255 / 0.6),
+      inset 0 -10px 22px var(--gota), 0 22px 34px -18px var(--gota);
+  }
+  [data-visual="liquid"][data-modo="escuro"] .mosaico span:nth-child(-n + 4) {
+    background:
+      radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.7), transparent 13%),
+      radial-gradient(circle at 50% 50%, transparent 48%, var(--gota) 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), inset 0 4px 12px rgb(255 255 255 / 0.25), inset 0 -10px 22px var(--gota);
+  }
+  .mosaico span:nth-child(1) { --gota: rgb(36 132 224 / 0.5); width: 8rem; right: 1.2rem; top: 1.5rem; }
+  .mosaico span:nth-child(2) { --gota: rgb(150 86 214 / 0.45); width: 3.2rem; right: 6.6rem; top: 11rem; }
+  .mosaico span:nth-child(3) { --gota: rgb(240 164 36 / 0.5); width: 5rem; right: 1.4rem; top: 13.4rem; }
+  .mosaico span:nth-child(4) { --gota: rgb(28 170 160 / 0.45); width: 2rem; right: 5.4rem; top: 19.6rem; }
+  :root:not([data-visual="liquid"]) .mosaico span { width: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-visual="liquid"]) .mosaico span {
+      animation: acender 0.7s var(--saida) backwards;
+      animation-delay: var(--d);
+    }
+    [data-visual="liquid"] .mosaico span {
+      animation: flutuar 9s ease-in-out infinite alternate;
+    }
+    [data-visual="liquid"] .mosaico span:nth-child(2) { animation-duration: 7s; animation-delay: -3s; }
+    [data-visual="liquid"] .mosaico span:nth-child(3) { animation-duration: 11s; animation-delay: -5s; }
+    [data-visual="liquid"] .mosaico span:nth-child(4) { animation-duration: 6s; animation-delay: -2s; }
+  }
+  @media (max-width: 40rem) {
+    .mosaico { opacity: 0.45; }
+    .mosaico .ponto { visibility: hidden; }
+    [data-visual="liquid"] .mosaico { display: none; }
+  }
+
+  /* ── Painel de aparência ─────────────────────────────────── */
+  .aparencia {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(21rem, calc(100vw - 1.5rem));
+    border-radius: var(--radius-xl);
+    background: var(--superficie);
+    transform-origin: top right;
+    transition: opacity 0.2s, scale 0.3s var(--saida), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    opacity: 0;
+    scale: 0.94;
+  }
+  .aparencia:popover-open {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    .aparencia:popover-open {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  .amostra {
+    position: relative;
+    display: block;
+    height: 4.5rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+  }
+  .amostra::before,
+  .amostra::after {
+    content: "";
+    position: absolute;
+  }
+  .amostra-ifg { background: linear-gradient(160deg, #eef8f0, #c9e8cf); }
+  .amostra-ifg::before { inset: 0 0 auto; height: 0.9rem; background: linear-gradient(100deg, #0b3015, #26843a); }
+  .amostra-ifg::after { inset: 1.5rem 0.7rem 0.7rem; border-radius: 0.25rem; background: rgb(255 255 255 / 0.85); border: 1px solid rgb(18 64 28 / 0.15); }
+  .amostra-liquid { background: radial-gradient(circle at 10% 0%, #7fcdf2, transparent 60%), radial-gradient(circle at 100% 20%, #cdaaf3, transparent 60%), radial-gradient(circle at 50% 120%, #ffd486, #fff); }
+  .amostra-liquid::before { inset: 0.4rem 0.5rem auto; height: 0.9rem; border-radius: 1rem; background: rgb(255 255 255 / 0.6); box-shadow: inset 0 1px 0 #fff, 0 3px 6px -3px rgb(16 44 92 / 0.5); }
+  .amostra-liquid::after { inset: 1.8rem 0.7rem 0.6rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 1px 0 #fff; }
+
+  .entrada {
+    animation: entrar 0.24s ease-out;
+  }
+  details[open] > summary ~ * {
+    animation: abrir 0.24s var(--saida);
+  }
+}
+
+@keyframes entrar { from { opacity: 0; } }
+@keyframes abrir { from { opacity: 0; translate: 0 -6px; } }
+@keyframes acender { from { opacity: 0; } }
+@keyframes flutuar { to { translate: 0.4rem -0.9rem; } }
+
+/* Refração nas bordas da barra (só navegadores Chromium aceitam filtro SVG em backdrop-filter) */
+[data-visual="liquid"][data-refracao] .barra::before {
+  backdrop-filter: url(#lente) blur(10px) saturate(1.8);
+}
+
+/* Troca de visual ou de tema: a nova aparência se abre a partir do botão (preferencias.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ── Quem precisa de menos efeitos ─────────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root:root {
+    --cartao-fundo: var(--superficie);
+    --controle-fundo: var(--superficie);
+    --vidro-fundo: var(--superficie);
+    --vidro-filtro: none;
+  }
+  :root:root:root:not([data-visual="liquid"]) { --barra-fundo: #0f3d1b; }
+  :root:root .barra::before { backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root:root:root {
+    --cartao-fundo: var(--superficie);
+    --controle-fundo: var(--superficie);
+    --vidro-fundo: var(--superficie);
+    --vidro-borda: var(--texto);
+    --vidro-filtro: none;
+  }
+  .fundo { display: none; }
+}
+:root[data-contraste="alto"][data-contraste="alto"][data-contraste="alto"] {
+  --cartao-fundo: #000000;
+  --cartao-sombra: none;
+  --cartao-sombra-alta: none;
+  --controle-fundo: #000000;
+  --vidro-fundo: #000000;
+  --vidro-borda: #ffffff;
+  --vidro-filtro: none;
+  --vidro-sombra: none;
+  --barra-fundo: #000000;
+  --botao-luz: transparent;
+}
+[data-contraste="alto"] :is(.fundo, .mosaico) {
+  display: none;
+}
+[data-contraste="alto"][data-contraste="alto"][data-contraste="alto"] :is(.barra, .superficie-normal) {
+  --texto: #ffffff;
+  --texto-suave: #ffffff;
+  --bg-sutil: #000000;
+  --borda: #ffffff;
+  --foco: #ffff00;
+}
+[data-contraste="alto"][data-contraste="alto"] .barra::before {
+  backdrop-filter: none;
+  border-color: #ffffff;
+}
+[data-contraste="alto"] .destaque {
+  border: 1px solid #ffffff;
+  padding: 1.5rem;
+}
+
+@media print {
+  .fundo { display: none; }
+}

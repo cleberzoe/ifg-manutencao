@@ -18,7 +18,7 @@ export default async function Configuracao() {
   return (
     <>
       <TituloPagina titulo="Configurar fiscalização" descricao="Valores usados nas conferências e nos prazos de todas as notas." />
-      <div className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+      <div className="rounded-xl cartao p-5 sm:p-6">
         <FormularioConfiguracao
           limite={formatarCentavos(cfg.limitePequenosCredores)}
           cnpjs={cfg.cnpjsTomador.map(formatarCnpj).join("\n")}
@@ -26,7 +26,7 @@ export default async function Configuracao() {
           ia={iaDisponivel()}
         />
       </div>
-      <section aria-labelledby="uso-ia" className="mt-6 rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+      <section aria-labelledby="uso-ia" className="mt-6 rounded-xl cartao p-5 sm:p-6">
         <h2 id="uso-ia" className="text-lg font-semibold tracking-tight">
           Uso da IA
         </h2>

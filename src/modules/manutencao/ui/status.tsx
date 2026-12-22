@@ -43,7 +43,7 @@ export function SeloPrioridade({ prioridade }: { prioridade: Prioridade }) {
     <span className={cn("inline-flex items-center gap-1.5 text-sm font-semibold", PRIORIDADE[prioridade])}>
       <span aria-hidden className="flex items-end gap-0.5">
         {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={cn("w-1 rounded-sm", i <= barras ? "bg-current" : "bg-cinza-200")} style={{ height: `${4 + i * 3}px` }} />
+          <span key={i} className={cn("w-1 rounded-sm", i <= barras ? "bg-current" : "bg-current opacity-25")} style={{ height: `${4 + i * 3}px` }} />
         ))}
       </span>
       {ROTULO_PRIORIDADE[prioridade]}

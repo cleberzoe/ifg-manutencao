@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../ui/tokens.css";
+@import "../ui/visual.css";
 
 @source "../";
 
@@ -18,11 +19,11 @@ body {
 :focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 a {
   color: var(--link);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 /* Link no meio do texto: sublinhado, para não depender só da cor (WCAG 1.4.1) */
@@ -52,6 +53,7 @@ a:not([class]) {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

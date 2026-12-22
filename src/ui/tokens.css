@@ -1,8 +1,12 @@
 /*
  * Design system IFG – tokens
- * Visual 2 (dez/2026): mais limpo e minimalista, com a fonte Geist. Fundo neutro quase branco,
- * superfícies brancas com bordas finas, sem sombras; o verde do IFG fica para ações e destaques.
- * Fonte: Manual de Aplicação da Marca dos Institutos Federais (2015).
+ * Dois visuais, escolhidos pela pessoa em "Aparência" (data-visual no <html>):
+ *   ifg    → padrão. Verde institucional, cantos contidos, barra de vidro verde.
+ *   liquid → Liquid Glass. Painéis flutuantes, cápsulas e fundo de cores em movimento.
+ * Cada um tem tema claro e escuro (data-modo, sempre definido pelo script do <head>).
+ * Aqui ficam só os valores; os materiais (cartão, vidro, botão) estão em visual.css.
+ *
+ * Fonte das cores: Manual de Aplicação da Marca dos Institutos Federais (2015).
  *   ifg-verde    #2F9E41  (Pantone 362 C)  → marca, faixas e áreas grandes
  *   ifg-vermelho #CD191E  (Pantone 187 C)  → destaques pontuais, urgência
  *   ifg-preto    #000000                    → texto
@@ -10,7 +14,7 @@
  * links usamos verde-700 (#1F6C2F, 6,47:1 com branco).
  */
 @theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
   --color-ifg-verde: #2f9e41;
   --color-ifg-vermelho: #cd191e;
@@ -56,16 +60,17 @@
   --radius-xl: 0.875rem;
 }
 
-/* Cores semânticas (claro / escuro / alto contraste) */
+/* ── Visual IFG (padrão) ─────────────────────────────────── */
+/* Sem JavaScript vale o tema claro */
 :root {
   --bg: #ffffff;
-  --bg-sutil: var(--color-cinza-50);
+  --bg-sutil: rgb(20 60 32 / 0.045);
   --superficie: #ffffff;
-  --borda: var(--color-cinza-200);
+  --borda: rgb(18 64 28 / 0.13);
   /* Borda de campos e controles: 3:1 com o fundo (WCAG 1.4.11) */
-  --borda-controle: var(--color-cinza-500);
-  --texto: var(--color-cinza-900);
-  --texto-suave: var(--color-cinza-600);
+  --borda-controle: #6b7a70;
+  --texto: #14201a;
+  --texto-suave: #4a574e;
   --primaria: var(--color-verde-700);
   --primaria-hover: var(--color-verde-800);
   --primaria-texto: #ffffff;
@@ -89,47 +94,14 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) {
-    --bg: var(--color-cinza-950);
-    --bg-sutil: var(--color-cinza-950);
-    --superficie: var(--color-cinza-900);
-    --borda: var(--color-cinza-800);
-    --borda-controle: var(--color-cinza-500);
-    --texto: #f3f5f3;
-    --texto-suave: var(--color-cinza-300);
-    --primaria: var(--color-verde-300);
-    --primaria-hover: var(--color-verde-200);
-    --primaria-texto: var(--color-cinza-950);
-    --primaria-sutil: #13261a;
-    --perigo: #ff8a8d;
-    --perigo-sutil: #3a1112;
-    --foco: var(--color-verde-300);
-    --link: var(--color-verde-300);
-    --sucesso: var(--color-verde-300);
-    --sucesso-sutil: #13261a;
-    --sucesso-borda: var(--color-verde-400);
-    --alerta: #f0c05a;
-    --alerta-sutil: #2e2306;
-    --info: #8dbbf0;
-    --info-sutil: #0f2136;
-    --neutro: var(--color-cinza-300);
-    --neutro-sutil: var(--color-cinza-800);
-    --neutro-borda: var(--color-cinza-400);
-    --mapa-1: #1e4a2a;
-    --mapa-2: #2c7a3d;
-    color-scheme: dark;
-  }
-}
-
-:root[data-tema="escuro"] {
-  --bg: var(--color-cinza-950);
-  --bg-sutil: var(--color-cinza-950);
-  --superficie: var(--color-cinza-900);
-  --borda: var(--color-cinza-800);
-  --borda-controle: var(--color-cinza-500);
+:root[data-modo="escuro"] {
+  --bg: #07110b;
+  --bg-sutil: rgb(220 255 230 / 0.06);
+  --superficie: #101d15;
+  --borda: rgb(214 255 226 / 0.13);
+  --borda-controle: #7d8f83;
   --texto: #f3f5f3;
-  --texto-suave: var(--color-cinza-300);
+  --texto-suave: #c2cec6;
   --primaria: var(--color-verde-300);
   --primaria-hover: var(--color-verde-200);
   --primaria-texto: var(--color-cinza-950);
@@ -146,23 +118,66 @@
   --info: #8dbbf0;
   --info-sutil: #0f2136;
   --neutro: var(--color-cinza-300);
-  --neutro-sutil: var(--color-cinza-800);
+  --neutro-sutil: #223228;
   --neutro-borda: var(--color-cinza-400);
   --mapa-1: #1e4a2a;
   --mapa-2: #2c7a3d;
   color-scheme: dark;
 }
 
+/* ── Visual Liquid Glass ─────────────────────────────────── */
+:root[data-visual="liquid"] {
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.625rem;
+
+  --bg-sutil: rgb(12 40 84 / 0.05);
+  --borda: rgb(16 44 92 / 0.12);
+  --borda-controle: #66758c;
+  --texto: #0f1b2d;
+  --texto-suave: #3c4a60;
+  --primaria: #0b56a4;
+  --primaria-hover: #084482;
+  --primaria-sutil: #e3effc;
+  --foco: #0b56a4;
+  --link: #0a4c92;
+  --neutro: #37445a;
+  --neutro-sutil: #e8eef6;
+  --neutro-borda: #66758c;
+  --mapa-1: #cfe5fb;
+  --mapa-2: #8dbff0;
+}
+:root[data-visual="liquid"][data-modo="escuro"] {
+  --bg: #060a16;
+  --perigo: #ffa6a8;
+  --bg-sutil: rgb(214 230 255 / 0.07);
+  --superficie: #121a2b;
+  --borda: rgb(214 230 255 / 0.15);
+  --borda-controle: #8291ab;
+  --texto: #f2f6fd;
+  --texto-suave: #c5d0e2;
+  --primaria: #8fc6ff;
+  --primaria-hover: #b5d9ff;
+  --primaria-texto: #06101f;
+  --primaria-sutil: #14294a;
+  --foco: #8fc6ff;
+  --link: #9accff;
+  --neutro: #c5d0e2;
+  --neutro-sutil: #222d43;
+  --neutro-borda: #8291ab;
+  --mapa-1: #17355e;
+  --mapa-2: #245591;
+}
+
 /* Alto contraste: preferência do sistema ou botão do cabeçalho */
 @media (prefers-contrast: more) {
-  :root {
-    --borda: #000000;
-    --borda-controle: #000000;
-    --texto-suave: #000000;
-    --primaria: var(--color-verde-900);
+  :root:root:root:not([data-contraste="alto"]) {
+    --borda: var(--texto);
+    --borda-controle: var(--texto);
+    --texto-suave: var(--texto);
   }
 }
-:root[data-contraste="alto"] {
+:root[data-contraste="alto"][data-contraste="alto"][data-contraste="alto"] {
   --bg: #000000;
   --bg-sutil: #000000;
   --superficie: #000000;

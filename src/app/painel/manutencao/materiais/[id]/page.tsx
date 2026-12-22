@@ -39,7 +39,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
       {sp.salva && <Aviso tipo="info" className="mb-4">Rascunho salvo. Ele só chega à GEAD quando você enviar.</Aviso>}
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-6">
-          <section className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+          <section className="overflow-x-auto rounded-lg cartao">
             <table className="w-full text-left">
               <caption className="px-4 pt-3 text-left font-semibold">Itens</caption>
               <thead className="border-b border-borda text-sm">
@@ -59,7 +59,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
               {total > 0 && <tfoot><tr><td colSpan={3} className="px-4 py-2 text-right font-semibold">Total estimado</td><td className="px-4 py-2 text-right font-semibold tabular-nums">{brl.format(total)}</td><td /></tr></tfoot>}
             </table>
           </section>
-          <section className="rounded-lg border border-borda bg-superficie p-4">
+          <section className="rounded-lg cartao p-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-texto-suave">Para que serve</dt><dd className="whitespace-pre-line">{s.justificativa}</dd>
               <dt className="text-texto-suave">Urgência</dt><dd>{{ NORMAL: "Normal", ALTA: "Alta", URGENTE: "Urgente" }[s.urgencia]}</dd>
@@ -72,7 +72,7 @@ export default async function Solicitacao({ params, searchParams }: PageProps<"/
             <h2 className="mb-3 text-lg font-semibold">Histórico</h2>
             <ol className="flex flex-col gap-2">
               {s.eventos.map((e) => (
-                <li key={e.id} className="rounded-lg border border-borda bg-superficie p-3">
+                <li key={e.id} className="rounded-lg cartao p-3">
                   <p className="text-sm text-texto-suave">{formatarDataHora(e.createdAt)} · {e.usuarioId ? nome.get(e.usuarioId) : "Sistema"}</p>
                   {e.statusPara && <p className="font-semibold">{ROTULO_SOLICITACAO[e.statusPara]}</p>}
                   {e.texto && <p className="whitespace-pre-line">{e.texto}</p>}

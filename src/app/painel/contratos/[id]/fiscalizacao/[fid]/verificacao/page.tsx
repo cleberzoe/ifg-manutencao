@@ -51,7 +51,7 @@ export default async function PaginaVerificacao({ params }: PageProps<"/painel/c
       />
       <div className="flex flex-col gap-6">
         {!aberta && acesso.editar && <Aviso tipo="info">O recebimento provisório já foi registrado: a lista está fechada.</Aviso>}
-        <section aria-labelledby="docs" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="docs" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="docs" className="text-lg font-semibold tracking-tight">
             Documentos enviados
           </h2>
@@ -87,7 +87,7 @@ export default async function PaginaVerificacao({ params }: PageProps<"/painel/c
           )}
         </section>
 
-        <section aria-labelledby="itens" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="itens" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="itens" className="mb-4 text-lg font-semibold tracking-tight">
             Itens a verificar
           </h2>

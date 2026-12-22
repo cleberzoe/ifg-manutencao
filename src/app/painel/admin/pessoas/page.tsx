@@ -37,7 +37,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/admin
       />
       <form role="search" className="mb-4 flex max-w-md gap-2">
         <label htmlFor="q" className="sr-only">Buscar por nome, SIAPE ou e-mail</label>
-        <input id="q" name="q" defaultValue={busca} placeholder="Buscar por nome, SIAPE ou e-mail" className="min-h-11 flex-1 rounded-md border border-borda-controle bg-superficie px-3" />
+        <input id="q" name="q" defaultValue={busca} placeholder="Buscar por nome, SIAPE ou e-mail" className="min-h-11 flex-1 rounded-md controle px-3" />
         <button type="submit" className="min-h-11 rounded-md border border-primaria px-4 font-semibold text-primaria">Buscar</button>
       </form>
       {servidores.length === 0 ? (
@@ -45,7 +45,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/admin
           {busca ? "Tente outro nome ou SIAPE." : "Cadastre os servidores que vão usar o sistema e defina os papéis de cada um."}
         </EstadoVazio>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+        <div className="overflow-x-auto rounded-lg cartao">
           <table className="w-full text-left">
             <caption className="sr-only">Servidores cadastrados</caption>
             <thead className="border-b border-borda bg-bg-sutil text-sm">

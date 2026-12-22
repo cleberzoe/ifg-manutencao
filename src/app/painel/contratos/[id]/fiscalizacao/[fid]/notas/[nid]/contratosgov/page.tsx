@@ -50,7 +50,7 @@ export default async function PaginaGuia({ params }: PageProps<"/painel/contrato
       <div className="flex flex-col gap-6">
         {n.lancadaContratosGov && <Aviso tipo="sucesso">Nota lançada em {formatarDia(n.lancadaContratosGov)}.</Aviso>}
 
-        <section aria-labelledby="acesso" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="acesso" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="acesso" className="text-lg font-semibold tracking-tight">
             Como chegar ao Instrumento de cobrança
           </h2>
@@ -87,7 +87,7 @@ export default async function PaginaGuia({ params }: PageProps<"/painel/contrato
         </nav>
 
         {abas.map((a) => (
-          <section key={a.numero} id={`aba-${a.numero}`} aria-labelledby={`titulo-aba-${a.numero}`} className="scroll-mt-4 rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+          <section key={a.numero} id={`aba-${a.numero}`} aria-labelledby={`titulo-aba-${a.numero}`} className="scroll-mt-4 rounded-xl cartao p-5 sm:p-6">
             <h2 id={`titulo-aba-${a.numero}`} className="text-lg font-semibold tracking-tight">
               Aba {a.numero}: {a.nome}
             </h2>
@@ -118,7 +118,7 @@ export default async function PaginaGuia({ params }: PageProps<"/painel/contrato
           </section>
         ))}
 
-        <section aria-labelledby="fim" className="rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+        <section aria-labelledby="fim" className="rounded-xl cartao p-5 sm:p-6">
           <h2 id="fim" className="text-lg font-semibold tracking-tight">
             Conferência e lançamento
           </h2>

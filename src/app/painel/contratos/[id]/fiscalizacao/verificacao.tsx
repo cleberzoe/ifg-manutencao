@@ -115,7 +115,7 @@ export function EnvioVerificacao({ fiscalizacaoId, ia, envioDireto, limite }: { 
           multiple
           accept="application/pdf,image/jpeg,image/png,image/webp"
           aria-describedby={`${id}-ajuda`}
-          className="min-h-11 rounded-md border border-borda-controle bg-superficie px-3 py-2"
+          className="min-h-11 rounded-md controle px-3 py-2"
         />
       </div>
       <div>
@@ -256,7 +256,7 @@ export function FormularioLista({ fiscalizacaoId, itens, aberta }: { fiscalizaca
                   rows={2}
                   aria-invalid={e[`obs-${i.id}`] ? true : undefined}
                   aria-describedby={e[`obs-${i.id}`] ? `erro-${i.id}` : undefined}
-                  className="w-full rounded-md border border-borda-controle bg-superficie px-3 py-2 aria-[invalid=true]:border-2 aria-[invalid=true]:border-perigo"
+                  className="w-full rounded-md controle px-3 py-2 aria-[invalid=true]:border-2 aria-[invalid=true]:border-perigo"
                 />
                 {e[`obs-${i.id}`] && (
                   <span id={`erro-${i.id}`} className="text-sm font-medium text-perigo">
