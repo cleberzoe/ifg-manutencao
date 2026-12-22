@@ -60,18 +60,18 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
   } else {
     inicio = inicioDoDia(ref); fim = somarDias(inicio, 30); anterior = somarDias(inicio, -30); proximo = fim; titulo = "Próximos 30 dias";
   }
-  const itens = await itensDaAgenda(inicio, fim, meus ? { usuarioId: u.id } : {});
+  const podeGerenciar = u.pode(P.agendaGerenciar);
+  const [itens, locais, fornecedores, conta] = await Promise.all([
+    itensDaAgenda(inicio, fim, meus ? { usuarioId: u.id } : {}),
+    podeGerenciar ? arvoreDeLocais(true) : Promise.resolve([]),
+    podeGerenciar ? db.fornecedor.findMany({ where: { ativo: true }, select: { id: true, razaoSocial: true } }) : Promise.resolve([]),
+    db.usuario.findUnique({ where: { id: u.id }, select: { tokenAgenda: true } }),
+  ]);
   const porDia = new Map<string, ItemAgenda[]>();
   for (const i of itens) porDia.set(chaveDia(i.inicio), [...(porDia.get(chaveDia(i.inicio)) ?? []), i]);
   const hoje = chaveDia(new Date());
   const link = (o: Record<string, string>) => `?${new URLSearchParams({ v: visao, d: chaveDia(ref), ...(meus ? { meus: "1" } : {}), ...o })}`;
 
-  const podeGerenciar = u.pode(P.agendaGerenciar);
-  const [locais, fornecedores, conta] = await Promise.all([
-    podeGerenciar ? arvoreDeLocais(true) : Promise.resolve([]),
-    podeGerenciar ? db.fornecedor.findMany({ where: { ativo: true }, select: { id: true, razaoSocial: true } }) : Promise.resolve([]),
-    db.usuario.findUnique({ where: { id: u.id }, select: { tokenAgenda: true } }),
-  ]);
   const base = env().APP_URL.replace(/\/$/, "");
   const urlIcal = conta?.tokenAgenda ? `${base}/api/manutencao/agenda/ical?token=${conta.tokenAgenda}` : null;
 

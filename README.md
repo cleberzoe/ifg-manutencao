@@ -131,6 +131,10 @@ ao projeto.
 A Vercel cria sozinha as variáveis `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e
 `BLOB_READ_WRITE_TOKEN`; não é preciso copiar nada.
 
+**Região do servidor.** O arquivo `vercel.json` põe o servidor em São Paulo (`gru1`), junto do banco.
+Se você criou o Neon em outra região, troque o valor de `regions` (ex.: `iad1` para US East): com o
+servidor longe do banco, cada consulta atravessa o continente e as telas demoram a abrir.
+
 #### A3. Publicar
 
 Abra a aba **Deployments**, clique nos três pontos (**⋯**) da tentativa que falhou e em

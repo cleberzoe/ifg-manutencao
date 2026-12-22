@@ -15,8 +15,9 @@ export const metadata = { title: "QR codes e placas" };
 export default async function QrCodes() {
   await exigirPermissao(P.configurar);
   const base = env().APP_URL.replace(/\/$/, "");
-  const plano = achatarArvore(await arvoreDeLocais(true));
-  const qrs = new Map((await db.qrCode.findMany()).map((q) => [q.localId, q]));
+  const [arvore, codigos] = await Promise.all([arvoreDeLocais(true), db.qrCode.findMany()]);
+  const plano = achatarArvore(arvore);
+  const qrs = new Map(codigos.map((q) => [q.localId, q]));
   const svgGenerico = await QRCode.toString(`${base}/avisar`, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
 
   return (

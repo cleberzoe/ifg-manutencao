@@ -94,6 +94,7 @@ export async function criarFiscalizacaoAcao(_: EstadoForm, form: FormData): Prom
     id = (await criarFiscalizacao(d.data, a.usuario.id)).id;
   });
   if (erro) return erro;
+  revalidatePath("/painel/contratos", "layout");
   redirect(rota(d.data.contratoId, id));
 }
 
@@ -155,6 +156,7 @@ export async function salvarNotaAcao(_: EstadoForm, form: FormData): Promise<Est
     notaId = (await salvarNota(d.data, arquivo(form, "arquivo"), a.usuario.id)).id;
   });
   if (erro) return erro;
+  revalidatePath("/painel/contratos", "layout");
   redirect(`${rota(a.contratoId, d.data.fiscalizacaoId)}/notas/${notaId}?salvo=1`);
 }
 
@@ -172,6 +174,7 @@ export async function excluirNotaAcao(form: FormData) {
   const notaId = String(form.get("notaId") ?? "");
   const a = await exigirAcessoNota(notaId, "editar");
   await excluirNota(notaId, a.usuario.id);
+  revalidatePath("/painel/contratos", "layout");
   redirect(rota(a.contratoId, a.fiscalizacaoId));
 }
 

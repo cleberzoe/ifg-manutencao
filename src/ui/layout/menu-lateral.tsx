@@ -2,8 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { cn } from "@/core/util";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface GrupoMenu {
   id: string;
@@ -14,6 +13,39 @@ export interface GrupoMenu {
 /** Marca o item no instante do clique, sem esperar o servidor responder. */
 function Carregando() {
   return useLinkStatus().pending ? <span data-indo hidden /> : null;
+}
+
+/**
+ * Busca a tela inteira quando o ponteiro ou o foco para no item: até o clique,
+ * os dados já estão a caminho. A pequena espera evita buscar tudo ao passar por cima do menu.
+ */
+function ItemMenu({ href, ativo, children }: { href: string; ativo: boolean; children: ReactNode }) {
+  const [antecipar, setAntecipar] = useState(false);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const chegar = () => {
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => setAntecipar(true), 50);
+  };
+  const sair = () => {
+    clearTimeout(espera.current);
+    setAntecipar(false);
+  };
+  useEffect(() => () => clearTimeout(espera.current), []);
+  return (
+    <Link
+      href={href}
+      prefetch={antecipar && !ativo ? true : null}
+      onPointerEnter={chegar}
+      onPointerLeave={sair}
+      onFocus={chegar}
+      onBlur={sair}
+      aria-current={ativo ? "page" : undefined}
+      className="item-menu flex min-h-10 items-center gap-3 px-3 text-[0.9375rem] text-texto-suave no-underline [&_svg]:size-[1.125rem]"
+    >
+      {children}
+      <Carregando />
+    </Link>
+  );
 }
 
 export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
@@ -30,17 +62,10 @@ export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
           <ul className="flex flex-col">
             {g.itens.map((i) => (
               <li key={i.href}>
-                <Link
-                  href={i.href}
-                  aria-current={ativo(i.href) ? "page" : undefined}
-                  className={cn(
-                    "item-menu flex min-h-10 items-center gap-3 px-3 text-[0.9375rem] text-texto-suave no-underline [&_svg]:size-[1.125rem]",
-                  )}
-                >
+                <ItemMenu href={i.href} ativo={ativo(i.href)}>
                   {i.icone}
                   {i.rotulo}
-                  <Carregando />
-                </Link>
+                </ItemMenu>
               </li>
             ))}
           </ul>

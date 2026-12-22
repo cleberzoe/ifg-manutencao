@@ -15,18 +15,20 @@ export interface UsuarioAtual extends SujeitoRbac {
   papeisBloqueados: PapelEfetivo[];
 }
 
-/** Usuário logado com papéis e permissões (uma consulta por requisição). */
+/** Usuário logado com papéis e permissões (uma vez por requisição). */
 export const usuarioAtual = cache(async (): Promise<UsuarioAtual | null> => {
   const sessao = await auth();
   const id = sessao?.user?.id;
   if (!id) return null;
-  const u = await db.usuario.findUnique({
-    where: { id },
-    include: { papeis: { include: { papel: true } } },
-  });
+  // Toda tela espera por isto: as três consultas saem juntas, numa só ida ao banco
+  const [u, atribuidos, ativos] = await Promise.all([
+    db.usuario.findUnique({ where: { id } }),
+    db.papel.findMany({ where: { atribuicoes: { some: { usuarioId: id } } } }),
+    modulosAtivos(),
+  ]);
   if (!u || !u.ativo) return null;
 
-  const papeis: PapelEfetivo[] = u.papeis.map(({ papel }) => ({
+  const papeis: PapelEfetivo[] = atribuidos.map((papel) => ({
     codigo: papel.codigo,
     modulo: papel.modulo,
     permissoes: papel.permissoes,
@@ -40,7 +42,7 @@ export const usuarioAtual = cache(async (): Promise<UsuarioAtual | null> => {
       }
     }
   }
-  const sujeito: SujeitoRbac = { nivel: u.nivelConfiabilidade, papeis, modulosAtivos: await modulosAtivos() };
+  const sujeito: SujeitoRbac = { nivel: u.nivelConfiabilidade, papeis, modulosAtivos: ativos };
   return {
     ...sujeito,
     id: u.id,

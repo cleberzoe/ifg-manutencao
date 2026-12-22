@@ -15,9 +15,11 @@ function folhas(n: NoLocal): NoLocal[] {
 
 export default async function Mapa() {
   await exigirPermissao(P.chamadoVer);
-  const arvore = await arvoreDeLocais(true);
-  const contagem = await db.chamado.groupBy({ by: ["localId"], where: { status: { in: STATUS_ABERTOS } }, _count: true });
-  const urgentes = await db.chamado.groupBy({ by: ["localId"], where: { status: { in: STATUS_ABERTOS }, prioridade: { in: ["URGENTE", "ALTA"] } }, _count: true });
+  const [arvore, contagem, urgentes] = await Promise.all([
+    arvoreDeLocais(true),
+    db.chamado.groupBy({ by: ["localId"], where: { status: { in: STATUS_ABERTOS } }, _count: true }),
+    db.chamado.groupBy({ by: ["localId"], where: { status: { in: STATUS_ABERTOS }, prioridade: { in: ["URGENTE", "ALTA"] } }, _count: true }),
+  ]);
   const n = new Map(contagem.map((c) => [c.localId, c._count]));
   const u = new Map(urgentes.map((c) => [c.localId, c._count]));
 

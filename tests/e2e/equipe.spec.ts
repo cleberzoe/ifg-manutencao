@@ -27,7 +27,8 @@ test("gestora tria um chamado e o técnico vê a mudança em tempo real", async 
   // Conta quantas vezes "Em triagem" aparece (selo e histórico): depois da mudança, aumenta
   const emTriagem = (p: typeof gestora) => p.locator("main").getByText("Em triagem", { exact: true }).filter({ visible: true });
   const antes = await emTriagem(tecnico).count();
-  await gestora.getByLabel("Novo status").selectOption("EM_TRIAGEM");
+  // Dentro de main: enquanto a página chega aos poucos, uma cópia oculta pode ficar fora dele por instantes
+  await gestora.locator("main").getByLabel("Novo status").selectOption("EM_TRIAGEM");
   await gestora.getByRole("button", { name: "Salvar status" }).click();
   await expect(emTriagem(gestora)).not.toHaveCount(antes);
   // no modo "consulta" (Vercel) a atualização leva até 10 s

@@ -7,8 +7,12 @@ import type { LinhaChamado } from "./lista-chamados";
 export async function paraLinhas(chamados: ChamadoLista[]): Promise<LinhaChamado[]> {
   const uids = [...new Set(chamados.flatMap((c) => c.atribuicoes.map((a) => a.usuarioId)).filter((x): x is string => !!x))];
   const fids = [...new Set(chamados.flatMap((c) => c.atribuicoes.map((a) => a.fornecedorId)).filter((x): x is string => !!x))];
-  const usuarios = new Map((await db.usuario.findMany({ where: { id: { in: uids } }, select: { id: true, nome: true } })).map((u) => [u.id, u.nome]));
-  const fornecedores = new Map((await db.fornecedor.findMany({ where: { id: { in: fids } }, select: { id: true, razaoSocial: true } })).map((f) => [f.id, f.razaoSocial]));
+  const [us, fs] = await Promise.all([
+    uids.length ? db.usuario.findMany({ where: { id: { in: uids } }, select: { id: true, nome: true } }) : [],
+    fids.length ? db.fornecedor.findMany({ where: { id: { in: fids } }, select: { id: true, razaoSocial: true } }) : [],
+  ]);
+  const usuarios = new Map(us.map((u) => [u.id, u.nome]));
+  const fornecedores = new Map(fs.map((f) => [f.id, f.razaoSocial]));
   const agora = new Date();
   return chamados.map((c) => {
     const a = c.atribuicoes[0];

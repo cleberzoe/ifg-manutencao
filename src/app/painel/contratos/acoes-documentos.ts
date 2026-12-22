@@ -54,6 +54,7 @@ export async function criarModeloAcao(_: EstadoForm, form: FormData): Promise<Es
   if (!d.success) return { erros: errosDoZod(d.error) };
   const r = await tentar(() => criarModelo(d.data, arquivo(form, "arquivo"), u.id));
   if ("erro" in r) return r.erro;
+  revalidatePath("/painel/contratos", "layout");
   redirect(`${rotaModelo(r.ok.modelo.id)}?enviado=1`);
 }
 
@@ -130,6 +131,7 @@ export async function gerarDocumentoAcao(_: EstadoForm, form: FormData): Promise
   const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
   const r = await tentar(() => gerarDocumento(fiscalizacaoId, codigo, a));
   if ("erro" in r) return r.erro;
+  revalidatePath("/painel/contratos", "layout");
   redirect(rotaDoc(a.contratoId, fiscalizacaoId, r.ok.id));
 }
 
@@ -255,6 +257,7 @@ export async function iniciarListaAcao(form: FormData) {
   const fiscalizacaoId = String(form.get("fiscalizacaoId") ?? "");
   const a = await exigirAcessoFiscalizacao(fiscalizacaoId, "editar");
   await iniciarLista(fiscalizacaoId, a.usuario.id);
+  revalidatePath("/painel/contratos", "layout");
   redirect(rotaLista(a.contratoId, fiscalizacaoId));
 }
 
