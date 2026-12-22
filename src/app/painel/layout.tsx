@@ -9,7 +9,6 @@ import { modulosAtivos, todosOsModulos } from "@/core/modules/registro";
 import { Marca } from "@/ui/layout/marca";
 import { MenuCelular } from "@/ui/layout/menu-celular";
 import { MenuLateral, type GrupoMenu } from "@/ui/layout/menu-lateral";
-import { TransicaoPagina } from "@/ui/layout/transicao-pagina";
 import { Preferencias } from "@/ui/layout/preferencias";
 
 export default async function LayoutPainel({ children }: { children: React.ReactNode }) {
@@ -93,7 +92,7 @@ export default async function LayoutPainel({ children }: { children: React.React
           <MenuLateral grupos={grupos} />
         </aside>
         <main id="conteudo" className="min-w-0 flex-1 p-4 sm:p-6 lg:px-10 lg:py-8">
-          <TransicaoPagina>{children}</TransicaoPagina>
+          {children}
         </main>
       </div>
     </div>

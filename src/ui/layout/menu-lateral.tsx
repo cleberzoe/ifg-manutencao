@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/core/util";
@@ -9,6 +9,11 @@ export interface GrupoMenu {
   id: string;
   nome: string;
   itens: { rotulo: string; href: string; icone: ReactNode }[];
+}
+
+/** Marca o item no instante do clique, sem esperar o servidor responder. */
+function Carregando() {
+  return useLinkStatus().pending ? <span data-indo hidden /> : null;
 }
 
 export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
@@ -34,6 +39,7 @@ export function MenuLateral({ grupos }: { grupos: GrupoMenu[] }) {
                 >
                   {i.icone}
                   {i.rotulo}
+                  <Carregando />
                 </Link>
               </li>
             ))}

@@ -100,7 +100,7 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  transition: --campo-1 1.2s var(--saida), --campo-2 1.2s var(--saida), --campo-3 1.2s var(--saida);
+  transition: --campo-1 0.35s ease-out, --campo-2 0.35s ease-out, --campo-3 0.35s ease-out;
   background:
     radial-gradient(90% 60% at 100% 0%, var(--campo-1), transparent 70%),
     radial-gradient(80% 70% at 0% 100%, var(--campo-3), transparent 70%),
@@ -145,21 +145,12 @@
 [data-visual="liquid"][data-modo="escuro"] .fundo[data-area="admin"] { --campo-1: #4a3310; --campo-2: #0d413c; --campo-3: #1c2b5c; }
 [data-visual="liquid"][data-modo="escuro"] .fundo[data-area="manutencao"] { --campo-1: #0b4650; --campo-2: #15356b; --campo-3: #22431a; }
 
-/* No computador as cores derivam devagar; no celular só se movem com a rolagem, para poupar bateria */
+/* As cores só se deslocam com a rolagem: parado, o fundo não custa nada (o vidro não é redesenhado) */
 @media (prefers-reduced-motion: no-preference) {
-  @media (min-width: 64rem) and (pointer: fine) {
+  @supports (animation-timeline: scroll()) {
     [data-visual="liquid"] .fundo i {
-      animation: deriva 44s ease-in-out infinite alternate;
-    }
-    [data-visual="liquid"] .fundo i:nth-child(2) { animation-duration: 58s; animation-direction: alternate-reverse; }
-    [data-visual="liquid"] .fundo i:nth-child(3) { animation-duration: 52s; }
-  }
-  @media (max-width: 63.99rem), (pointer: coarse) {
-    @supports (animation-timeline: scroll()) {
-      [data-visual="liquid"] .fundo i {
-        animation: deriva linear both;
-        animation-timeline: scroll(root);
-      }
+      animation: deriva linear both;
+      animation-timeline: scroll(root);
     }
   }
 }
@@ -175,7 +166,7 @@
     box-shadow: var(--cartao-sombra);
   }
   .cartao-link {
-    transition: box-shadow 0.25s var(--saida), translate 0.25s var(--saida), border-color 0.2s;
+    transition: box-shadow 0.15s ease-out, translate 0.15s ease-out, border-color 0.12s;
   }
   .cartao-link:hover {
     translate: 0 -2px;
@@ -189,7 +180,7 @@
   .controle {
     border: 1px solid var(--borda-controle);
     background-color: var(--controle-fundo);
-    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.3s var(--mola);
+    transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s, scale 0.18s var(--mola);
   }
   :is(button, a, label).controle:active {
     scale: 0.97;
@@ -259,7 +250,7 @@
     justify-content: center;
     border-radius: var(--raio-botao);
     color: var(--texto);
-    transition: background-color 0.2s, scale 0.3s var(--mola);
+    transition: background-color 0.12s, scale 0.18s var(--mola);
   }
   .barra-botao:hover {
     background-color: var(--bg-sutil);
@@ -289,7 +280,7 @@
   .item-menu {
     position: relative;
     border-radius: var(--raio-botao);
-    transition: background-color 0.2s, color 0.2s, scale 0.3s var(--mola);
+    transition: scale 0.18s var(--mola);
   }
   .item-menu:hover {
     background-color: var(--bg-sutil);
@@ -298,15 +289,16 @@
   .item-menu:active {
     scale: 0.98;
   }
-  .item-menu[aria-current="page"] {
+  /* data-indo: tela pedida e ainda carregando. O item já aparece marcado no clique. */
+  .item-menu:is([aria-current="page"], :has([data-indo])) {
     background-color: var(--primaria-sutil);
     color: var(--texto);
     font-weight: 600;
   }
-  .item-menu[aria-current="page"] svg {
+  .item-menu:is([aria-current="page"], :has([data-indo])) svg {
     color: var(--primaria);
   }
-  [data-visual="liquid"] .item-menu[aria-current="page"] {
+  [data-visual="liquid"] .item-menu:is([aria-current="page"], :has([data-indo])) {
     background-color: var(--superficie);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 6px 16px -10px rgb(16 44 92 / 0.6);
   }
@@ -335,7 +327,7 @@
     overflow-y: auto;
     background: var(--superficie);
     padding: 1rem;
-    animation: abrir 0.28s var(--saida);
+    animation: abrir 0.15s var(--saida);
   }
   [data-visual="liquid"] .menu-celular {
     inset: calc(var(--topo) + 0.5rem) 0.75rem 0.75rem;
@@ -349,7 +341,7 @@
     position: relative;
     isolation: isolate;
     border-radius: var(--raio-botao);
-    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.25s var(--saida), scale 0.35s var(--mola);
+    transition: background-color 0.12s, border-color 0.12s, box-shadow 0.15s ease-out, scale 0.2s var(--mola);
   }
   .botao:not(:disabled):active {
     scale: 0.965;
@@ -381,7 +373,7 @@
     pointer-events: none;
     background: radial-gradient(9rem circle at var(--luz-x, 50%) var(--luz-y, 0%), rgb(255 255 255 / 0.22), transparent 70%);
     opacity: 0;
-    transition: opacity 0.3s;
+    transition: opacity 0.15s;
   }
   [data-visual="liquid"] :is(.botao, .cartao-link):hover::after {
     opacity: 1;
@@ -476,7 +468,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-visual="liquid"]) .mosaico span {
-      animation: acender 0.7s var(--saida) backwards;
+      animation: acender 0.35s var(--saida) backwards;
       animation-delay: var(--d);
     }
     [data-visual="liquid"] .mosaico span {
@@ -501,7 +493,7 @@
     border-radius: var(--radius-xl);
     background: var(--superficie);
     transform-origin: top right;
-    transition: opacity 0.2s, scale 0.3s var(--saida), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    transition: opacity 0.12s, scale 0.15s var(--saida), display 0.12s allow-discrete, overlay 0.12s allow-discrete;
     opacity: 0;
     scale: 0.94;
   }
@@ -535,10 +527,10 @@
   .amostra-liquid::after { inset: 1.8rem 0.7rem 0.6rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.55); box-shadow: inset 0 1px 0 #fff; }
 
   .entrada {
-    animation: entrar 0.24s ease-out;
+    animation: entrar 0.15s ease-out;
   }
   details[open] > summary ~ * {
-    animation: abrir 0.24s var(--saida);
+    animation: abrir 0.14s var(--saida);
   }
 }
 
