@@ -435,3 +435,21 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - **Ficou mais curto:** cor do fundo 0,35 s, troca de visual ou tema 0,24 s, botões, cartões, menus
   e painéis entre 0,12 e 0,2 s.
 - **Entrou** a marcação imediata do item do menu no clique, enquanto o servidor responde.
+
+## Navegação mais rápida entre as telas (dez/2026)
+
+- Depois de encurtar os efeitos, a GEAD ainda achou a troca de telas lenta. A demora estava nas
+  consultas em sequência: com 120 ms entre o servidor e o banco (simulado), cada clique levava de
+  0,7 a 1,3 s, e nada mudava na tela até o fim.
+- **Resposta imediata:** cada área tem um `loading.tsx`, com o desenho da tela enquanto os dados chegam.
+- **Busca antecipada:** o menu busca a tela quando o ponteiro ou o foco para no item por 50 ms.
+- **Cópia de 30 s no navegador** (`staleTimes`): voltar a uma tela recente é imediato. Avisos de
+  tempo real e ações que salvam descartam a cópia. Por isso, toda server action que grava precisa
+  chamar `revalidatePath`, mesmo quando termina em `redirect`. O preço: uma mudança feita por outra
+  pessoa em Contratos, que não tem tempo real, pode levar até 30 s para aparecer.
+- **Menos idas ao banco:** usuário, papéis e módulos saem juntos; início, agenda, mapa, placas e
+  nomes dos responsáveis também consultam em paralelo.
+- **Conexões prontas por 60 s** (o padrão era 10 s) e, na Vercel, sem sincronizar papéis ao acordar:
+  isso já acontece na publicação e na tarefa diária.
+- **Região:** as funções devem rodar na mesma região do banco (README, passo A2). Não fica fixa no
+  código porque depende de onde o Neon foi criado, e a região errada deixaria tudo mais lento.

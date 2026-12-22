@@ -34,6 +34,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@vercel/blob": "^3.0.0",
+    "@vercel/functions": "^4.0.7",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "docxtemplater": "^3.71.3",

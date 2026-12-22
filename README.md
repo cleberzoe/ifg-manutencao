@@ -131,6 +131,11 @@ ao projeto.
 A Vercel cria sozinha as variáveis `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e
 `BLOB_READ_WRITE_TOKEN`; não é preciso copiar nada.
 
+**Região do servidor.** Em **Settings › Functions › Function Region**, escolha a mesma região do
+banco e salve: `gru1` se o Neon está em São Paulo, `iad1` se está em Virgínia (US East). O padrão da
+Vercel é `iad1`; com o banco em São Paulo, cada consulta atravessa o continente e as telas demoram
+a abrir. A mudança vale a partir da próxima publicação.
+
 #### A3. Publicar
 
 Abra a aba **Deployments**, clique nos três pontos (**⋯**) da tentativa que falhou e em

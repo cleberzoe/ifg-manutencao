@@ -30,7 +30,8 @@ const FUNCOES_FISCAL: FuncaoContrato[] = ["FISCAL_TECNICO", "FISCAL_ADMINISTRATI
 type Tx = Prisma.TransactionClient;
 
 export async function garantirTiposSistema(tx: Tx | typeof db = db) {
-  for (const t of TIPOS_SISTEMA) await tx.tipoDocumento.upsert({ where: { codigo: t.codigo }, create: { ...t, sistema: true }, update: {} });
+  const existentes = new Set((await tx.tipoDocumento.findMany({ where: { codigo: { in: TIPOS_SISTEMA.map((t) => t.codigo) } }, select: { codigo: true } })).map((t) => t.codigo));
+  for (const t of TIPOS_SISTEMA) if (!existentes.has(t.codigo)) await tx.tipoDocumento.upsert({ where: { codigo: t.codigo }, create: { ...t, sistema: true }, update: {} });
 }
 
 async function gravarDocx(dados: Buffer, nome: string, entidade: string, entidadeId: string, usuarioId: string | null) {

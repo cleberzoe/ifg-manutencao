@@ -9,12 +9,12 @@ import { cn } from "@/core/util";
 export default async function VisaoGeral() {
   const u = await exigirUsuario();
   const ativos = await modulosAtivos();
-  const secoes: { id: string; nome: string; cartoes: CartaoPainel[] }[] = [];
-  for (const m of todosOsModulos()) {
-    if (!ativos.includes(m.id) || !m.cartoesPainel) continue;
-    const cartoes = await m.cartoesPainel({ usuarioId: u.id, temPermissao: u.pode });
-    if (cartoes.length) secoes.push({ id: m.id, nome: m.nome, cartoes });
-  }
+  const todas = await Promise.all(
+    todosOsModulos()
+      .filter((m) => ativos.includes(m.id))
+      .map(async (m) => ({ id: m.id, nome: m.nome, cartoes: (await m.cartoesPainel?.({ usuarioId: u.id, temPermissao: u.pode })) ?? [] })),
+  );
+  const secoes = todas.filter((s) => s.cartoes.length);
   const primeiroNome = u.nome.split(" ")[0];
 
   return (
