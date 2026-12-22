@@ -451,5 +451,6 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   nomes dos responsáveis também consultam em paralelo.
 - **Conexões prontas por 60 s** (o padrão era 10 s) e, na Vercel, sem sincronizar papéis ao acordar:
   isso já acontece na publicação e na tarefa diária.
-- **Região:** as funções devem rodar na mesma região do banco (README, passo A2). Não fica fixa no
-  código porque depende de onde o Neon foi criado, e a região errada deixaria tudo mais lento.
+- **Região:** o servidor passou de Virgínia (`iad1`, padrão da Vercel) para São Paulo (`gru1`), em
+  `vercel.json`. No site publicado, uma única consulta ao banco somava cerca de 115 ms, a distância
+  típica entre Virgínia e São Paulo. Se o banco mudar de região, mude aqui também.
