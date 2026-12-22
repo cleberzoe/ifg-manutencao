@@ -14,7 +14,7 @@ export function MeusAvisosAparelho() {
       <h2 id="meus-aparelho" className="mb-2 text-lg font-semibold">
         Enviados deste aparelho
       </h2>
-      <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
+      <ul className="divide-y divide-borda rounded-lg cartao">
         {lista.map((a) => (
           <li key={a.protocolo}>
             <Link href={`/acompanhar/${a.protocolo}?chave=${a.chave}`} className="flex min-h-12 items-center justify-between px-4 py-2 no-underline">

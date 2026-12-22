@@ -63,7 +63,7 @@ function Item({
 
 function Secao({ id, titulo, children, acoes }: { id: string; titulo: string; children: ReactNode; acoes?: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="@container rounded-xl border border-borda bg-superficie p-5 sm:p-6">
+    <section aria-labelledby={id} className="@container rounded-xl cartao p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id={id} className="text-lg font-semibold tracking-tight">
           {titulo}

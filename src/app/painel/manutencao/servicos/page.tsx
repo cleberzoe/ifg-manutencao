@@ -34,7 +34,7 @@ export default async function Servicos({ searchParams }: PageProps<"/painel/manu
       ) : (
         <ul className="flex flex-col gap-3">
           {servicos.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-borda bg-superficie p-4">
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg cartao p-4">
               <div>
                 <Link href={`/painel/manutencao/servicos/${s.id}`} className="font-semibold">{s.nome}</Link>
                 <p className="text-sm text-texto-suave">

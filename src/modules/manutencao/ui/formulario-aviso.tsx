@@ -43,7 +43,7 @@ const MAX_FOTOS = 3;
 /** Placa do local: repete o visual da placa física onde está o QR code. */
 function PlacaLocal({ local, onTrocar }: { local: OpcaoLocal; onTrocar: () => void }) {
   return (
-    <div className="flex items-stretch overflow-hidden rounded-lg border border-borda-controle bg-superficie">
+    <div className="flex items-stretch overflow-hidden rounded-lg controle">
       <div className="w-2 shrink-0 bg-ifg-verde" aria-hidden />
       <div className="flex flex-1 flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
@@ -97,12 +97,12 @@ function EscolherLocal({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Busque: sala 201, banheiro, biblioteca…"
-          className="min-h-12 w-full rounded-md border border-borda-controle bg-superficie pr-3 pl-10 text-base"
+          className="min-h-12 w-full rounded-md controle pr-3 pl-10 text-base"
           autoComplete="off"
         />
       </div>
       {busca.trim() !== "" && (
-        <ul className="flex flex-col divide-y divide-borda rounded-md border border-borda bg-superficie" aria-label="Locais encontrados">
+        <ul className="flex flex-col divide-y divide-borda rounded-md cartao" aria-label="Locais encontrados">
           {filtrados.map((l) => (
             <li key={l.id}>
               <button type="button" onClick={() => onEscolher(l)} className="flex min-h-12 w-full flex-col items-start px-4 py-2 text-left hover:bg-bg-sutil">
@@ -117,7 +117,7 @@ function EscolherLocal({
       {busca.trim() === "" && (
         <div className="flex flex-col gap-2">
           {porBloco.map(([bloco, itens]) => (
-            <details key={bloco} className="group rounded-md border border-borda bg-superficie">
+            <details key={bloco} className="group rounded-md cartao">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 font-semibold">
                 {bloco}
                 <span aria-hidden className="text-texto-suave transition-transform group-open:rotate-90">›</span>
@@ -151,7 +151,7 @@ function EscolherLocal({
             onChange={(e) => onTextoLivre(e.target.value)}
             maxLength={150}
             placeholder="Ex.: corredor entre o Bloco B e a cantina"
-            className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3"
+            className="min-h-12 rounded-md controle px-3"
           />
         </div>
       )}
@@ -359,7 +359,7 @@ export function FormularioAviso({
                 }}
                 className={cn(
                   "relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center font-semibold transition-colors",
-                  marcado ? "border-primaria bg-primaria-sutil text-primaria" : "border-borda bg-superficie hover:border-primaria",
+                  marcado ? "border-primaria bg-primaria-sutil text-primaria" : "cartao cartao-link hover:border-primaria",
                 )}
               >
                 {marcado && <Check aria-hidden className="absolute top-2 right-2 size-4" />}
@@ -383,7 +383,7 @@ export function FormularioAviso({
           <p className="text-sm">Quer apenas confirmar que o problema continua? Isso ajuda a equipe a priorizar.</p>
           <ul className="mt-3 flex flex-col gap-2">
             {parecidos.map((p) => (
-              <li key={p.id} className="rounded-md bg-superficie p-3 text-texto">
+              <li key={p.id} className="rounded-md cartao p-3 text-texto">
                 <p className="text-sm text-texto-suave">
                   {p.protocolo} · avisado em {new Date(p.criadoEm).toLocaleDateString("pt-BR")}
                   {p.reforcos > 0 && ` · confirmado por mais ${p.reforcos}`}
@@ -419,7 +419,7 @@ export function FormularioAviso({
                 placeholder="Ex.: a torneira da pia do meio não para de pingar"
                 aria-invalid={erros.descricao ? true : undefined}
                 aria-describedby={erros.descricao ? "erro-descricao" : undefined}
-                className="min-h-24 rounded-md border border-borda-controle bg-superficie px-3 py-2 aria-[invalid=true]:border-perigo"
+                className="min-h-24 rounded-md controle px-3 py-2 aria-[invalid=true]:border-perigo"
               />
               {erros.descricao && (
                 <p id="erro-descricao" className="text-sm font-semibold text-perigo" role="alert">
@@ -485,7 +485,7 @@ export function FormularioAviso({
             </label>
           </fieldset>
 
-          <details className="rounded-lg border border-borda bg-superficie">
+          <details className="rounded-lg cartao">
             <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">Quer que a equipe fale com você? (opcional)</summary>
             <div className="flex flex-col gap-4 border-t border-borda p-4">
               <p className="text-sm text-texto-suave">Só a equipe da Gerência de Administração vê estes dados. Use se quiser receber um retorno.</p>
@@ -493,13 +493,13 @@ export function FormularioAviso({
                 <label htmlFor="nome" className="font-semibold">
                   Seu nome
                 </label>
-                <input id="nome" name="nome" autoComplete="name" maxLength={120} className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3" />
+                <input id="nome" name="nome" autoComplete="name" maxLength={120} className="min-h-12 rounded-md controle px-3" />
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor="contato" className="font-semibold">
                   E-mail ou telefone
                 </label>
-                <input id="contato" name="contato" autoComplete="email" maxLength={120} className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3" />
+                <input id="contato" name="contato" autoComplete="email" maxLength={120} className="min-h-12 rounded-md controle px-3" />
               </div>
             </div>
           </details>
@@ -520,7 +520,7 @@ export function FormularioAviso({
                 inputMode="numeric"
                 value={respostaVerificacao}
                 onChange={(e) => setRespostaVerificacao(e.target.value)}
-                className="min-h-12 max-w-32 rounded-md border border-borda-controle bg-superficie px-3"
+                className="min-h-12 max-w-32 rounded-md controle px-3"
               />
             </div>
           )}
@@ -530,7 +530,7 @@ export function FormularioAviso({
             <Link href="/privacidade">Como tratamos seus dados</Link>.
           </p>
 
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-superficie/95 p-3 backdrop-blur">
+          <div className="vidro fixed inset-x-0 bottom-0 z-20 border-x-0 border-b-0 p-3">
             <div className="mx-auto max-w-3xl">
               <Botao type="submit" tamanho="lg" disabled={enviando} className="w-full">
                 {enviando ? "Enviando…" : "Enviar aviso"}

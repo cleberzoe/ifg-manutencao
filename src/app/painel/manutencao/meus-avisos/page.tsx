@@ -27,7 +27,7 @@ export default async function MeusAvisos() {
           Os avisos que você enviar enquanto estiver logado aparecem aqui.
         </EstadoVazio>
       ) : (
-        <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
+        <ul className="divide-y divide-borda rounded-lg cartao">
           {lista.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div>

@@ -539,6 +539,10 @@ Para medir com o Lighthouse: `npm run build && npm start` e
 
 Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL 16 · Auth.js ·
 MinIO (S3) · Server-Sent Events + LISTEN/NOTIFY · PWA com Web Push · pdf-lib · Docker Compose +
-Caddy. Fonte Geist servida pelo próprio site (Open Sans continua nos PDFs). Barra do Governo Federal e VLibras incluídas.
+Caddy. Fonte Figtree servida pelo próprio site (Open Sans continua nos PDFs). Barra do Governo Federal e VLibras incluídas.
+
+**Aparência:** o botão de paleta no topo troca entre o visual **IFG** (padrão) e o **Liquid Glass**,
+com tema claro, escuro ou automático. A escolha fica guardada no navegador de cada pessoa. As cores
+estão em `src/ui/tokens.css` e os efeitos em `src/ui/visual.css`.
 
 As marcas oficiais do IFG ainda são provisórias: veja [`public/marca/LEIAME.md`](public/marca/LEIAME.md).

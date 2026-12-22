@@ -23,7 +23,7 @@ export default async function Ordem({ params }: PageProps<"/painel/manutencao/or
     <>
       <TituloPagina titulo={`${o.servico.nome}`} descricao={`${o.numero} · ${rotulo} · previsto para ${formatarDataHora(o.previstaPara)}`} />
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <section className="rounded-lg border border-borda bg-superficie p-4">
+        <section className="rounded-lg cartao p-4">
           <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-texto-suave">Locais</dt>
             <dd>{locais.map((l) => l.nome).join(", ") || "—"}</dd>
@@ -37,7 +37,7 @@ export default async function Ordem({ params }: PageProps<"/painel/manutencao/or
         </section>
         <aside className="flex flex-col gap-4">
           {u.pode(P.osExecutar) && (
-            <section className="rounded-lg border border-borda bg-superficie p-4">
+            <section className="rounded-lg cartao p-4">
               <h2 className="mb-3 font-semibold">Atualizar</h2>
               <FormularioOrdem id={o.id} version={o.version} status={o.status} podeGerenciar={u.pode(P.agendaGerenciar)} previstaPara={paraInputLocal(o.previstaPara)} />
             </section>

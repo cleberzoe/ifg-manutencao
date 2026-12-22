@@ -144,7 +144,7 @@ export function EnvioNotas({ fiscalizacaoId, ia, envioDireto, limite }: { fiscal
           accept=".xml,application/xml,text/xml,application/pdf,image/jpeg,image/png,image/webp"
           aria-describedby={`${id}-ajuda${erro ? ` ${id}-erro` : ""}`}
           aria-invalid={erro ? true : undefined}
-          className="min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-3 py-1.5 text-base"
+          className="min-h-11 w-full rounded-md controle px-3 py-1.5 text-base"
         />
         {erro && (
           <p id={`${id}-erro`} className="text-sm font-medium text-perigo">

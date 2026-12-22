@@ -16,7 +16,7 @@ import { Barras, Indicador } from "@/modules/manutencao/ui/graficos";
 
 export const metadata = { title: "Painel de manutenções" };
 
-const campo = "min-h-11 rounded-md border border-borda-controle bg-superficie px-3";
+const campo = "min-h-11 rounded-md controle px-3";
 
 export default async function PainelManutencao({ searchParams }: PageProps<"/painel/manutencao">) {
   const u = await exigirPermissao(P.relatorioVer);
@@ -52,7 +52,7 @@ export default async function PainelManutencao({ searchParams }: PageProps<"/pai
         }
       />
 
-      <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border border-borda bg-superficie p-4" aria-label="Filtros do painel">
+      <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-lg cartao p-4" aria-label="Filtros do painel">
         <label className="flex flex-col gap-1 text-sm font-semibold">
           De
           <input type="date" name="de" defaultValue={chaveDia(f.de)} className={campo} />

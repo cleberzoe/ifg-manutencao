@@ -36,20 +36,20 @@ export default async function VisaoGeral() {
             <h2 id={`sec-${s.id}`} className="mb-3 text-lg font-semibold">
               {s.nome}
             </h2>
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-3">
               {s.cartoes.map((c) => {
                 const corpo = (
                   <>
                     <span className="text-sm text-texto-suave">{c.titulo}</span>
-                    <span className="text-[2rem] leading-tight font-semibold tabular-nums">{c.valor}</span>
+                    <span className="valor text-[2rem] leading-tight font-semibold tabular-nums">{c.valor}</span>
                     {c.descricao && <span className="text-sm text-texto-suave">{c.descricao}</span>}
                   </>
                 );
                 const classe = cn(
-                  "flex h-full flex-col gap-1 rounded-lg border border-borda bg-superficie p-4 text-texto no-underline",
-                  c.destaque === "perigo" && "border-l-4 border-l-perigo",
-                  c.destaque === "alerta" && "border-l-4 border-l-alerta",
-                  c.href && "hover:border-primaria",
+                  "flex h-full flex-col gap-1 rounded-lg cartao p-4 text-texto no-underline",
+                  c.destaque === "perigo" && "border-perigo/45 bg-perigo-sutil/70 [&_.valor]:text-perigo",
+                  c.destaque === "alerta" && "border-alerta/45 bg-alerta-sutil/70 [&_.valor]:text-alerta",
+                  c.href && "cartao-link hover:border-primaria",
                 );
                 return (
                   <li key={c.titulo}>

@@ -148,7 +148,7 @@ export function CopiarParaSuap({ html, texto }: { html: string; texto: string })
 
 export function BotaoImprimir({ href }: { href: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-borda-controle/60 bg-superficie px-4 py-2 text-[0.9375rem] font-medium text-texto no-underline hover:bg-bg-sutil">
+    <a href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-md controle px-4 py-2 text-[0.9375rem] font-medium text-texto no-underline hover:bg-bg-sutil">
       <Printer aria-hidden className="size-4" /> Imprimir ou salvar em PDF
       <span className="sr-only"> (abre em nova aba)</span>
     </a>

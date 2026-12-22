@@ -75,7 +75,7 @@ export function TabelaLocais({ linhas, destaque }: { linhas: LinhaLocal[]; desta
           </Botao>
         </div>
       )}
-      <div className="overflow-x-auto rounded-lg border border-borda bg-superficie">
+      <div className="overflow-x-auto rounded-lg cartao">
         <table className="w-full text-left">
           <caption className="sr-only">Locais em ordem hierárquica. Use os botões ao lado do nome para mostrar ou esconder os locais de dentro.</caption>
           <thead className="border-b border-borda bg-bg-sutil text-sm">

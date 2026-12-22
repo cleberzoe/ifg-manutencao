@@ -88,7 +88,7 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="rounded-lg border border-borda bg-superficie p-4">
+          <section className="rounded-lg cartao p-4">
             <h2 className="sr-only">Detalhes</h2>
             {c.descricao ? <p className="text-lg whitespace-pre-line">{c.descricao}</p> : <p className="text-texto-suave">Sem descrição (veja as fotos).</p>}
             {anexos.length > 0 && (
@@ -158,7 +158,7 @@ export default async function Chamado({ params }: PageProps<"/painel/manutencao/
             <h2 id="linha-tempo" className="mb-3 text-lg font-semibold">Linha do tempo</h2>
             <ol className="flex flex-col gap-3">
               {c.eventos.map((e) => (
-                <li key={e.id} className="rounded-lg border border-borda bg-superficie p-3">
+                <li key={e.id} className="rounded-lg cartao p-3">
                   <p className="flex flex-wrap items-center gap-2 text-sm text-texto-suave">
                     <span className="font-semibold text-texto">{ROTULO_EVENTO[e.tipo]}</span>
                     <span>{formatarDataHora(e.createdAt)}</span>

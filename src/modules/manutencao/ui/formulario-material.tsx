@@ -18,7 +18,7 @@ export interface ItemForm {
   natureza: string;
 }
 const vazio = (): ItemForm => ({ descricao: "", quantidade: "1", unidade: "un", valor: "", catmat: "", natureza: "" });
-const c = "min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-2";
+const c = "min-h-11 w-full rounded-md controle px-2";
 
 export function FormularioMaterial({
   inicial,
@@ -48,7 +48,7 @@ export function FormularioMaterial({
         <legend className="mb-2 text-lg font-semibold">Itens</legend>
         {e.itens && <p className="text-sm font-semibold text-perigo">{e.itens}</p>}
         {itens.map((it, i) => (
-          <div key={i} className="rounded-lg border border-borda bg-superficie p-3">
+          <div key={i} className="rounded-lg cartao p-3">
             <div className="grid gap-3 sm:grid-cols-[1fr_7rem_6rem_auto]">
               <label className="flex flex-col gap-1 text-sm font-semibold">
                 Descrição do item {i + 1}

@@ -66,7 +66,7 @@ export default async function PaginaDocumento({ params }: PageProps<"/painel/con
       />
 
       <div className="grid gap-6 @container lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="previa" className="min-w-0 rounded-xl border border-borda bg-superficie p-4 sm:p-6">
+        <section aria-labelledby="previa" className="min-w-0 rounded-xl cartao p-4 sm:p-6">
           <h2 id="previa" className="sr-only">
             Documento
           </h2>
@@ -81,7 +81,7 @@ export default async function PaginaDocumento({ params }: PageProps<"/painel/con
         </section>
 
         <div className="flex flex-col gap-6">
-          <section aria-labelledby="situacao" className="rounded-xl border border-borda bg-superficie p-5">
+          <section aria-labelledby="situacao" className="rounded-xl cartao p-5">
             <h2 id="situacao" className="text-lg font-semibold tracking-tight">
               {aprovado ? "Aprovado" : "Em revisão"}
             </h2>
@@ -111,7 +111,7 @@ export default async function PaginaDocumento({ params }: PageProps<"/painel/con
           </section>
 
           {responde && !aprovado && (
-            <section aria-labelledby="textos" className="rounded-xl border border-borda bg-superficie p-5">
+            <section aria-labelledby="textos" className="rounded-xl cartao p-5">
               <h2 id="textos" className="text-lg font-semibold tracking-tight">
                 Textos do documento
               </h2>

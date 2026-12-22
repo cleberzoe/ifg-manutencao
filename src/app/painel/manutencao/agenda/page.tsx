@@ -112,7 +112,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
               const k = chaveDia(d);
               const lista = porDia.get(k) ?? [];
               return (
-                <div key={k} className={cn("min-h-28 bg-superficie p-1", !mesmoMes(d, inicioDoMes(ref)) && "opacity-50")}>
+                <div key={k} className={cn("min-h-28 bg-superficie p-1", !mesmoMes(d, inicioDoMes(ref)) && "opacity-75")}>
                   <Link href={`?v=dia&d=${k}`} className={cn("mb-1 inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold no-underline", k === hoje ? "bg-primaria text-primaria-texto" : "text-texto")}>{fmt.dia.format(d)}</Link>
                   <div className="flex flex-col gap-1">
                     {lista.slice(0, 3).map((i) => <Item key={i.tipo + i.id} i={i} compacto />)}
@@ -130,7 +130,7 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
           {dias(7).map((d) => {
             const k = chaveDia(d);
             return (
-              <section key={k} aria-label={fmt.diaLongo.format(d)} className={cn("rounded-lg border bg-superficie p-2", k === hoje ? "border-primaria" : "border-borda")}>
+              <section key={k} aria-label={fmt.diaLongo.format(d)} className={cn("rounded-lg cartao p-2", k === hoje ? "border-primaria" : "border-borda")}>
                 <h3 className="mb-2 text-sm font-semibold first-letter:uppercase"><Link href={`?v=dia&d=${k}`} className="text-texto no-underline">{fmt.diaSemana.format(d)}</Link></h3>
                 <div className="flex flex-col gap-1">
                   {(porDia.get(k) ?? []).map((i) => <Item key={i.tipo + i.id} i={i} compacto />)}
@@ -156,14 +156,14 @@ export default async function Agenda({ searchParams }: PageProps<"/painel/manute
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {podeGerenciar && (
-          <details className="rounded-lg border border-borda bg-superficie">
+          <details className="rounded-lg cartao">
             <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-semibold"><CalendarPlus aria-hidden className="size-5" /> Incluir evento na agenda</summary>
             <div className="border-t border-borda p-4">
               <FormularioEvento locais={achatarArvore(locais).map((l) => ({ id: l.id, rotulo: l.caminho }))} fornecedores={fornecedores.map((f) => ({ id: f.id, nome: f.razaoSocial }))} />
             </div>
           </details>
         )}
-        <section className="rounded-lg border border-borda bg-superficie p-4">
+        <section className="rounded-lg cartao p-4">
           <h2 className="font-semibold">Ver no Google Agenda ou Outlook</h2>
           <p className="mt-1 text-sm text-texto-suave">Assine o link abaixo no seu aplicativo de calendário. Ele mostra o que está atribuído a você e se atualiza sozinho. Não compartilhe o link.</p>
           {urlIcal ? (

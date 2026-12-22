@@ -41,7 +41,7 @@ export default async function EditarServico({ params }: PageProps<"/painel/manut
         />
         <aside>
           <h2 className="mb-2 font-semibold">Ordens de serviço</h2>
-          <ul className="divide-y divide-borda rounded-lg border border-borda bg-superficie">
+          <ul className="divide-y divide-borda rounded-lg cartao">
             {s.ordens.map((o) => (
               <li key={o.id} className="px-3 py-2 text-sm">
                 <Link href={`/painel/manutencao/ordens/${o.id}`} className="font-semibold">{o.numero}</Link>

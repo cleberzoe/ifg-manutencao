@@ -397,3 +397,31 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   para uso futuro).
 - Acessibilidade: todas as telas novas passam no axe (WCAG 2.2 AA) nos testes de ponta a ponta, no
   tema claro e, para as listas e configurações, no escuro.
+
+## Dois visuais: IFG e Liquid Glass (dez/2026)
+
+- **Escolha de cada pessoa**, em "Aparência" no topo, guardada no navegador. O padrão é o **IFG**,
+  por ser o site de uma instituição pública; o **Liquid Glass** é opcional. Os dois têm tema claro
+  e escuro, e o alto contraste vale por cima de ambos.
+- **IFG:** verde e vermelho do manual da marca (2015), barra de vidro verde e uma malha de módulos
+  ao fundo com as proporções do manual (canto de 10% e espaço de 20% do módulo). A malha é fundo,
+  não uma versão da marca: o logotipo continua sem alteração, sobre placa branca.
+- **Liquid Glass:** painéis flutuantes, botões em cápsula e um fundo de cores que muda aos poucos
+  conforme a área (Manutenções, Contratos, Administração). Seguindo as Human Interface Guidelines
+  da Apple, o vidro com desfoque fica só na **navegação**; cartões e tabelas são translúcidos sem
+  desfoque, o que também evita peso em celulares simples. A refração na borda da barra usa filtro
+  SVG e só aparece em navegadores Chromium; nos outros fica o desfoque comum.
+- **Referências:** Apple (materiais), Linear (camadas de brilho e navegação mais discreta que o
+  conteúdo), Stripe (fundo de cores em movimento) e Aave (lente em SVG).
+- **Fonte Figtree** no lugar da Geist: geométrica, com algarismos tabulares, 20 KB. Os PDFs seguem
+  com Open Sans.
+- **Tema:** `data-tema` guarda a escolha e `data-modo` o que vale na tela. O script do `<head>`
+  sempre define `data-modo`, então cada paleta escura é escrita uma vez só. Sem JavaScript, vale o
+  tema claro.
+- **Movimento:** botões cedem ao toque, a troca de visual ou tema se abre a partir do botão e a
+  mudança de tela tem um esmaecer de 0,24 s. No celular o fundo só se move com a rolagem. "Reduzir
+  movimento", "reduzir transparência" e "mais contraste" do sistema desligam os efeitos.
+- **Menu do celular:** abria com só 32 px de altura, porque o desfoque da barra prendia o painel
+  fixo dentro dela. O desfoque foi para um `::before` e o menu agora ocupa a tela e fecha ao navegar.
+- **Contraste** medido nos pixels da tela (o axe não avalia texto sobre gradiente): 4,5:1 ou mais no
+  texto comum e 3:1 no texto grande, nos quatro temas.

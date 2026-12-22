@@ -4,8 +4,7 @@ import { Preferencias } from "./preferencias";
 
 export function CabecalhoPublico() {
   return (
-    <header className="border-b border-borda bg-superficie">
-      <div className="h-0.5 bg-ifg-verde" aria-hidden />
+    <header className="barra">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-2">
         <Link href="/" className="no-underline" aria-label="Página inicial – Gerência de Administração">
           <Marca className="h-11 w-auto" />
@@ -18,7 +17,8 @@ export function CabecalhoPublico() {
 
 export function RodapePublico() {
   return (
-    <footer className="mt-16 border-t border-borda bg-bg-sutil">
+    <footer className="mt-16">
+      <div className="separador mx-auto max-w-3xl" aria-hidden />
       <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 text-sm text-texto-suave">
         <p>
           Gerência de Administração (GEAD) – IFG Câmpus Senador Canedo

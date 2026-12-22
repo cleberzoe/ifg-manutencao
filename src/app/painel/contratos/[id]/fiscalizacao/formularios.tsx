@@ -154,7 +154,7 @@ export interface DadosFormNota {
   retencoes: { tipo: string; valor: string }[];
 }
 
-const pequeno = "min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-2 text-[0.9375rem]";
+const pequeno = "min-h-11 w-full rounded-md controle px-2 text-[0.9375rem]";
 
 export function FormularioNota({
   inicial,

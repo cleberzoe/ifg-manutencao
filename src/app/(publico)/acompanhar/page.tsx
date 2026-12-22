@@ -28,7 +28,7 @@ export default function Acompanhar() {
           required
           placeholder="MAN-2027-000123"
           autoCapitalize="characters"
-          className="min-h-12 rounded-md border border-borda-controle bg-superficie px-3 text-lg tabular-nums uppercase"
+          className="min-h-12 rounded-md controle px-3 text-lg tabular-nums uppercase"
         />
         <Botao type="submit" tamanho="lg">
           Ver andamento

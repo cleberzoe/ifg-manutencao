@@ -76,8 +76,8 @@ export function Quadro({ cartoes }: { cartoes: CartaoQuadro[] }) {
                     onDragStart={() => setArrastando(c.id)}
                     onDragEnd={() => setArrastando(null)}
                     className={cn(
-                      "cursor-grab rounded-md border bg-superficie p-3 shadow-sm",
-                      c.situacao === "vencido" ? "border-borda border-l-4 border-l-perigo" : c.situacao === "vencendo" ? "border-borda border-l-4 border-l-alerta" : "border-borda",
+                      "cursor-grab rounded-md cartao cartao-link p-3",
+                      c.situacao === "vencido" ? "border-perigo/60" : c.situacao === "vencendo" ? "border-alerta/60" : "border-borda",
                       arrastando === c.id && "opacity-50",
                     )}
                   >
@@ -99,7 +99,7 @@ export function Quadro({ cartoes }: { cartoes: CartaoQuadro[] }) {
                         <select
                           value=""
                           onChange={(e) => moverPara(c, e.target.value as StatusChamado)}
-                          className="min-h-11 w-full rounded border border-borda bg-superficie px-2 text-sm"
+                          className="min-h-11 w-full controle rounded-md px-3 text-sm"
                         >
                           <option value="">Mover para…</option>
                           {c.destinos.filter((d) => COLUNAS.includes(d)).map((d) => (

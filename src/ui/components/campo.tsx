@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cn } from "@/core/util";
 
 const controle =
-  "w-full rounded-md border border-borda-controle bg-superficie px-3 py-2 text-base text-texto min-h-11 placeholder:text-texto-suave transition-colors hover:border-texto-suave aria-[invalid=true]:border-perigo aria-[invalid=true]:border-2";
+  "w-full rounded-md controle px-3 py-2 text-base text-texto min-h-11 placeholder:text-texto-suave hover:border-texto-suave aria-[invalid=true]:border-perigo aria-[invalid=true]:border-2";
 
 interface Base {
   rotulo: string;

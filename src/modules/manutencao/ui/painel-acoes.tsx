@@ -10,7 +10,7 @@ import { useTempoReal } from "@/ui/tempo-real";
 import { atribuirAcao, mudarPrioridadeAcao, mudarStatusAcao, registrarAcao, type EstadoChamado } from "../acoes";
 import { EXIGE_JUSTIFICATIVA, PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_STATUS } from "../regras";
 
-const campo = "min-h-11 w-full rounded-md border border-borda-controle bg-superficie px-3";
+const campo = "min-h-11 w-full rounded-md controle px-3";
 
 function Retorno({ estado }: { estado: EstadoChamado }) {
   if (estado.erro) return <Aviso tipo={estado.conflito ? "alerta" : "erro"}>{estado.erro}</Aviso>;
@@ -20,7 +20,7 @@ function Retorno({ estado }: { estado: EstadoChamado }) {
 
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-borda bg-superficie p-4">
+    <section className="rounded-lg cartao p-4">
       <h2 className="mb-3 font-semibold">{titulo}</h2>
       {children}
     </section>

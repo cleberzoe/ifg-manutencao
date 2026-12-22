@@ -13,6 +13,9 @@ export async function entrar(page: Page, email: string) {
 
 /** Verifica WCAG 2.2 A/AA com o axe. Ignora os widgets externos (barra gov.br e VLibras). */
 export async function semViolacoes(page: Page) {
+  // Espera a entrada da tela terminar: no meio do esmaecer o contraste medido não é o final.
+  // As animações sem fim (cores do fundo) ficam de fora.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || !(a.timeline instanceof DocumentTimeline) || a.effect?.getComputedTiming().iterations === Infinity));
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .exclude("#barra-brasil")
