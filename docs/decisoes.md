@@ -454,3 +454,21 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - **Região:** o servidor passou de Virgínia (`iad1`, padrão da Vercel) para São Paulo (`gru1`), em
   `vercel.json`. No site publicado, uma única consulta ao banco somava cerca de 115 ms, a distância
   típica entre Virgínia e São Paulo. Se o banco mudar de região, mude aqui também.
+
+## Redefinição de senha por e-mail (dez/2026)
+
+- A GEAD pediu "Esqueci minha senha", o que muda a decisão anterior de não enviar e-mails. Só este
+  link é enviado; avisos e prazos continuam no sistema e no navegador.
+- **SMTP com `nodemailer`**, padrão Gmail com senha de app: não exige domínio próprio nem cartão, e
+  serve também para o SMTP institucional. Sem `SMTP_USUARIO` e `SMTP_SENHA`, a tela de login volta
+  a orientar a procurar o administrador.
+- **Link:** código aleatório de 256 bits, guardado só como hash, vale 1 hora e uma vez. Abrir o link
+  não gasta o código (antivírus de e-mail abrem links sozinhos); só salvar a nova senha gasta. O
+  endereço vem de `APP_URL`, nunca do cabeçalho da requisição.
+- **A resposta é igual** com ou sem conta cadastrada. A busca e o envio acontecem depois da resposta
+  (`after`), para que o tempo também não revele quem tem conta. O `after` não garante a entrega;
+  se falhar, fica em `[email]` nos registros e a pessoa pede de novo.
+- **Limites por hora:** 3 e-mails por conta e 20 por rede (o câmpus sai por poucos endereços).
+- **Ao redefinir:** desbloqueia a conta, cancela os outros links e encerra os logins anteriores em todos
+  os aparelhos (`sessoesDesde`). Trocar o e-mail ou a senha por outro caminho cancela links pendentes.
+- **Olho para ver a senha** (`CampoSenha`) no login, na redefinição, em Minha conta e na instalação.

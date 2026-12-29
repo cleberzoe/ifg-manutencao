@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+/** Texto opcional: ausente ou vazio (como no .env.example) usa o padrão. */
+const textoComPadrao = (padrao: string) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || padrao);
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   /** Na Vercel, se não for definido, usa o endereço de produção do projeto. */
@@ -16,6 +23,13 @@ const schema = z.object({
   GOVBR_ISSUER: z.string().url().default("https://sso.staging.acesso.gov.br/"),
   GOVBR_CLIENT_ID: z.string().optional(),
   GOVBR_CLIENT_SECRET: z.string().optional(),
+  /** Envio de e-mails (link para redefinir a senha). Sem usuário e senha, fica desligado. */
+  SMTP_HOST: textoComPadrao("smtp.gmail.com"),
+  SMTP_PORT: textoComPadrao("465").pipe(z.coerce.number<string>().int().positive()),
+  SMTP_USUARIO: z.string().trim().optional(),
+  SMTP_SENHA: z.string().trim().optional(),
+  /** Endereço que aparece como remetente. Padrão: o próprio SMTP_USUARIO. */
+  EMAIL_REMETENTE: z.string().trim().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -26,6 +40,11 @@ let cache: Env | undefined;
 export function env(): Env {
   cache ??= schema.parse(process.env);
   return cache;
+}
+
+export function emailHabilitado(): boolean {
+  const e = env();
+  return Boolean(e.SMTP_USUARIO && e.SMTP_SENHA);
 }
 
 export function govbrHabilitado(): boolean {

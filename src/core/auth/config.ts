@@ -10,6 +10,13 @@ import { conferirSenha } from "./senha";
 import { nivelDoGovBr, provedorGovBr, type PerfilGovBr } from "./govbr";
 import { NivelConfiabilidade } from "@/generated/prisma/enums";
 
+declare module "next-auth" {
+  interface Session {
+    /** Momento do login (ms). Comparado com Usuario.sessoesDesde. */
+    entrouEm?: number;
+  }
+}
+
 const MAX_TENTATIVAS = 5;
 const BLOQUEIO_MIN = 15;
 
@@ -109,10 +116,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
     async jwt({ token, user, account }) {
       if (account?.provider === "govbr") token.uid = (account as Record<string, unknown>).usuarioId as string;
       else if (user?.id) token.uid = user.id;
+      // Só no login: "iat" não serve, porque é refeito a cada renovação da sessão
+      if (user || account) token.entrouEm = Date.now();
       return token;
     },
     async session({ session, token }) {
       if (token.uid) session.user.id = token.uid as string;
+      session.entrouEm = typeof token.entrouEm === "number" ? token.entrouEm : 0;
       return session;
     },
   },

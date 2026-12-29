@@ -410,6 +410,8 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `CPF_PEPPER` | sim | Chave que protege os CPFs guardados |
 | `AUTH_LOCAL_LOGIN` | não (padrão `true`) | Login com e-mail e senha |
 | `GOVBR_ISSUER`, `GOVBR_CLIENT_ID`, `GOVBR_CLIENT_SECRET` | não | Login gov.br, depois de aprovado |
+| `SMTP_USUARIO`, `SMTP_SENHA` | não | Conta que envia o link de redefinição de senha. Sem elas, só o administrador redefine |
+| `SMTP_HOST`, `SMTP_PORT`, `EMAIL_REMETENTE` | não | Só para provedor diferente do Gmail (padrão `smtp.gmail.com`, porta 465) |
 | `S3_*` | não | Armazenamento das fotos (MinIO/S3). Sem isso, usa o disco |
 | `VAPID_*` | não | Notificações no navegador |
 | `DOMINIO`, `DUCKDNS_*`, `POSTGRES_PASSWORD` | só no Docker Compose | Endereço, DNS e senha do banco |
@@ -419,6 +421,25 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `TEMPO_REAL` | não | `sse` (na hora) ou `consulta` (a cada 10 s). Padrão: `consulta` na Vercel, `sse` no resto |
 | `ANTHROPIC_API_KEY` | não | Liga a leitura de notas em PDF e foto pela IA (Claude). Sem ela, tudo funciona à mão |
 | `IA_MODELO`, `IA_MODELO_SIMPLES` | não | Modelos da IA. Padrão: `claude-sonnet-5-5` e `claude-haiku-5-5` |
+
+### Ligar o envio de e-mails
+
+O “Esqueci minha senha” manda um link para o e-mail cadastrado da pessoa. Para isso o sistema
+precisa de uma conta de e-mail. Com o Gmail é grátis e não pede cartão:
+
+1. Use uma conta do Gmail **só do setor** (ex.: uma conta nova da GEAD), porque o endereço dela
+   aparece como remetente.
+2. Ative a **verificação em duas etapas** em https://myaccount.google.com/security.
+3. Abra https://myaccount.google.com/apppasswords, crie uma senha de app chamada “Portal GEAD” e
+   copie as 16 letras. A opção pode não aparecer em contas de trabalho ou de escola.
+4. Na Vercel, em **Settings › Environment Variables**, crie `SMTP_USUARIO` (o endereço do Gmail)
+   e `SMTP_SENHA` (a senha de app). No servidor próprio, ponha no `.env`. Publique de novo.
+5. Teste em **Acesso da equipe › Esqueci minha senha**. Se não chegar, veja o spam e os registros
+   (*Logs*) da Vercel, procurando por `[email]`.
+
+Trocar a senha da conta do Google cancela as senhas de app: crie outra e atualize `SMTP_SENHA`.
+Para usar o e-mail institucional, peça à TI o servidor SMTP e preencha também `SMTP_HOST` e
+`SMTP_PORT` (465 ou 587; a Vercel bloqueia a porta 25).
 
 ### Ligar a leitura de notas por IA
 

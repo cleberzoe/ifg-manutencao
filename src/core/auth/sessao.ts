@@ -27,6 +27,8 @@ export const usuarioAtual = cache(async (): Promise<UsuarioAtual | null> => {
     modulosAtivos(),
   ]);
   if (!u || !u.ativo) return null;
+  // Senha redefinida depois deste login: é preciso entrar de novo
+  if (u.sessoesDesde && (sessao.entrouEm ?? 0) < u.sessoesDesde.getTime()) return null;
 
   const papeis: PapelEfetivo[] = atribuidos.map((papel) => ({
     codigo: papel.codigo,

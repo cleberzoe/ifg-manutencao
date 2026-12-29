@@ -1,17 +1,17 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/core/util";
 
-const controle =
+export const controle =
   "w-full rounded-md controle px-3 py-2 text-base text-texto min-h-11 placeholder:text-texto-suave hover:border-texto-suave aria-[invalid=true]:border-perigo aria-[invalid=true]:border-2";
 
-interface Base {
+export interface Base {
   rotulo: string;
   ajuda?: ReactNode;
   erro?: string;
   opcional?: boolean;
 }
 
-function Moldura({ id, rotulo, ajuda, erro, opcional, children }: Base & { id: string; children: ReactNode }) {
+export function Moldura({ id, rotulo, ajuda, erro, opcional, children }: Base & { id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-[0.9375rem] font-medium">
@@ -33,7 +33,7 @@ function Moldura({ id, rotulo, ajuda, erro, opcional, children }: Base & { id: s
   );
 }
 
-function descrito(id: string, ajuda?: ReactNode, erro?: string) {
+export function descrito(id: string, ajuda?: ReactNode, erro?: string) {
   return [ajuda ? `${id}-ajuda` : null, erro ? `${id}-erro` : null].filter(Boolean).join(" ") || undefined;
 }
 

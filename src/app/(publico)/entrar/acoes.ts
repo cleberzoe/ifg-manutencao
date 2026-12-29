@@ -10,7 +10,7 @@ export interface EstadoLogin {
 
 const MENSAGENS: Record<string, string> = {
   credenciais: "E-mail ou senha não conferem. Confira e tente de novo.",
-  bloqueado: "Muitas tentativas erradas. Espere 15 minutos e tente de novo, ou peça ao administrador para redefinir sua senha.",
+  bloqueado: "Muitas tentativas erradas. Espere 15 minutos e tente de novo, ou redefina sua senha.",
   "dados-invalidos": "Informe um e-mail válido e a senha.",
 };
 
