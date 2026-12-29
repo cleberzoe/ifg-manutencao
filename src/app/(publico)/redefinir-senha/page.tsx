@@ -8,6 +8,8 @@ import { FormularioNovaSenha } from "./formulario";
 
 // O endereço contém o código secreto: não vai para buscadores nem para outros sites
 export const metadata: Metadata = { title: "Criar nova senha", robots: { index: false }, referrer: "no-referrer" };
+// Lê as variáveis de ambiente, que podem não existir durante a publicação
+export const dynamic = "force-dynamic";
 
 export default async function RedefinirSenha({ searchParams }: PageProps<"/redefinir-senha">) {
   if (!env().AUTH_LOCAL_LOGIN) notFound();
