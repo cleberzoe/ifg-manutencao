@@ -29,6 +29,8 @@ export default defineConfig({
     command: "npm run dev",
     url: "http://localhost:3000",
     reuseExistingServer: true,
+    // Caixa de correio falsa que o teste de redefinição de senha abre (tests/e2e/senha.spec.ts)
+    env: { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2525", SMTP_USUARIO: "gead@teste.local", SMTP_SENHA: "teste" },
     timeout: 120_000,
   },
 });

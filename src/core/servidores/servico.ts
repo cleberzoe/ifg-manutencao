@@ -3,6 +3,7 @@ import { db } from "@/core/db";
 import { auditar } from "@/core/auditoria";
 import { cpfValido } from "@/core/cpf";
 import { gerarHashSenha, senhaProvisoria } from "@/core/auth/senha";
+import { cancelarRedefinicoes } from "@/core/auth/redefinicao";
 import { ErroValidacao } from "@/core/erros";
 import { protegerCpf, type ServidorDirectory } from "./directory";
 
@@ -73,6 +74,8 @@ export async function salvarPessoa(d: EntradaPessoa, usuarioId: string): Promise
         where: { id: contaId },
         data: { nome: d.nome, email: d.email, ativo: d.ativo, ...(cpf ?? {}) },
       });
+      // Um link enviado ao endereço antigo não pode mais trocar a senha
+      if (atual?.usuario?.email !== d.email) await cancelarRedefinicoes(contaId, tx);
     } else {
       senha = senhaProvisoria();
       const conta = await tx.usuario.create({
@@ -120,6 +123,7 @@ export async function redefinirSenha(contaId: string, usuarioId: string): Promis
     where: { id: contaId },
     data: { senhaHash: await gerarHashSenha(senha), trocarSenha: true, tentativasFalhas: 0, bloqueadoAte: null },
   });
+  await cancelarRedefinicoes(contaId);
   await auditar({ usuarioId, acao: "redefinir-senha", entidade: "core.usuario", entidadeId: contaId });
   return senha;
 }

@@ -77,13 +77,31 @@ model Usuario {
   ativo               Boolean             @default(true)
   ultimoAcessoEm      DateTime?
   tokenAgenda         String?             @unique // link secreto do calendário iCal
+  sessoesDesde        DateTime? // logins anteriores a esta data deixam de valer (redefinição de senha)
   papeis              PermissaoModulo[]
   notificacoes        Notificacao[]
+  redefinicoesSenha   RedefinicaoSenha[]
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
   createdById         String?
 
   @@map("core_usuario")
+}
+
+/// Pedido de redefinição de senha. O link vai por e-mail; aqui fica só o hash do código.
+model RedefinicaoSenha {
+  id        String    @id @default(cuid())
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  ipHash    String?
+  expiraEm  DateTime
+  usadoEm   DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([usuarioId, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("core_redefinicao_senha")
 }
 
 /// Papel declarado por um módulo no seu manifesto (ex.: manutencao:gestor).

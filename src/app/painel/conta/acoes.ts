@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/core/db";
 import { exigirUsuario } from "@/core/auth/sessao";
 import { conferirSenha, gerarHashSenha, validarForcaSenha } from "@/core/auth/senha";
+import { cancelarRedefinicoes } from "@/core/auth/redefinicao";
 import { auditar } from "@/core/auditoria";
 import type { EstadoForm } from "@/core/acoes";
 
@@ -25,6 +26,7 @@ export async function trocarSenha(_: EstadoForm, form: FormData): Promise<Estado
     where: { id: u.id },
     data: { senhaHash: await gerarHashSenha(d.data.nova), trocarSenha: false },
   });
+  await cancelarRedefinicoes(u.id);
   await auditar({ usuarioId: u.id, acao: "trocar-senha", entidade: "core.usuario", entidadeId: u.id });
   return { ok: true, mensagem: "Senha alterada. Use a nova senha no próximo acesso." };
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { env, govbrHabilitado } from "@/core/env";
+import Link from "next/link";
+import { emailHabilitado, env, govbrHabilitado } from "@/core/env";
 import { usuarioAtual } from "@/core/auth/sessao";
 import { Aviso } from "@/ui/components/aviso";
 import { Botao } from "@/ui/components/botao";
@@ -30,6 +31,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
         <p className="mt-1 text-texto-suave">Para servidores do câmpus. Para avisar um problema, não é preciso entrar.</p>
       </div>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {sp.redefinida && <Aviso tipo="sucesso">Senha alterada. Entre com a nova senha.</Aviso>}
       {sp.instalado && <Aviso tipo="sucesso">Administrador criado. Entre com o e-mail e a senha que você acabou de definir.</Aviso>}
       {govbr && (
         <form action={entrarGovBr}>
@@ -42,7 +44,14 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
       {govbr && local && <p className="text-center text-sm text-texto-suave">ou</p>}
       {local && <FormularioLocal voltar={voltar} />}
       {!govbr && !local && <Aviso tipo="alerta">Nenhuma forma de login está ativa. Avise o administrador do sistema.</Aviso>}
-      <p className="text-sm text-texto-suave">Esqueceu a senha? Peça ao administrador do sistema para gerar uma nova.</p>
+      {local &&
+        (emailHabilitado() ? (
+          <p>
+            <Link href="/esqueci-senha">Esqueci minha senha</Link>
+          </p>
+        ) : (
+          <p className="text-sm text-texto-suave">Esqueceu a senha? Peça ao administrador do sistema para gerar uma nova.</p>
+        ))}
     </div>
   );
 }
