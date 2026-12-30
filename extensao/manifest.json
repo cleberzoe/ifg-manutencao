@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Portal GEAD: servidores do SUAP",
+  "version": "1.0.0",
+  "description": "Leva a lista de servidores do SUAP aberto no navegador para o cadastro de pessoas do Portal da GEAD.",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://suap.ifg.edu.br/*", "https://ifg-manutencao-kq29.vercel.app/*"],
+  "background": { "service_worker": "fundo.js", "type": "module" },
+  "action": { "default_popup": "janela.html", "default_title": "Servidores do SUAP" },
+  "icons": { "128": "icone.png" }
+}

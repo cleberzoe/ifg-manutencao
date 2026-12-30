@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Servidores do SUAP</title>
+    <style>
+      :root { color-scheme: light; }
+      body { width: 320px; margin: 0; padding: 16px; font: 15px/1.45 system-ui, sans-serif; color: #1b1f1c; background: #fff; }
+      h1 { margin: 0 0 4px; font-size: 17px; }
+      p { margin: 0 0 12px; }
+      button { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; border: 1px solid #1f6e33; font: inherit; font-weight: 600; cursor: pointer; }
+      #senador { background: #1f6e33; color: #fff; }
+      #filtrado { background: #fff; color: #1f6e33; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #1b1f1c; outline-offset: 2px; }
+      #situacao { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid #4b5a50; background: #f1f4f2; }
+      #situacao:empty { display: none; }
+      #situacao.erro { border-color: #b3141a; background: #fdf0f0; color: #8f1015; }
+      #situacao.ok { border-color: #1f6e33; background: #edf7ef; color: #185728; }
+      .suave { font-size: 13px; color: #4b5a50; margin: 8px 0 0; }
+      a { color: #1f6e33; }
+    </style>
+  </head>
+  <body>
+    <h1>Servidores do SUAP</h1>
+    <p id="orientacao">Leva a lista de servidores para o cadastro de pessoas do portal.</p>
+    <button id="senador" disabled>Trazer Câmpus Senador Canedo</button>
+    <button id="filtrado" disabled>Trazer o câmpus filtrado no SUAP</button>
+    <div id="situacao" role="status"></div>
+    <p class="suave">Outro câmpus ou Reitoria: abra a <a id="lista" href="#">lista de servidores</a>, escolha em “Campus”, clique em “Filtrar” e volte aqui.</p>
+    <script type="module" src="janela.js"></script>
+  </body>
+</html>

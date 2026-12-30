@@ -53,13 +53,13 @@ function texto(v: unknown): string | null {
   return null;
 }
 
-/** Devolve null para o que não é servidor (estagiário) ou veio sem nome ou matrícula. */
+/** Devolve null para quem não é servidor em atividade (estagiário, aposentado, pensionista) ou veio sem nome ou matrícula. */
 export function lerPessoa(r: Json, campusPedido?: string): PessoaDoSuap | null {
   const matricula = texto(r.matricula);
   const nome = texto(r.nome);
   const campus = texto(r.campus) ?? campusPedido;
   if (!matricula || !nome || !campus) return null;
-  if (semAcento(texto(r.categoria) ?? "").startsWith("estagi")) return null;
+  if ([r.categoria, r.situacao].some((v) => /^(estagi|aposentad|pensionista|instituidor)/.test(semAcento(texto(v) ?? "")))) return null;
   const cargo = texto(r.cargo)?.replace(/\s*\(PCIFE\)/i, "").replace(/\s+-\s+\d+$/, "");
   return {
     matricula,
