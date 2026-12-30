@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { RefreshCw, Search } from "lucide-react";
 import { formatarDataHora } from "@/core/util";
@@ -13,20 +13,28 @@ import { FormularioPessoa, type DadosPessoa, type GrupoPapeis } from "../formula
 
 interface Props {
   suap: { ligado: boolean; unidades: { sigla: string; nome: string }[]; campus: string | null };
+  /** Câmpus que a extensão acabou de trazer: a lista já abre na tela. */
+  trazido?: string;
   setores: { id: string; rotulo: string; sigla: string }[];
   grupos: GrupoPapeis[];
 }
 
 const VAZIO: DadosPessoa = { nome: "", email: "", siape: "", setorId: "", cargo: "", campus: "", ativo: true, papeis: [] };
 
-/** Setor do SUAP costuma vir com o câmpus junto (ex.: "GEAD/SEN"): vale se uma das partes for a sigla. */
+/** Siglas que o SUAP usa para setores que aqui têm outro nome. */
+const SETOR_NO_PORTAL: Record<string, string> = { GA: "GEAD" };
+
+/** Setor do SUAP vem com o câmpus junto (ex.: "SEN-GA"): vale se uma das partes for a sigla. */
 function setorLocal(setor: string | null, setores: Props["setores"]): string {
-  const partes = (setor ?? "").toUpperCase().split(/[^\p{L}\d]+/u);
+  const partes = (setor ?? "")
+    .toUpperCase()
+    .split(/[^\p{L}\d]+/u)
+    .map((p) => SETOR_NO_PORTAL[p] ?? p);
   return setores.find((s) => partes.includes(s.sigla.toUpperCase()))?.id ?? "";
 }
 
-export function CadastroPessoa({ suap, setores, grupos }: Props) {
-  const [campus, setCampus] = useState(suap.campus ?? "padrao");
+export function CadastroPessoa({ suap, trazido, setores, grupos }: Props) {
+  const [campus, setCampus] = useState(trazido ?? suap.campus ?? (suap.ligado ? "padrao" : ""));
   const [resultado, setResultado] = useState<ResultadoBusca | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [escolhida, setEscolhida] = useState<PessoaEncontrada | null>(null);
@@ -47,6 +55,13 @@ export function CadastroPessoa({ suap, setores, grupos }: Props) {
       }
     });
   }
+
+  const abriu = useRef(false);
+  useEffect(() => {
+    if (!trazido || abriu.current) return;
+    abriu.current = true;
+    buscar(trazido);
+  });
 
   function escolher(p: PessoaEncontrada) {
     setEscolhida(p);
@@ -73,7 +88,7 @@ export function CadastroPessoa({ suap, setores, grupos }: Props) {
         <h2 id="busca-suap" className="mb-3 text-lg font-semibold">Buscar no SUAP</h2>
         {!suap.ligado && !suap.unidades.length ? (
           <Aviso tipo="info">
-            A busca ainda não está ligada: falta configurar o acesso ao SUAP (veja “Ligar a busca de servidores no SUAP” no README). Enquanto isso, preencha o cadastro abaixo.
+            Ainda não há servidores do SUAP aqui. Com o SUAP aberto no Chrome, clique na extensão “Portal GEAD: servidores do SUAP” e traga a lista do câmpus. Enquanto isso, dá para preencher o cadastro abaixo à mão.
           </Aviso>
         ) : (
           <>
@@ -98,7 +113,7 @@ export function CadastroPessoa({ suap, setores, grupos }: Props) {
                 {unidades.map((u) => (
                   <option key={u.sigla} value={u.sigla}>{u.nome}</option>
                 ))}
-                {unidades.length > 0 && <option value="">Todos os câmpus e Reitoria</option>}
+                {unidades.length > 0 && <option value="">{suap.ligado ? "Todos os câmpus e Reitoria" : "Todas as listas já trazidas"}</option>}
               </Selecao>
               <div className="flex items-end gap-2">
                 <div className="flex-1">
@@ -141,6 +156,12 @@ export function CadastroPessoa({ suap, setores, grupos }: Props) {
                   </li>
                 ))}
               </ul>
+            )}
+            {!suap.ligado && (
+              <p className="mt-3 text-sm text-texto-suave">
+                {resultado?.atualizadoEm && `Lista trazida em ${formatarDataHora(new Date(resultado.atualizadoEm))}. `}
+                Para atualizar, ou incluir outro câmpus ou a Reitoria, use a extensão do Chrome com o SUAP aberto.
+              </p>
             )}
             {resultado?.atualizadoEm && suap.ligado && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-texto-suave">

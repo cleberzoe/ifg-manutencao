@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arrumarCaixa, ErroSuap, lerLista, lerPessoa } from "@/core/servidores/suap";
-import { unidadePadrao } from "@/core/servidores/suap-copia";
+import { siglaDosSetores, unidadePadrao } from "@/core/servidores/suap-copia";
 
 describe("leitura dos dados do SUAP", () => {
   it("arruma nome em maiúsculas e mantém o que já tem minúsculas", () => {
@@ -36,5 +36,17 @@ describe("leitura dos dados do SUAP", () => {
     expect(unidadePadrao(u)?.sigla).toBe("SEN");
     expect(unidadePadrao(u, "rei")?.sigla).toBe("REI");
     expect(unidadePadrao(u.slice(0, 1))).toBeUndefined();
+  });
+});
+
+describe("lista trazida pela extensão", () => {
+  it("tira a sigla do câmpus do começo dos setores", () => {
+    expect(siglaDosSetores(["SEN-GA", "SEN-CRA", "CP-SENADOR", ""])).toBe("SEN");
+    expect(siglaDosSetores(["", "GEAD"])).toBeNull();
+  });
+  it("ignora aposentado e mantém quem está em atividade", () => {
+    const p = { matricula: "1", nome: "A", campus: "SEN" };
+    expect(lerPessoa({ ...p, situacao: "APOSENTADO - 02" })).toBeNull();
+    expect(lerPessoa({ ...p, situacao: "ATIVO PERMANENTE - 01" })).not.toBeNull();
   });
 });

@@ -1,9 +1,12 @@
+import { z } from "zod";
 import { db } from "@/core/db";
+import { auditar } from "@/core/auditoria";
 import { env, suapHabilitado } from "@/core/env";
-import { ErroSuap, listarServidores, listarUnidades, semAcento, type UnidadeDoSuap } from "./suap";
+import { arrumarCaixa, ErroSuap, lerPessoa, listarServidores, listarUnidades, semAcento, type PessoaDoSuap, type UnidadeDoSuap } from "./suap";
 
 /**
- * Cópia local da lista do SUAP. A primeira busca num câmpus traz a lista dele; as seguintes usam
+ * Cópia local da lista do SUAP, que chega por dois caminhos: pela extensão do Chrome (receberLista)
+ * ou, com uma credencial configurada, pela API. Neste caso, a primeira busca num câmpus traz a lista dele; as seguintes usam
  * a cópia por 24 h. Assim a busca é imediata e continua funcionando se o SUAP estiver fora do ar.
  */
 const VALIDADE_MS = 24 * 60 * 60 * 1000;
@@ -52,18 +55,56 @@ async function copiarServidores(campus: string) {
   const unidades = await lerUnidades();
   // O campo "campus" do servidor pode vir como sigla ou como nome
   const siglas = new Map(unidades.flatMap((u) => [[semAcento(u.nome), u.sigla], [semAcento(u.sigla), u.sigla]] as const));
-  const porMatricula = new Map(
-    (await listarServidores(campus || undefined)).map((p) => [p.matricula, { ...p, campus: siglas.get(semAcento(p.campus)) ?? p.campus, busca: semAcento(p.nome) }]),
-  );
-  const dados = [...porMatricula.values()];
+  const dados = (await listarServidores(campus || undefined)).map((p) => ({ ...p, campus: siglas.get(semAcento(p.campus)) ?? p.campus }));
   if (!dados.length) throw new ErroSuap("O SUAP não devolveu servidores para essa escolha.");
   if (campus && !dados.some((d) => d.campus === campus)) throw new ErroSuap("O SUAP devolveu servidores de outra unidade. Tente “Todos os câmpus e Reitoria”.");
-  const agora = new Date();
+  await gravarCopia(campus, dados);
+}
+
+/** Troca a cópia de uma unidade (ou de todas, com "") pela lista nova. */
+async function gravarCopia(campus: string, pessoas: PessoaDoSuap[]) {
   await db.$transaction([
-    db.servidorSuap.deleteMany({ where: campus ? { OR: [{ campus }, { matricula: { in: [...porMatricula.keys()] } }] } : {} }),
-    db.servidorSuap.createMany({ data: dados, skipDuplicates: true }),
-    db.unidadeSuap.updateMany({ where: campus ? { sigla: campus } : {}, data: { sincronizadaEm: agora } }),
+    db.servidorSuap.deleteMany({ where: campus ? { OR: [{ campus }, { matricula: { in: pessoas.map((p) => p.matricula) } }] } : {} }),
+    db.servidorSuap.createMany({ data: pessoas.map((p) => ({ ...p, busca: semAcento(p.nome) })), skipDuplicates: true }),
+    db.unidadeSuap.updateMany({ where: campus ? { sigla: campus } : {}, data: { sincronizadaEm: new Date() } }),
   ]);
+}
+
+const curto = z.string().trim().max(200);
+
+/** Lista completa de um câmpus, lida pela extensão na tela "Servidores" do SUAP. */
+export const schemaLista = z.object({
+  unidade: curto.min(3),
+  pessoas: z
+    .array(z.object({ matricula: z.string().regex(/^\d{5,8}$/), nome: curto.min(3), email: curto, cargo: curto, situacao: curto, setor: curto }))
+    .min(1)
+    .max(5000),
+});
+
+/** Sigla mais comum no começo dos setores: "SEN-GA" e "SEN-CRA" dão "SEN". */
+export function siglaDosSetores(setores: string[]): string | null {
+  const vezes = new Map<string, number>();
+  for (const s of setores) {
+    const [sigla, resto] = s.split("-");
+    if (sigla && resto) vezes.set(sigla, (vezes.get(sigla) ?? 0) + 1);
+  }
+  return [...vezes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+export async function receberLista(lista: z.infer<typeof schemaLista>, usuarioId: string) {
+  const unidades = await lerUnidades();
+  const nome = arrumarCaixa(lista.unidade);
+  let sigla = unidades.find((u) => semAcento(u.nome) === semAcento(nome))?.sigla;
+  if (!sigla) {
+    const s = siglaDosSetores(lista.pessoas.map((p) => p.setor));
+    sigla = s && !unidades.some((u) => u.sigla === s) ? s : nome;
+    await db.unidadeSuap.create({ data: { sigla, nome } });
+  }
+  const pessoas = lista.pessoas.flatMap((p) => lerPessoa({ ...p, campus: sigla }) ?? []);
+  if (!pessoas.length) throw new ErroSuap("A lista não tem servidores em atividade.");
+  await gravarCopia(sigla, pessoas);
+  await auditar({ usuarioId, acao: "importar", entidade: "core.servidor_suap", entidadeId: sigla, dados: { fonte: "Extensão do Chrome", unidade: nome, total: pessoas.length } });
+  return { sigla, unidade: nome, total: pessoas.length };
 }
 
 /** O que a tela precisa antes da primeira busca (não consulta o SUAP). */
@@ -89,7 +130,9 @@ export async function buscarNoSuap(p: { campus: string; texto: string; atualizar
     }
   };
 
-  if (!unidades.length || p.atualizar) {
+  // Sem credencial da API, só vale o que a extensão já trouxe
+  const ligado = suapHabilitado();
+  if (ligado && (!unidades.length || p.atualizar)) {
     await tentar(copiarUnidades);
     unidades = await lerUnidades();
   }
@@ -103,7 +146,7 @@ export async function buscarNoSuap(p: { campus: string; texto: string; atualizar
   // "Todos" só está em dia quando cada unidade foi copiada; a mais antiga manda
   const datas = (campus ? unidades.filter((u) => u.sigla === campus) : unidades).map((u) => u.sincronizadaEm?.getTime() ?? 0);
   let copiadaEm = datas.length ? Math.min(...datas) : 0;
-  if (!erro && (p.atualizar || Date.now() - copiadaEm > VALIDADE_MS)) {
+  if (ligado && !erro && (p.atualizar || Date.now() - copiadaEm > VALIDADE_MS)) {
     await tentar(async () => {
       await copiarServidores(campus);
       copiadaEm = Date.now();

@@ -489,3 +489,20 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
   não tenta contornar; mostra que o acesso precisa ser liberado pela TI.
 - Estagiários ficam fora da busca. O setor só é preenchido para quem é do câmpus. O e-mail é digitado
   quando o SUAP não o informa, porque é o login da pessoa.
+
+## Extensão do Chrome para os servidores do SUAP (dez/2026)
+
+- A GEAD preferiu não depender de uma credencial da TI. A API do SUAP não aceita o login do navegador
+  (responde 401), mas a tela **Gestão de Pessoas › Servidores** mostra à pessoa logada matrícula, e-mail,
+  cargo, situação e setor. A extensão lê essa tela.
+- **Só age no clique**, na aba do SUAP que já está aberta e com o que a conta já pode ver. Não guarda senha
+  nem cookies e só tem acesso a dois endereços: o SUAP e o portal. Se o SUAP pedir verificação, ela para.
+- **Poucos pedidos:** usa o "Mostrar tudo" (Senador Canedo: 2 páginas); nas listas longas, uma página por
+  segundo. Exige um câmpus por vez.
+- **Lista pela metade não é enviada:** o total lido precisa bater com o que o SUAP informa, porque o envio
+  troca a cópia daquele câmpus.
+- **O envio sai da própria aba do portal**, com o login de administrador, para `POST /api/admin/suap`. Fica
+  na auditoria. Telefones e fotos não são lidos.
+- A sigla do câmpus vem do começo dos setores (`SEN-CRA` dá `SEN`). O setor `GA` do SUAP é a nossa `GEAD`.
+- **Ponto fraco:** se o SUAP mudar a tela, a extensão precisa de ajuste em `extensao/coletor.js`.
+- A API com credencial (seção anterior) continua disponível como alternativa.

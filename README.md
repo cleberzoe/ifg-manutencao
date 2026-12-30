@@ -443,23 +443,33 @@ Trocar a senha da conta do Google cancela as senhas de app: crie outra e atualiz
 Para usar o e-mail institucional, peça à TI o servidor SMTP e preencha também `SMTP_HOST` e
 `SMTP_PORT` (465 ou 587; a Vercel bloqueia a porta 25).
 
-### Ligar a busca de servidores no SUAP
+### Trazer os servidores do SUAP
 
-Em **Pessoas e papéis › Cadastrar pessoa**, a busca traz nome, SIAPE, cargo e setor do SUAP. O
-Câmpus Senador Canedo já vem marcado; dá para escolher outro câmpus, a Reitoria ou todos.
+Em **Pessoas e papéis › Cadastrar pessoa**, a busca preenche nome, SIAPE, e-mail, cargo, câmpus e, quando
+a sigla bate, o setor. O Câmpus Senador Canedo já vem marcado. A lista chega pela **extensão do Chrome**
+(pasta [`extensao/`](extensao/)), que usa o SUAP já aberto, com o seu login, sem ver nem guardar senha.
 
-1. Peça à equipe de TI do IFG (DTI), citando a API em https://suap.ifg.edu.br/api/docs/:
-   - uma **credencial de serviço** (token, ou usuário e senha) com permissão de leitura em
-     `/api/v2/rh/servidores/` e `/api/v2/rh/unidades-organizacionais/`;
-   - a **liberação do sistema na proteção contra robôs** (Radware) para esses dois endereços. Na
-     Vercel o IP de saída muda; combine com a TI outra forma de identificar o sistema.
-2. Na Vercel, em **Settings › Environment Variables**, crie `SUAP_TOKEN`, ou `SUAP_USUARIO` e
-   `SUAP_SENHA`. Publique de novo. Não use a sua senha pessoal: ela dá acesso a tudo que você faz
-   no SUAP.
-3. Abra o cadastro e clique em **Buscar**. Se algo falhar, a tela diz o motivo (credencial recusada,
-   falta de permissão ou bloqueio da proteção contra robôs).
+**Instalar (uma vez, em cada computador):**
 
-A lista de cada câmpus fica guardada por 24 horas. **Atualizar lista** traz a versão mais nova.
+1. Baixe a pasta `extensao/` e guarde num lugar fixo. Se ela for apagada, a extensão para.
+2. No Chrome, abra `chrome://extensions`, ligue o **Modo do desenvolvedor** e clique em **Carregar sem
+   compactação**. Escolha a pasta.
+3. No ícone de quebra-cabeça da barra, fixe a extensão **Portal GEAD: servidores do SUAP**.
+
+**Usar:**
+
+1. Entre no SUAP e no portal (como administrador), no mesmo Chrome.
+2. Clique na extensão e em **Trazer Câmpus Senador Canedo**. O portal abre com a lista.
+3. Para outro câmpus ou a Reitoria: no SUAP, abra **Gestão de Pessoas › Servidores**, escolha em
+   **Campus**, clique em **Filtrar** e use **Trazer o câmpus filtrado no SUAP**.
+
+A lista fica guardada no portal até ser trazida de novo. Repita quando entrar ou sair alguém. Se o endereço
+do portal mudar, atualize `extensao/config.js` e `extensao/manifest.json`.
+
+**Alternativa sem extensão.** Com uma credencial de serviço da API do SUAP, fornecida pela TI do IFG, em
+`SUAP_TOKEN` (ou `SUAP_USUARIO` e `SUAP_SENHA`), o portal busca a lista sozinho e a renova a cada 24 horas.
+A credencial precisa ler `/api/v2/rh/servidores/` e `/api/v2/rh/unidades-organizacionais/`, e a TI precisa
+liberar o portal na proteção contra robôs do SUAP. Não use a sua senha pessoal.
 
 ### Ligar a leitura de notas por IA
 
