@@ -419,6 +419,8 @@ Todas estão comentadas em [`.env.example`](.env.example). Resumo:
 | `BLOB_READ_WRITE_TOKEN` | criada pela Vercel | Fotos no Vercel Blob (privado) |
 | `DATABASE_URL_UNPOOLED` | criada pela Vercel | Conexão direta usada nas migrations |
 | `TEMPO_REAL` | não | `sse` (na hora) ou `consulta` (a cada 10 s). Padrão: `consulta` na Vercel, `sse` no resto |
+| `SUAP_TOKEN` ou `SUAP_USUARIO` e `SUAP_SENHA` | não | Liga a busca de servidores do SUAP no cadastro de pessoas |
+| `SUAP_CAMPUS`, `SUAP_URL` | não | Sigla do câmpus já marcado na busca (padrão: Senador Canedo) e endereço do SUAP |
 | `ANTHROPIC_API_KEY` | não | Liga a leitura de notas em PDF e foto pela IA (Claude). Sem ela, tudo funciona à mão |
 | `IA_MODELO`, `IA_MODELO_SIMPLES` | não | Modelos da IA. Padrão: `claude-sonnet-5-5` e `claude-haiku-5-5` |
 
@@ -440,6 +442,24 @@ precisa de uma conta de e-mail. Com o Gmail é grátis e não pede cartão:
 Trocar a senha da conta do Google cancela as senhas de app: crie outra e atualize `SMTP_SENHA`.
 Para usar o e-mail institucional, peça à TI o servidor SMTP e preencha também `SMTP_HOST` e
 `SMTP_PORT` (465 ou 587; a Vercel bloqueia a porta 25).
+
+### Ligar a busca de servidores no SUAP
+
+Em **Pessoas e papéis › Cadastrar pessoa**, a busca traz nome, SIAPE, cargo e setor do SUAP. O
+Câmpus Senador Canedo já vem marcado; dá para escolher outro câmpus, a Reitoria ou todos.
+
+1. Peça à equipe de TI do IFG (DTI), citando a API em https://suap.ifg.edu.br/api/docs/:
+   - uma **credencial de serviço** (token, ou usuário e senha) com permissão de leitura em
+     `/api/v2/rh/servidores/` e `/api/v2/rh/unidades-organizacionais/`;
+   - a **liberação do sistema na proteção contra robôs** (Radware) para esses dois endereços. Na
+     Vercel o IP de saída muda; combine com a TI outra forma de identificar o sistema.
+2. Na Vercel, em **Settings › Environment Variables**, crie `SUAP_TOKEN`, ou `SUAP_USUARIO` e
+   `SUAP_SENHA`. Publique de novo. Não use a sua senha pessoal: ela dá acesso a tudo que você faz
+   no SUAP.
+3. Abra o cadastro e clique em **Buscar**. Se algo falhar, a tela diz o motivo (credencial recusada,
+   falta de permissão ou bloqueio da proteção contra robôs).
+
+A lista de cada câmpus fica guardada por 24 horas. **Atualizar lista** traz a versão mais nova.
 
 ### Ligar a leitura de notas por IA
 

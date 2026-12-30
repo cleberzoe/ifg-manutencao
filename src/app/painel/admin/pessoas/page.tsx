@@ -63,6 +63,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/admin
                     <Link href={`/painel/admin/pessoas/${s.id}`} className="font-semibold">{s.nome}</Link>
                     <span className="block text-sm text-texto-suave">
                       {s.siape ? `SIAPE ${s.siape}` : "Sem SIAPE"}
+                      {s.campus && ` · ${s.campus}`}
                       {!s.ativo && " · desativado"}
                     </span>
                   </td>

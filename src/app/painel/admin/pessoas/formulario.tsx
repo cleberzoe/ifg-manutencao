@@ -19,6 +19,7 @@ export interface DadosPessoa {
   siape: string;
   setorId: string;
   cargo: string;
+  campus: string;
   cpfMascarado?: string | null;
   ativo: boolean;
   papeis: string[];
@@ -77,6 +78,7 @@ export function FormularioPessoa({
         </Selecao>
         <Campo rotulo="Cargo" name="cargo" defaultValue={inicial.cargo} opcional />
       </div>
+      <Campo rotulo="Câmpus ou Reitoria" name="campus" defaultValue={inicial.campus} opcional />
 
       <fieldset className="flex flex-col gap-4 rounded-lg border border-borda p-4">
         <legend className="px-1 font-semibold">Papéis</legend>

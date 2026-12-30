@@ -22,6 +22,7 @@ export default async function EditarPessoa({ params }: PageProps<"/painel/admin/
           siape: s.siape ?? "",
           setorId: s.setorId ?? "",
           cargo: s.cargo ?? "",
+          campus: s.campus ?? "",
           cpfMascarado: s.cpfMascarado,
           ativo: s.ativo,
           papeis: s.usuario?.papeis.map((p) => p.papel.codigo) ?? [],

@@ -16,6 +16,7 @@ export const schemaPessoa = z.object({
   siape: z.preprocess(vazioParaNull, z.string().trim().regex(/^\d{5,8}$/, "O SIAPE tem só números (5 a 8 dígitos).").nullable()),
   setorId: z.preprocess(vazioParaNull, z.string().nullable()),
   cargo: z.preprocess(vazioParaNull, z.string().trim().nullable()),
+  campus: z.preprocess(vazioParaNull, z.string().trim().max(120).nullable()),
   cpf: z.preprocess(
     vazioParaNull,
     z
@@ -61,6 +62,7 @@ export async function salvarPessoa(d: EntradaPessoa, usuarioId: string): Promise
       siape: d.siape,
       setorId: d.setorId,
       cargo: d.cargo,
+      campus: d.campus,
       ativo: d.ativo,
       ...(cpf ?? {}),
     };

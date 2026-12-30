@@ -12,8 +12,8 @@ export interface RegistroServidor {
 }
 
 /**
- * Fonte do cadastro de servidores. Hoje: cadastro manual e CSV.
- * Para trocar a fonte (SUAP, API SIAPE…), implemente esta interface.
+ * Fonte de importação em lote do cadastro de servidores. Hoje: CSV.
+ * A busca de uma pessoa por vez no SUAP fica em suap.ts e suap-copia.ts.
  */
 export interface ServidorDirectory {
   nome: string;
