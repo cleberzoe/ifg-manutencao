@@ -6,6 +6,7 @@ import { errosDoZod, type EstadoForm } from "@/core/acoes";
 import { ErroValidacao } from "@/core/erros";
 import { importarServidores, redefinirSenha, salvarPessoa, schemaPessoa } from "@/core/servidores/servico";
 import { CsvServidorDirectory } from "@/core/servidores/directory";
+import { buscarNoSuap, type ResultadoBusca } from "@/core/servidores/suap-copia";
 
 export interface EstadoPessoa extends EstadoForm {
   senhaProvisoria?: string;
@@ -21,6 +22,7 @@ export async function salvarPessoaAcao(_: EstadoPessoa, form: FormData): Promise
     siape: form.get("siape"),
     setorId: form.get("setorId"),
     cargo: form.get("cargo"),
+    campus: form.get("campus"),
     cpf: form.get("cpf"),
     ativo: form.get("ativo") !== "nao",
     papeis: form.getAll("papeis"),
@@ -60,4 +62,9 @@ export async function importarCsvAcao(_: EstadoForm, form: FormData): Promise<Es
     ? ` ${fonte.invalidas.length} linha(s) ignorada(s): ${fonte.invalidas.slice(0, 5).map((i) => `linha ${i.linha} (${i.motivo})`).join(", ")}.`
     : "";
   return { ok: true, mensagem: `${r.criados} servidor(es) novo(s) e ${r.atualizados} atualizado(s).${inval}` };
+}
+
+export async function buscarNoSuapAcao(campus: string, texto: string, atualizar = false): Promise<ResultadoBusca> {
+  await exigirPermissao("core.usuario.gerenciar");
+  return buscarNoSuap({ campus: String(campus), texto: String(texto).slice(0, 100), atualizar: atualizar === true });
 }

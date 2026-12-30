@@ -36,8 +36,8 @@ model Setor {
   @@map("core_setor")
 }
 
-/// Cadastro de servidores do câmpus (fonte: CSV, futuramente SUAP/SIAPE).
-/// Cadastrado manualmente pela administração (importação CSV opcional).
+/// Cadastro de servidores que usam o sistema.
+/// Cadastrado pela administração, à mão, pela busca no SUAP ou por CSV.
 /// O CPF é opcional e nunca é guardado em claro: só o hash (HMAC) e a versão mascarada.
 model Servidor {
   id                 String                @id @default(cuid())
@@ -47,6 +47,7 @@ model Servidor {
   siape              String?               @unique
   email              String?
   cargo              String?
+  campus             String? // câmpus ou Reitoria (nome vindo do SUAP ou digitado)
   setorId            String?
   setor              Setor?                @relation(fields: [setorId], references: [id])
   ativo              Boolean               @default(true)
@@ -59,6 +60,34 @@ model Servidor {
   createdById        String?
 
   @@map("core_servidor")
+}
+
+/// Câmpus e Reitoria, como o SUAP lista.
+model UnidadeSuap {
+  sigla          String    @id
+  nome           String
+  sincronizadaEm DateTime? // última cópia completa dos servidores desta unidade
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("core_unidade_suap")
+}
+
+/// Cópia da lista de servidores do SUAP, só para a busca no cadastro de pessoas.
+/// Não dá acesso ao sistema e guarda só dados funcionais (sem CPF).
+model ServidorSuap {
+  matricula String   @id
+  nome      String
+  busca     String // nome sem acentos, em minúsculas
+  campus    String // sigla da unidade
+  setor     String?
+  cargo     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campus])
+  @@map("core_servidor_suap")
 }
 
 model Usuario {

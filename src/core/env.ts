@@ -28,6 +28,13 @@ const schema = z.object({
   SMTP_PORT: textoComPadrao("465").pipe(z.coerce.number<string>().int().positive()),
   SMTP_USUARIO: z.string().trim().optional(),
   SMTP_SENHA: z.string().trim().optional(),
+  /** Busca de servidores no SUAP. Use o token OU usuário e senha de uma conta de serviço. */
+  SUAP_URL: textoComPadrao("https://suap.ifg.edu.br").transform((v) => v.replace(/\/+$/, "")),
+  SUAP_TOKEN: z.string().trim().optional(),
+  SUAP_USUARIO: z.string().trim().optional(),
+  SUAP_SENHA: z.string().optional(),
+  /** Sigla do câmpus já marcado na busca. Sem ela, vale a unidade com "Senador Canedo" no nome. */
+  SUAP_CAMPUS: z.string().trim().optional(),
   /** Endereço que aparece como remetente. Padrão: o próprio SMTP_USUARIO. */
   EMAIL_REMETENTE: z.string().trim().optional(),
 });
@@ -45,6 +52,11 @@ export function env(): Env {
 export function emailHabilitado(): boolean {
   const e = env();
   return Boolean(e.SMTP_USUARIO && e.SMTP_SENHA);
+}
+
+export function suapHabilitado(): boolean {
+  const e = env();
+  return Boolean(e.SUAP_TOKEN || (e.SUAP_USUARIO && e.SUAP_SENHA));
 }
 
 export function govbrHabilitado(): boolean {

@@ -472,3 +472,20 @@ Quando uma decisão mudar, acrescente um item novo em vez de apagar o antigo.
 - **Ao redefinir:** desbloqueia a conta, cancela os outros links e encerra os logins anteriores em todos
   os aparelhos (`sessoesDesde`). Trocar o e-mail ou a senha por outro caminho cancela links pendentes.
 - **Olho para ver a senha** (`CampoSenha`) no login, na redefinição, em Minha conta e na instalação.
+
+## Busca de servidores no SUAP (dez/2026)
+
+- A GEAD pediu para buscar os servidores no SUAP ao cadastrar pessoas, com Senador Canedo já marcado
+  e a opção de incluir outros câmpus e a Reitoria.
+- **API:** `GET /api/v2/rh/unidades-organizacionais/` e `GET /api/v2/rh/servidores/`, listadas em
+  https://suap.ifg.edu.br/api/docs/. O filtro `campus` (sigla) e os nomes dos campos vêm do uso da
+  mesma API em outros institutos; falta confirmar com uma credencial do IFG. Por isso a leitura aceita
+  variações (texto ou objeto, sigla ou nome) e o resultado é filtrado de novo pela unidade.
+- **Cópia local por 24 h** (`core_servidor_suap`): a busca é imediata, funciona com o SUAP fora do ar
+  e faz poucos pedidos. Guarda só dados funcionais, sem CPF, e não dá acesso a ninguém.
+- **Credencial de serviço**, nunca a senha pessoal de alguém. O token só vai para `SUAP_URL`: o
+  sistema não segue redirecionamentos nem o endereço `next` das páginas.
+- **Proteção contra robôs (Radware):** o SUAP desvia acessos automáticos para um captcha. O sistema
+  não tenta contornar; mostra que o acesso precisa ser liberado pela TI.
+- Estagiários ficam fora da busca. O setor só é preenchido para quem é do câmpus. O e-mail é digitado
+  quando o SUAP não o informa, porque é o login da pessoa.
